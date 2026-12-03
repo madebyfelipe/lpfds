@@ -56,11 +56,113 @@ function MapaImg({
 }
 
 // ─────────────────────────────────────────────────────────────────────────
+// Versão em inglês dos dois mapas (identidade e pontos de contato). As artes em
+// PNG têm o texto em português gravado, então o inglês redesenha a mesma
+// geometria em SVG, nas duas superfícies (clara e escura), com o mesmo CSS de
+// troca por tema das imagens (`.inst-flow__img--light` / `--dark`).
+// ─────────────────────────────────────────────────────────────────────────
+type Bolha = { cx: number; cy: number; r: number; linhas: string[]; size?: number; core?: boolean };
+
+const BOLHAS_CONTATO: Bolha[] = [
+  { cx: 515, cy: 105, r: 105, linhas: ["Spaces"] },
+  { cx: 248, cy: 262, r: 120, linhas: ["Public", "relations"] },
+  { cx: 600, cy: 285, r: 125, linhas: ["Presentations"] },
+  { cx: 177, cy: 468, r: 105, linhas: ["Social", "media"] },
+  { cx: 98, cy: 648, r: 93, linhas: ["Ads"] },
+  { cx: 430, cy: 692, r: 90, linhas: ["Advertising"] },
+  { cx: 590, cy: 610, r: 105, linhas: ["Packaging"] },
+  { cx: 652, cy: 452, r: 92, linhas: ["Emails"] },
+  { cx: 257, cy: 675, r: 102, linhas: ["Stationery"] },
+  { cx: 600, cy: 740, r: 84, linhas: ["Proposals"] },
+  { cx: 417, cy: 238, r: 77, linhas: ["Website"] },
+  { cx: 222, cy: 568, r: 60, linhas: ["POS"] },
+  { cx: 405, cy: 460, r: 170, linhas: ["Touchpoints"], core: true }
+];
+
+const BOLHAS_IDENTIDADE: Bolha[] = [
+  { cx: 460, cy: 268, r: 263, linhas: ["Visual", "identity"], size: 108 },
+  { cx: 460, cy: 677, r: 263, linhas: ["Brand", "voice"], size: 108 }
+];
+
+function MapaSvgEn({
+  variante,
+  bolhas,
+  width,
+  height,
+  alt,
+  size = 34,
+  lente = false
+}: {
+  variante: "light" | "dark";
+  bolhas: Bolha[];
+  width: number;
+  height: number;
+  alt: string;
+  size?: number;
+  lente?: boolean;
+}) {
+  const claro = variante === "light";
+  const fill = claro ? "#f6f6f6" : "#151515";
+  const ink = claro ? "#151515" : "#f6f6f6";
+  return (
+    <svg
+      className={`inst-flow__img inst-flow__img--${variante}`}
+      viewBox={`0 0 ${width} ${height}`}
+      role={claro ? "img" : undefined}
+      aria-label={claro ? alt : undefined}
+      aria-hidden={claro ? undefined : true}
+      focusable="false"
+    >
+      {bolhas.map((b) => {
+        const fs = b.size ?? size;
+        const y0 = b.cy - ((b.linhas.length - 1) * fs * 0.5) / 1;
+        return (
+          <g key={b.linhas.join(" ")}>
+            <circle
+              cx={b.cx}
+              cy={b.cy}
+              r={b.r}
+              fill={b.core ? "#bc0319" : fill}
+              stroke={claro ? "#151515" : "#f6f6f6"}
+              strokeWidth={b.core ? 0 : 3}
+            />
+            {b.linhas.map((l, i) => (
+              <text
+                key={l}
+                x={b.cx}
+                y={y0 + i * fs * 1.05 + fs * 0.35}
+                style={{
+                  fill: b.core ? "#ffffff" : ink,
+                  fontSize: b.core ? 48 : fs,
+                  fontWeight: 700,
+                  letterSpacing: "-0.01em"
+                }}
+              >
+                {l}
+              </text>
+            ))}
+          </g>
+        );
+      })}
+      {lente ? (
+        <path
+          d="M295 472.5A263 263 0 0 1 625 472.5A263 263 0 0 1 295 472.5Z"
+          fill="#bc0319"
+          stroke={claro ? "#151515" : "#f6f6f6"}
+          strokeWidth={3}
+        />
+      ) : null}
+    </svg>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────────────────
 // Diagrama 1 — Metodologia: Estratégia → Identidade → Comunicação.
 // Hexágono do posicionamento (SVG) + os dois mapas (imagens) num flex: linha
 // no desktop, coluna no mobile — sem scroll horizontal.
 // ─────────────────────────────────────────────────────────────────────────
-export function MetodologiaFlow() {
+export function MetodologiaFlow({ locale = "pt" }: { locale?: "pt" | "en" } = {}) {
+  const en = locale === "en";
   return (
     <div className="inst-flow">
       {/* Estratégia — o hexágono do posicionamento (P-S-I-Q-U-E) */}
@@ -69,7 +171,11 @@ export function MetodologiaFlow() {
           className="inst-flow__svg"
           viewBox="0 0 300 300"
           role="img"
-          aria-label="Posicionamento a partir de seis áreas: Prática, Sujeito, Inquietação, Qualidade, Universo e Estória."
+          aria-label={
+            en
+              ? "Positioning built from six areas: Practice, Subject, Inner need, Quality, Universe and Ethos."
+              : "Posicionamento a partir de seis áreas: Prática, Sujeito, Inquietação, Qualidade, Universo e Estória."
+          }
         >
           <g className="inst-flow__ring">
             <circle cx="150" cy="50" r="44" />
@@ -83,58 +189,95 @@ export function MetodologiaFlow() {
             className="inst-flow__dotted"
             points="150,50 237,100 237,200 150,250 63,200 63,100"
           />
-          <text className="inst-flow__core" x="150" y="146">
-            Posicio
-          </text>
-          <text className="inst-flow__core" x="150" y="164">
-            namento
-          </text>
+          {en ? (
+            <text className="inst-flow__core" x="150" y="155">
+              Positioning
+            </text>
+          ) : (
+            <>
+              <text className="inst-flow__core" x="150" y="146">
+                Posicio
+              </text>
+              <text className="inst-flow__core" x="150" y="164">
+                namento
+              </text>
+            </>
+          )}
           <text className="inst-flow__label" x="150" y="54">
-            Prática
+            {en ? "Practice" : "Prática"}
           </text>
           <text className="inst-flow__label" x="237" y="104">
-            Sujeito
+            {en ? "Subject" : "Sujeito"}
           </text>
           <text className="inst-flow__label inst-flow__label--sm" x="237" y="204">
-            Inquietação
+            {en ? "Inner need" : "Inquietação"}
           </text>
           <text className="inst-flow__label" x="150" y="254">
-            Qualidade
+            {en ? "Quality" : "Qualidade"}
           </text>
           <text className="inst-flow__label" x="63" y="204">
-            Universo
+            {en ? "Universe" : "Universo"}
           </text>
           <text className="inst-flow__label" x="63" y="104">
-            Estória
+            {en ? "Ethos" : "Estória"}
           </text>
         </svg>
-        <figcaption className="inst-flow__cap">Estratégia</figcaption>
+        <figcaption className="inst-flow__cap">{en ? "Strategy" : "Estratégia"}</figcaption>
       </figure>
 
       <FlowArrow />
 
       {/* Identidade — os dois círculos encavalados (visual + verbal) */}
       <figure className="inst-flow__fig inst-flow__fig--venn">
-        <MapaImg
-          base="id_verbal_visual"
-          alt="Identidade visual e verbal, sobrepostas."
-          width={920}
-          height={945}
-        />
-        <figcaption className="inst-flow__cap">Identidade</figcaption>
+        {en ? (
+          <>
+            <MapaSvgEn
+              variante="light"
+              bolhas={BOLHAS_IDENTIDADE}
+              width={920}
+              height={945}
+              alt="Visual identity and brand voice, overlapping."
+              size={108}
+              lente
+            />
+            <MapaSvgEn variante="dark" bolhas={BOLHAS_IDENTIDADE} width={920} height={945} alt="" size={108} lente />
+          </>
+        ) : (
+          <MapaImg
+            base="id_verbal_visual"
+            alt="Identidade visual e verbal, sobrepostas."
+            width={920}
+            height={945}
+          />
+        )}
+        <figcaption className="inst-flow__cap">{en ? "Identity" : "Identidade"}</figcaption>
       </figure>
 
       <FlowArrow />
 
       {/* Comunicação — o buquê de pontos de contato encavalados */}
       <figure className="inst-flow__fig inst-flow__fig--bouquet">
-        <MapaImg
-          base="mapa"
-          alt="Pontos de contato acumulados em torno da marca: ambientes, site, apresentações, relações públicas, e-mails, social media, PDV, anúncios, papelaria, propaganda, embalagem e propostas."
-          width={760}
-          height={822}
-        />
-        <figcaption className="inst-flow__cap">Comunicação</figcaption>
+        {en ? (
+          <>
+            <MapaSvgEn
+              variante="light"
+              bolhas={BOLHAS_CONTATO}
+              width={760}
+              height={822}
+              alt="Touchpoints stacked around the brand: spaces, website, presentations, public relations, emails, social media, point of sale, ads, stationery, advertising, packaging and proposals."
+              size={30}
+            />
+            <MapaSvgEn variante="dark" bolhas={BOLHAS_CONTATO} width={760} height={822} alt="" size={30} />
+          </>
+        ) : (
+          <MapaImg
+            base="mapa"
+            alt="Pontos de contato acumulados em torno da marca: ambientes, site, apresentações, relações públicas, e-mails, social media, PDV, anúncios, papelaria, propaganda, embalagem e propostas."
+            width={760}
+            height={822}
+          />
+        )}
+        <figcaption className="inst-flow__cap">{en ? "Communication" : "Comunicação"}</figcaption>
       </figure>
     </div>
   );

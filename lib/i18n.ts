@@ -124,9 +124,9 @@ export const UI = {
     links: [
       { href: "/en", label: "Home" },
       { href: "/en/method", label: "Method" },
-      { href: "/en/portfolio", label: "Work" },
-      { href: "/en/website-process", label: "Websites" },
-      { href: "/en/contact", label: "Contact" }
+      { href: "/en/portfolio", label: "Portfolio" },
+      { href: "/en/lp", label: "Website" },
+      { href: "/en/contact", label: "Immersion" }
     ],
     conversar: "Book a call",
     conversar15: "Book a 15-minute call",

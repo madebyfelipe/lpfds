@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { ScheduleLink } from "@/components/ScheduleLink";
-import { MetodoFoco } from "@/components/institucional/MetodoFoco";
+import Image from "next/image";
 import { alternatesDe } from "@/lib/i18n";
-import { EMAIL } from "@/lib/institucional";
-import { methodIntroEn, positioningEn, processEn } from "@/lib/institucional-en";
 import { OG_IMAGE } from "@/lib/site";
-
-// /en/method — English version of /metodologia. The PT page's diagrams
-// (MetodologiaFlow, LinhaTempo) have Portuguese text baked into the images and
-// SVG, so this page keeps the same content as text only.
+import { ScheduleLink } from "@/components/ScheduleLink";
+import { MButtonInner } from "@/components/institucional/home/MButton";
+import { MetodologiaFlow } from "@/components/institucional/MetodoDiagrams";
+import { MetodoMotion, PixelIcon } from "@/components/institucional/MetodoMotion";
+import { positioningEn, processEn } from "@/lib/institucional-en";
+import "../../../(institucional)/metodologia/metodologia.css";
 
 const title = "The PSIQUE Brand Method for Therapy Practices | Made by Felipe";
 const description =
@@ -31,81 +29,146 @@ export const metadata: Metadata = {
   }
 };
 
+// Letras que passam no rolo antes de parar na letra da área (decorativo).
+const REEL = "BRANDMKTGVXZ";
+const reelFor = (letter: string, i: number) =>
+  Array.from({ length: 7 }, (_, k) => REEL[(k * 5 + i * 3) % REEL.length]).filter((c) => c !== letter);
+
+const steps = processEn.flatMap((etapa) => etapa.steps);
+
+/**
+ * /en/method no formato da página "About" do shortscut.com (pedido do
+ * Felipe, nov/2026: "método assim, animado inteirinho"), com o conteúdo do
+ * método: frase de abertura gigante com ícones de pontos, dois textos em
+ * colunas, janela 16:9 com o diagrama, as seis áreas com letras em rolo,
+ * os oito passos em tipo grande numa faixa cinza e a régua + chamada final.
+ * Toda a animação mora em MetodoMotion (GSAP); sem JS ou com movimento
+ * reduzido, tudo aparece parado no lugar.
+ */
 export default function MethodEn() {
   return (
-    <main id="conteudo">
-      <header className="inst-hero">
-        <p className="inst-kicker inst-kicker--tight">The method</p>
-        <h1 className="inst-hero__title">
-          The <span className="inst-hero__accent">PSIQUE</span> method.
+    <main id="conteudo" className="mtd">
+      <MetodoMotion />
+
+      {/* 1 — Abertura */}
+      <section className="mtd-hero">
+        <h1 className="mtd-hero__title" data-mtd-split>
+          The <span className="mtd-red">PSIQUE method</span> starts from a simple idea{" "}
+          <PixelIcon shape="eye" /> Branding is translation <PixelIcon shape="grid" /> not invention.
         </h1>
-        <p className="inst-hero__lead">{methodIntroEn}</p>
-      </header>
 
-      <section className="inst-section inst-section--rule inst-section--flush-top">
-        <p className="inst-kicker">How it works</p>
-        <p className="inst-method__intro">
-          Your positioning comes from the overlap of six areas. From it comes your identity — visual and verbal — and,
-          finally, every touchpoint where your brand shows up.
-        </p>
-      </section>
-
-      <section className="inst-dark">
-        <div className="inst-section">
-          <p className="inst-kicker inst-kicker--inverse">Positioning</p>
-          <p className="inst-method__intro">
-            Positioning is a translation of six areas. Explored together, they reveal what only exists in your practice.
+        <div className="mtd-hero__cols">
+          <p className="mtd-hero__col" data-mtd-rise>
+            Your practice's brand isn't made up — it's translated from six areas we explore until we find what
+            only exists in you.
           </p>
-          <MetodoFoco
-            titulo="h2"
-            itens={positioningEn.map((a) => ({ chave: a.letter, titulo: a.title, texto: a.copy }))}
-          />
+          <p className="mtd-hero__col" data-mtd-rise>
+            Your positioning comes from the overlap of six areas. From it comes your identity — visual and verbal — and,
+            finally, every touchpoint where your brand shows up.
+          </p>
         </div>
+
+        {/* 2 — Janela 16:9 com o diagrama (no lugar do vídeo da referência) */}
+        <figure className="mtd-media" data-mtd-media>
+          <figcaption className="mtd-media__bar">metodologia-psique.svg</figcaption>
+          <div className="mtd-media__screen">
+            <MetodologiaFlow locale="en" />
+          </div>
+          <div className="mtd-media__foot">
+            <PixelIcon shape="wave" />
+            <p className="mtd-media__label">
+              Strategy → identity → communication.
+              <br />
+              São Paulo, Brazil
+            </p>
+            <p className="mtd-media__meta mmono">
+              <span className="mtd-media__pill">Timeline</span> up to 30 days
+            </p>
+          </div>
+        </figure>
       </section>
 
-      <section className="inst-section inst-section--rule">
-        <p className="inst-kicker">The process</p>
-        <p className="inst-diagram__caption">
-          Two stages — strategy and identity — broken into four phases: gathering, exploring, creating and defining.
-          The immersion is two online sessions, in English, with Felipe. Everything delivered within 30 days.
-        </p>
-        <div className="inst-proc">
-          {processEn.map((etapa) => (
-            <div key={etapa.etapa} className="inst-proc__etapa">
-              <div className="inst-proc__head">
-                <h2 className="inst-proc__title">{etapa.etapa}</h2>
-                <span className="inst-proc__tag">{etapa.tag}</span>
+      {/* 3 — As seis áreas: letras em rolo (no lugar dos números da referência) */}
+      <section className="mtd-facts" aria-labelledby="mtd-facts-title">
+        <h2 id="mtd-facts-title" className="mtd-facts__label">
+          Positioning:
+        </h2>
+        <ul className="mtd-facts__list">
+          {positioningEn.map((area, i) => (
+            <li key={area.letter} className="mtd-fact" data-mtd-fact>
+              <span className="mtd-reel" aria-hidden="true">
+                <span className="mtd-reel__strip" style={{ "--n": reelFor(area.letter, i).length } as React.CSSProperties}>
+                  {reelFor(area.letter, i).map((c, k) => (
+                    <span key={k}>{c}</span>
+                  ))}
+                  <span>{area.letter}</span>
+                </span>
+              </span>
+              <div className="mtd-fact__body">
+                <h3 className="mtd-fact__title">{area.title}</h3>
+                <p className="mtd-fact__copy">{area.copy}</p>
               </div>
-              <ol className="inst-proc__rows">
-                {etapa.steps.map((step) => (
-                  <li key={step.num} className="inst-proc__row">
-                    <span className="inst-proc__num">{step.num}</span>
-                    <h3 className="inst-proc__step">{step.title}</h3>
-                    <p className="inst-proc__copy">{step.copy}</p>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            </li>
           ))}
-        </div>
-        <p className="inst-contact__line">
-          See how this turns into a website in{" "}
-          <Link href="/en/website-process" className="inst-link">
-            how we build a therapist website
-          </Link>
-          .
-        </p>
-        <ScheduleLink className="inst-hero__cta">Book a 15-minute call →</ScheduleLink>
+        </ul>
       </section>
 
-      <section className="inst-section" style={{ paddingBlock: "96px" }}>
-        <p className="inst-kicker inst-kicker--tight">Contact</p>
-        <p className="inst-contact__line">
-          Projects and partnerships:{" "}
-          <a href={`mailto:${EMAIL}`} className="inst-link">
-            {EMAIL}
-          </a>
+      {/* 4 — Os oito passos em tipo grande (no lugar da lista de clientes) */}
+      <section className="mtd-steps" aria-labelledby="mtd-steps-title">
+        <h2 id="mtd-steps-title" className="mtd-pill mmono">
+          The process • eight steps
+        </h2>
+        <ol className="mtd-steps__list">
+          {steps.map((step) => (
+            <li key={step.num} className="mtd-step" data-mtd-step>
+              <h3 className="mtd-step__name">
+                <span className="mtd-step__num mmono">{step.num}</span>
+                <span className="mtd-step__text">{step.title}</span>
+              </h3>
+              <p className="mtd-step__copy">{step.copy}</p>
+            </li>
+          ))}
+        </ol>
+        <p className="mtd-steps__note" data-mtd-rise>
+          Two stages — strategy and identity — broken into four phases: gathering, exploring, creating and defining.
+          The immersion is two online sessions, in English, with Felipe. Everything presented within 30 days, website
+          included.
         </p>
+      </section>
+
+      {/* 5 — Régua + chamada final */}
+      <section className="mtd-cta" aria-labelledby="mtd-cta-title">
+        <div className="mtd-ruler" aria-hidden="true">
+          <div className="mtd-ruler__track" data-mtd-ruler>
+            {steps.map((step) => (
+              <span key={step.num} className="mtd-ruler__mark">
+                <span className="mtd-ruler__ticks" />
+                <span className="mtd-ruler__label mmono">{step.num}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+        <div className="mtd-cta__grid" aria-hidden="true" />
+
+        <h2 id="mtd-cta-title" className="mtd-cta__title">
+          <span className="mtd-cta__line" data-mtd-line>
+            Let&apos;s translate
+          </span>
+          <span className="mtd-cta__line" data-mtd-line>
+            your practice
+          </span>
+          <span className="mtd-cta__photo" data-mtd-photo aria-hidden="true">
+            <Image src="/institucional/home/hero-figma.jpg" alt="" fill sizes="(max-width: 767px) 80vw, 460px" />
+          </span>
+          <span className="mtd-cta__line" data-mtd-line>
+            into a <span className="mtd-red">brand</span>
+          </span>
+        </h2>
+        <div className="mtd-cta__action" data-mtd-rise>
+          <ScheduleLink className="mbtn">
+            <MButtonInner>Book a 15-minute call</MButtonInner>
+          </ScheduleLink>
+        </div>
       </section>
     </main>
   );
