@@ -1,416 +1,335 @@
 "use client";
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { ContactShadows, Outlines, PointMaterial, Preload, useGLTF } from "@react-three/drei";
+import { Clone, ContactShadows, Outlines, PointMaterial, useGLTF, useTexture } from "@react-three/drei";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
-import { OBJECTS, type HubObject, type SectionId } from "./hub-data";
+import { CABLES, OBJECTS, RUBBLE, type HubObject, type SectionId } from "./hub-data";
+import { screenGeometry } from "./screen-geometry";
 
 type SceneProps = {
   active: SectionId | null;
   disabled: ReadonlySet<SectionId>;
   reducedMotion: boolean;
-  /** Elemento que recebe os eventos de ponteiro (o hub inteiro). */
   eventSource: React.RefObject<HTMLElement | null>;
   onHover: (id: SectionId | null) => void;
   onSelect: (id: SectionId) => void;
   onReady: () => void;
   onFail: () => void;
 };
+type Palette = { background: string; ink: string; gray: string; dust: string; red: string; screen: string };
 
-type Palette = { cream: string; black: string; red: string; g100: string; g300: string; g500: string; g700: string; shadow: string };
-
-/** Lê os tokens de cor do CSS (nunca valor cru no 3D). */
 function readPalette(): Palette {
   const css = getComputedStyle(document.documentElement);
-  const t = (name: string) => css.getPropertyValue(name).trim() || "#000";
-  const dark = document.documentElement.dataset.theme === "dark";
+  const token = (name: string) => css.getPropertyValue(name).trim();
   return {
-    cream: t("--cream"),
-    black: t("--black"),
-    red: t("--red"),
-    g100: t("--gray-100"),
-    g300: t("--gray-300"),
-    g500: t("--gray-500"),
-    g700: t("--gray-700"),
-    // Sombra sempre na tinta mais escura da paleta (no escuro ela some no
-    // fundo, em vez de virar halo claro).
-    shadow: t(dark ? "--cream" : "--black")
+    background: token("--cream"), ink: token("--scene-ink"), gray: token("--scene-gray"),
+    dust: token("--gray-300"), red: token("--red-ink"), screen: token("--scene-screen")
   };
 }
 
-/** Paleta que acompanha a troca de tema (o ThemeToggle dispara `mbf-theme`). */
-function usePalette(): Palette {
-  const [p, setP] = useState(readPalette);
+function usePalette() {
+  const [palette, setPalette] = useState(readPalette);
   useEffect(() => {
-    const sync = () => setP(readPalette());
+    const sync = () => setPalette(readPalette());
     window.addEventListener("mbf-theme", sync);
     return () => window.removeEventListener("mbf-theme", sync);
   }, []);
-  return p;
+  return palette;
 }
 
-// Sem Draco (o decodificador viria de CDN); os .glb usam meshopt, que o
-// three-stdlib já traz embutido.
-for (const o of OBJECTS) useGLTF.preload(o.model, false, true);
+const MODELS = [...new Set(OBJECTS.map((item) => item.model))];
+for (const model of MODELS) useGLTF.preload(model, false, true);
 
-/**
- * Tira a cor da textura depois de amostrar (`gray` 1 = cinza puro) e ajusta o
- * brilho: o rack vem azul e a máquina de escrever verde, fora da paleta.
- */
-function grayscale(material: THREE.MeshStandardMaterial, gray: number, gain: number, contrast: number) {
+/** Preserva bege pouco saturado; adesivos, LEDs e texturas coloridas ficam cinza. */
+function neutralize(material: THREE.MeshStandardMaterial, gray: boolean, gain: number) {
+  material.roughnessMap = null;
+  material.metalnessMap = null;
+  material.roughness = 0.86;
+  material.metalness = 0;
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.uGray = { value: gray };
+    shader.uniforms.uGray = { value: gray ? 1 : 0 };
     shader.uniforms.uGain = { value: gain };
-    shader.uniforms.uContrast = { value: contrast };
     shader.fragmentShader = shader.fragmentShader
-      .replace("void main() {", "uniform float uGray;\nuniform float uGain;\nuniform float uContrast;\nvoid main() {")
-      .replace(
+      .replace("void main() {", "uniform float uGray;\nuniform float uGain;\nvoid main() {")
+      .replace("#include <map_fragment>", [
         "#include <map_fragment>",
-        [
-          "#include <map_fragment>",
-          "float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));",
-          "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum), uGray);",
-          // Contraste em torno de um cinza médio (linear): amansa as manchas das texturas geradas.
-          "diffuseColor.rgb = mix(vec3(0.2), diffuseColor.rgb, uContrast) * uGain;"
-        ].join("\n")
-      );
+        "float lum = dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722));",
+        "bool beige = diffuseColor.r >= diffuseColor.g && diffuseColor.g >= diffuseColor.b && diffuseColor.r - diffuseColor.b < 0.18;",
+        "diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum), (beige ? uGray : 1.0)) * uGain;"
+      ].join("\n"));
   };
-  material.customProgramCacheKey = () => "mbf-gray";
+  material.customProgramCacheKey = () => "mbf-neutral";
 }
 
-function Piece({
-  item,
-  lit,
-  inert,
-  reducedMotion,
-  outline,
-  onHover,
-  onSelect
-}: {
-  item: HubObject;
-  lit: boolean;
-  inert: boolean;
-  reducedMotion: boolean;
-  outline: string;
-  onHover: (id: SectionId | null) => void;
-  onSelect: (id: SectionId) => void;
-}) {
-  const { scene } = useGLTF(item.model, false, true);
-  const lift = useRef<THREE.Group>(null);
-  const [tx, tz] = item.tilt ?? [0, 0];
+/** A mesma textura clara em todas as telas, inclusive no tema escuro. */
+function useScreenTexture(background: string) {
+  const logo = useTexture("/logo-black.png");
+  const texture = useMemo(() => {
+    const canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 768;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Não foi possível montar a textura das telas.");
+    ctx.fillStyle = background;
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const img = logo.image as HTMLImageElement;
+    const width = 800;
+    const height = Math.min(460, width * img.height / img.width);
+    ctx.drawImage(img, (1024 - width) / 2, (768 - height) / 2, width, height);
+    const map = new THREE.CanvasTexture(canvas);
+    map.colorSpace = THREE.SRGBColorSpace;
+    map.anisotropy = 4;
+    return map;
+  }, [background, logo]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  return texture;
+}
 
-  // Cada modelo tem uma malha só (o gltf-transform juntou tudo). A malha vai
-  // para um <mesh> nosso — com a transformação do nó, que carrega a
-  // dequantização — para receber o <Outlines> do drei.
-  const parts = useMemo(() => {
-    scene.updateMatrixWorld(true);
-    const meshes: { geometry: THREE.BufferGeometry; material: THREE.Material; matrix: THREE.Matrix4 }[] = [];
-    scene.traverse((child) => {
-      const mesh = child as THREE.Mesh;
-      if (mesh.isMesh) {
-        const material = (mesh.material as THREE.MeshStandardMaterial).clone();
-        // Fosco: os mapas de metal/rugosidade dos modelos gerados, sem mapa
-        // de ambiente, viram brilho de papel amassado na geometria irregular.
-        material.roughnessMap = null;
-        material.metalnessMap = null;
-        material.roughness = 0.82;
-        material.metalness = 0;
-        if (material.map) material.map.anisotropy = 4;
-        if (item.gray !== undefined) grayscale(material, item.gray, item.gain ?? 1, item.contrast ?? 1);
-        // Malha gerada por IA vem facetada: normais suavizadas até 60°.
-        const geometry = item.smooth ? toCreasedNormals(mesh.geometry, Math.PI / 3) : mesh.geometry;
-        meshes.push({ geometry, material, matrix: mesh.matrixWorld.clone() });
+function Model({ model, texture, active, disabled, onHover, onSelect, outline }: {
+  model: string;
+  texture: THREE.Texture;
+  outline: string;
+} & Pick<SceneProps, "active" | "disabled" | "onHover" | "onSelect">) {
+  const { scene } = useGLTF(model, false, true);
+  const items = OBJECTS.filter((item) => item.model === model);
+  const gray = items[0].gray ?? false;
+  const gain = items[0].gain ?? 1;
+  const prepared = useMemo(() => {
+    const source = scene.clone(true);
+    const materials: THREE.Material[] = [];
+    const geometries: THREE.BufferGeometry[] = [];
+    const screen = new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
+    materials.push(screen);
+    source.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return;
+      const originals = Array.isArray(child.material) ? child.material : [child.material];
+      const copies = originals.map((original: THREE.MeshStandardMaterial) => {
+        const copy = original.clone();
+        neutralize(copy, gray, gain);
+        materials.push(copy);
+        return copy;
+      });
+      child.material = copies.length === 1 ? copies[0] : copies;
+      if (child.name === "crt_monitor") {
+        child.geometry = screenGeometry(child.geometry);
+        child.material = [copies[0], screen];
+        geometries.push(child.geometry);
       }
     });
-    // Tamanho pela maior dimensão do modelo em pé; apoio medido já inclinado.
-    const dims = new THREE.Box3().setFromObject(scene).getSize(new THREE.Vector3());
-    const scale = item.size / Math.max(dims.x, dims.y, dims.z);
-    const tilt = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tx, 0, tz));
-    const box = new THREE.Box3();
-    for (const m of meshes) {
-      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
-      box.union(m.geometry.boundingBox!.clone().applyMatrix4(new THREE.Matrix4().multiplyMatrices(tilt, m.matrix)));
-    }
+    source.updateMatrixWorld(true);
+    const box = new THREE.Box3().setFromObject(source);
     const center = box.getCenter(new THREE.Vector3());
-    // Centro em x/z, base apoiada em y=0.
-    const offset = new THREE.Vector3(-center.x, -box.min.y, -center.z).multiplyScalar(scale);
-    return { meshes, scale, offset };
-  }, [scene, item.size, item.gray, item.gain, item.contrast, item.smooth, tx, tz]);
+    const dims = box.getSize(new THREE.Vector3());
+    const scale = 1 / Math.max(dims.x, dims.y, dims.z);
+    const normalized = new THREE.Group();
+    const offset = new THREE.Group();
+    offset.position.set(-center.x, -box.min.y, -center.z);
+    offset.add(source);
+    normalized.scale.setScalar(scale);
+    normalized.add(offset);
 
-  useFrame((_, delta) => {
-    if (!lift.current) return;
-    const alvo = lit && !reducedMotion ? 0.06 : 0;
-    lift.current.position.y = THREE.MathUtils.damp(lift.current.position.y, alvo, 10, delta);
-  });
+    if (model === "/models/crt.glb") {
+      // TODO(visual): validar o recorte da tela Polyy; o Gato usa os próprios triângulos do vidro.
+      const display = new THREE.Mesh(new THREE.PlaneGeometry(dims.x * 0.67, dims.y * 0.49), screen);
+      display.position.set(center.x, box.min.y + dims.y * 0.57, box.max.z + 0.002);
+      offset.add(display);
+      geometries.push(display.geometry);
+    }
+    return { object: normalized, materials, geometries };
+  }, [scene, model, texture, gray, gain]);
+  useEffect(() => () => {
+    prepared.materials.forEach((material) => material.dispose());
+    prepared.geometries.forEach((geometry) => geometry.dispose());
+  }, [prepared]);
 
-  const handlers = inert
-    ? {}
-    : {
-        onPointerOver: (e: ThreeEvent<PointerEvent>) => {
-          e.stopPropagation();
-          onHover(item.section);
-        },
-        onPointerOut: (e: ThreeEvent<PointerEvent>) => {
-          e.stopPropagation();
-          onHover(null);
-        },
-        onClick: (e: ThreeEvent<MouseEvent>) => {
-          e.stopPropagation();
-          onSelect(item.section);
-        }
-      };
+  return items.map((item) => (
+    <Piece key={item.id} item={item} object={prepared.object}
+      lit={active === item.section} inert={disabled.has(item.section)}
+      outline={outline} onHover={onHover} onSelect={onSelect} />
+  ));
+}
+
+function Piece({ item, object, lit, inert, outline, onHover, onSelect }: {
+  item: HubObject;
+  object: THREE.Group;
+  lit: boolean;
+  inert: boolean;
+  outline: string;
+} & Pick<SceneProps, "onHover" | "onSelect">) {
+  const support = useMemo(() => {
+    const oriented = new THREE.Group();
+    oriented.rotation.set(...item.rotation);
+    oriented.scale.set(...(item.stretch ?? [1, 1, 1]).map((n) => n * item.size) as [number, number, number]);
+    oriented.add(object.clone(true));
+    oriented.updateMatrixWorld(true);
+    return -new THREE.Box3().setFromObject(oriented, true).min.y;
+  }, [object, item]);
+  const handlers = inert ? {} : {
+    onPointerOver: (event: ThreeEvent<PointerEvent>) => { event.stopPropagation(); onHover(item.section); },
+    onPointerOut: (event: ThreeEvent<PointerEvent>) => { event.stopPropagation(); onHover(null); },
+    onClick: (event: ThreeEvent<MouseEvent>) => { event.stopPropagation(); onSelect(item.section); }
+  };
 
   return (
-    <group position={item.position} rotation={[0, item.rotationY, 0]}>
-      <group ref={lift}>
-        <group position={parts.offset} scale={parts.scale} {...handlers}>
-          <group rotation={[tx, 0, tz]}>
-            {parts.meshes.map((m, i) => (
-              <mesh key={i} geometry={m.geometry} material={m.material} matrixAutoUpdate={false} matrix={m.matrix}>
-                <Outlines visible={lit} color={outline} thickness={3} />
-              </mesh>
-            ))}
-          </group>
+    <group position={item.position} {...handlers}>
+      <group position-y={support}>
+        <group rotation={item.rotation} scale={(item.stretch ?? [1, 1, 1]).map((n) => n * item.size) as [number, number, number]}>
+          <Clone object={object} dispose={null} inject={(child) =>
+            child instanceof THREE.Mesh ? <Outlines visible={lit && !inert} color={outline} thickness={2.5} /> : null
+          } />
         </group>
       </group>
     </group>
   );
 }
 
-type Cable = { tone: "black" | "g500" | "g700" | "red"; radius: number; points: [number, number, number][] };
-
-// Cabos: descem do alto (fora do quadro) num feixe que se abre, caem por
-// cima dos aparelhos, entram por trás deles ou escorrem até o chão. Um
-// vermelho só, a ênfase da cena, no CRT do portfólio.
-const CABLES: Cable[] = [
-  { tone: "red", radius: 0.024, points: [[0.9, 12, -2.6], [0.6, 7, -2.2], [0.05, 3.4, -1.6], [-0.4, 1.4, -1.25], [-0.4, 0.8, -0.85], [-0.35, 0.75, -0.55]] },
-  { tone: "black", radius: 0.028, points: [[-0.6, 12, -1.6], [-0.7, 6, -0.9], [-0.55, 3.2, -0.45], [-0.3, 2.77, -0.3], [0.1, 2.75, -0.33], [0.45, 2.3, -0.5], [0.58, 1.0, -0.55], [0.62, 0.03, -0.2], [0.45, 0.03, 0.55], [0.3, 0.05, 0.9]] },
-  { tone: "g700", radius: 0.02, points: [[0.3, 12, -2.0], [0.15, 6.5, -1.3], [-0.05, 3.6, -0.7], [-0.1, 2.8, -0.4], [-0.12, 2.6, -0.35]] },
-  { tone: "black", radius: 0.034, points: [[1.6, 12, -2.8], [1.9, 7, -2.2], [1.7, 4, -1.2], [1.5, 2.9, -0.8], [1.45, 2.6, -0.75]] },
-  { tone: "g500", radius: 0.018, points: [[2.3, 12, -1.9], [2.0, 7.5, -1.5], [1.85, 4.2, -0.9], [1.7, 3.0, -0.6], [1.65, 2.6, -0.55]] },
-  { tone: "black", radius: 0.022, points: [[2.9, 12, -2.4], [2.8, 6, -1.6], [2.45, 2.5, -0.7], [2.35, 0.8, -0.2], [2.2, 0.03, 0.5], [1.6, 0.03, 0.78], [1.25, 0.06, 1.05]] },
-  { tone: "g700", radius: 0.024, points: [[-1.4, 12, -2.2], [-1.5, 6, -1.6], [-1.6, 1.6, -0.9], [-1.8, 0.04, -0.4], [-1.85, 0.25, 0.1]] },
-  { tone: "g500", radius: 0.014, points: [[-0.35, 0.05, 0.9], [-0.75, 0.03, 0.75], [-1.05, 0.03, 0.35], [-0.85, 0.3, 0.0]] }
-];
-
 function Cables({ palette }: { palette: Palette }) {
-  const geometries = useMemo(
-    () =>
-      CABLES.map((c) => {
-        const curve = new THREE.CatmullRomCurve3(c.points.map((p) => new THREE.Vector3(...p)), false, "centripetal");
-        return new THREE.TubeGeometry(curve, 160, c.radius, 8, false);
-      }),
-    []
-  );
-  useEffect(() => () => geometries.forEach((g) => g.dispose()), [geometries]);
-
-  return (
-    <group>
-      {CABLES.map((c, i) => (
-        <mesh key={i} geometry={geometries[i]} raycast={() => null}>
-          <meshStandardMaterial color={palette[c.tone]} roughness={0.45} />
-        </mesh>
-      ))}
-    </group>
-  );
+  const geometries = useMemo(() => CABLES.map((cable) => new THREE.TubeGeometry(
+    new THREE.CatmullRomCurve3(cable.points.map((point) => new THREE.Vector3(...point)), false, "centripetal"),
+    96, cable.radius, 5, false
+  )), []);
+  useEffect(() => () => geometries.forEach((geometry) => geometry.dispose()), [geometries]);
+  return CABLES.map((cable, i) => (
+    <mesh key={i} geometry={geometries[i]} raycast={() => null}>
+      <meshStandardMaterial color={palette[cable.tone]} roughness={0.72} />
+    </mesh>
+  ));
 }
 
-/** Poeira caindo devagar. Não existe com movimento reduzido. */
 function Dust({ color }: { color: string }) {
   const ref = useRef<THREE.Points>(null);
-  const COUNT = 140;
-  const { positions, seeds } = useMemo(() => {
-    const positions = new Float32Array(COUNT * 3);
-    const seeds = new Float32Array(COUNT);
-    // Pseudoaleatório fixo: a mesma poeira a cada visita.
-    let s = 7;
-    const rnd = () => ((s = (s * 16807) % 2147483647) / 2147483647);
-    for (let i = 0; i < COUNT; i++) {
-      positions[i * 3] = -3.2 + rnd() * 6.8;
-      positions[i * 3 + 1] = rnd() * 5;
-      positions[i * 3 + 2] = -2.4 + rnd() * 4.4;
-      seeds[i] = rnd() * Math.PI * 2;
-    }
-    return { positions, seeds };
+  const positions = useMemo(() => {
+    const values = new Float32Array(160 * 3);
+    let seed = 7;
+    const random = () => ((seed = seed * 16807 % 2147483647) / 2147483647);
+    for (let i = 0; i < 160; i++) values.set([-5 + random() * 10, random() * 6, -3 + random() * 6], i * 3);
+    return values;
   }, []);
-
-  useFrame(({ clock }, delta) => {
-    const geo = ref.current?.geometry;
-    if (!geo) return;
-    const pos = geo.attributes.position as THREE.BufferAttribute;
-    const t = clock.elapsedTime;
-    for (let i = 0; i < COUNT; i++) {
-      let y = pos.getY(i) - delta * (0.12 + (seeds[i] % 1) * 0.1);
-      if (y < 0) y = 5;
-      pos.setY(i, y);
-      pos.setX(i, pos.getX(i) + Math.sin(t * 0.5 + seeds[i]) * delta * 0.05);
+  useFrame((_, delta) => {
+    const pos = ref.current?.geometry.getAttribute("position");
+    if (!pos) return;
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i) - Math.min(delta, 0.05) * (0.1 + i % 3 * 0.04);
+      pos.setY(i, y < 0 ? 6 : y);
     }
     pos.needsUpdate = true;
   });
-
   return (
     <points ref={ref} raycast={() => null}>
-      <bufferGeometry>
-        <bufferAttribute attach="attributes-position" args={[positions, 3]} />
-      </bufferGeometry>
-      <PointMaterial transparent color={color} size={0.035} sizeAttenuation depthWrite={false} opacity={0.8} />
+      <bufferGeometry><bufferAttribute attach="attributes-position" args={[positions, 3]} /></bufferGeometry>
+      <PointMaterial transparent color={color} size={0.034} sizeAttenuation depthWrite={false} opacity={0.65} />
     </points>
   );
 }
 
-/**
- * Câmera: mede a pilha já montada e acha a distância em que ela cabe na área
- * livre (no desktop, à direita do menu; no celular, o quadro todo). Desloca o
- * centro óptico com setViewOffset — a perspectiva continua a mesma. O
- * ponteiro move a câmera de leve; com movimento reduzido ela fica parada.
- */
-function Rig({ stack, reducedMotion, fog }: { stack: React.RefObject<THREE.Group | null>; reducedMotion: boolean; fog: string }) {
-  const camera = useThree((s) => s.camera as THREE.PerspectiveCamera);
-  const size = useThree((s) => s.size);
-  const pointer = useThree((s) => s.pointer);
-  const scene = useThree((s) => s.scene);
-  const invalidate = useThree((s) => s.invalidate);
+/** Enquadra só os aparelhos; os cabos continuam além do topo da tela. */
+function Rig({ stack, reducedMotion, fog }: {
+  stack: React.RefObject<THREE.Group | null>; reducedMotion: boolean; fog: string;
+}) {
+  const { camera: rawCamera, size, pointer, scene, invalidate } = useThree();
+  const camera = rawCamera as THREE.PerspectiveCamera;
   const base = useRef(new THREE.Vector3());
   const look = useRef(new THREE.Vector3());
-
   useLayoutEffect(() => {
-    const group = stack.current;
-    if (!group) return;
-    group.updateWorldMatrix(true, true);
-    const box = new THREE.Box3().setFromObject(group);
-    const center = box.getCenter(new THREE.Vector3());
-    // Mira um pouco abaixo do centro: o chão em primeiro plano pesa menos.
-    look.current.copy(center).add(new THREE.Vector3(0, -0.1, 0));
-
-    const aspect = size.width / size.height;
+    if (!stack.current) return;
+    stack.current.updateWorldMatrix(true, true);
+    const box = new THREE.Box3().setFromObject(stack.current);
+    look.current.copy(box.getCenter(new THREE.Vector3()));
     const wide = size.width > 860;
-    // Área livre em frações da meia-tela, e onde fica o centro dela: no
-    // desktop em 0,69 da largura; no celular um pouco abaixo do meio, com os
-    // cabos ocupando o alto do quadro.
-    const fw = wide ? 0.56 : 0.92;
-    const fh = wide ? 0.72 : 0.7;
-    const shiftX = wide ? 0.19 : 0;
-    const shiftY = wide ? 0.05 : 0.08;
-
-    const dir = new THREE.Vector3(0.3, 0.34, 1).normalize();
-    const corners = [0, 1, 2, 3, 4, 5, 6, 7].map(
-      (i) => new THREE.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z)
-    );
+    const width = wide ? 0.64 : 0.92;
+    const height = wide ? 0.66 : 0.7;
+    // Olho baixo, mirando acima da linha do chão, sem vista de cima da pilha.
+    const dir = new THREE.Vector3(0.09, -0.095, 1).normalize();
+    const corners = Array.from({ length: 8 }, (_, i) => new THREE.Vector3(
+      i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z
+    ));
     camera.clearViewOffset();
-    camera.aspect = aspect;
+    camera.aspect = size.width / size.height;
     camera.updateProjectionMatrix();
-    let dist = 10;
-    for (let k = 0; k < 5; k++) {
-      camera.position.copy(look.current).addScaledVector(dir, dist);
+    let distance = 16;
+    for (let i = 0; i < 6; i++) {
+      camera.position.copy(look.current).addScaledVector(dir, distance);
       camera.lookAt(look.current);
       camera.updateMatrixWorld(true);
-      let m = 0;
-      for (const c of corners) {
-        const p = c.clone().project(camera);
-        m = Math.max(m, Math.abs(p.x) / fw, Math.abs(p.y) / fh);
+      let factor = 0;
+      for (const corner of corners) {
+        const p = corner.clone().project(camera);
+        factor = Math.max(factor, Math.abs(p.x) / width, Math.abs(p.y) / height);
       }
-      dist *= m;
+      distance *= factor;
     }
-    base.current.copy(look.current).addScaledVector(dir, dist);
+    base.current.copy(look.current).addScaledVector(dir, distance);
     camera.position.copy(base.current);
     camera.lookAt(look.current);
-    camera.setViewOffset(size.width, size.height, -size.width * shiftX, -size.height * shiftY, size.width, size.height);
+    camera.setViewOffset(size.width, size.height, wide ? -size.width * 0.16 : 0, -size.height * 0.09, size.width, size.height);
     camera.updateProjectionMatrix();
-
-    // A névoa começa depois da pilha e funde o chão e os cabos no fundo.
-    scene.fog = new THREE.Fog(fog, dist * 1.05, dist * 2.6);
+    scene.fog = new THREE.Fog(fog, distance * 1.12, distance * 2.8);
     invalidate();
-  }, [camera, size, stack, scene, fog, invalidate]);
-
+    return () => { scene.fog = null; };
+  }, [camera, size.width, size.height, stack, scene, fog, invalidate, reducedMotion]);
   useFrame((_, delta) => {
     if (reducedMotion) return;
-    const tx = base.current.x + pointer.x * 0.7;
-    const ty = base.current.y + pointer.y * 0.35;
-    camera.position.x = THREE.MathUtils.damp(camera.position.x, tx, 3, delta);
-    camera.position.y = THREE.MathUtils.damp(camera.position.y, ty, 3, delta);
+    const dt = Math.min(delta, 0.05);
+    camera.position.x = THREE.MathUtils.damp(camera.position.x, base.current.x + pointer.x * 0.35, 3, dt);
+    camera.position.y = THREE.MathUtils.damp(camera.position.y, base.current.y + pointer.y * 0.16, 3, dt);
     camera.lookAt(look.current);
   });
-
   return null;
 }
 
-function Ready({ onReady }: { onReady: () => void }) {
-  useEffect(() => {
-    onReady();
-  }, [onReady]);
-  return null;
-}
-
-export default function Scene({
-  active,
-  disabled,
-  reducedMotion,
-  eventSource,
-  onHover,
-  onSelect,
-  onReady,
-  onFail
-}: SceneProps) {
-  const palette = usePalette();
+function Stage(props: SceneProps & { palette: Palette }) {
   const stack = useRef<THREE.Group>(null);
-
+  const texture = useScreenTexture(props.palette.screen);
+  useEffect(() => { props.onReady(); }, [props.onReady]);
   return (
-    <Canvas
-      className="hub-canvas"
-      eventSource={eventSource as React.RefObject<HTMLElement>}
-      eventPrefix="client"
-      dpr={[1, 1.75]}
-      flat
+    <>
+      <group ref={stack}>
+        {MODELS.map((model) => <Model key={model} model={model} texture={texture} outline={props.palette.red}
+          active={props.active} disabled={props.disabled} onHover={props.onHover} onSelect={props.onSelect} />)}
+      </group>
+      <Cables palette={props.palette} />
+      {RUBBLE.map((rock, i) => (
+        <mesh key={i} position={rock.position} rotation={rock.rotation} raycast={() => null}>
+          <boxGeometry args={[rock.size * 1.4, rock.size * 0.7, rock.size]} />
+          <meshStandardMaterial color={i % 3 ? props.palette.gray : props.palette.screen} roughness={1} />
+        </mesh>
+      ))}
+      {props.reducedMotion ? null : <Dust color={props.palette.dust} />}
+      <ContactShadows position={[0, 0.004, 0]} scale={16} resolution={1024} blur={2.5} far={4.5}
+        opacity={0.38} color={props.palette.ink} frames={1} />
+      <Rig stack={stack} reducedMotion={props.reducedMotion} fog={props.palette.background} />
+    </>
+  );
+}
+
+export default function Scene(props: SceneProps) {
+  const palette = usePalette();
+  return (
+    <Canvas className="hub-canvas" style={{ position: "absolute", inset: 0 }} eventSource={props.eventSource as React.RefObject<HTMLElement>}
+      eventPrefix="client" dpr={[1, 1.75]} flat
       gl={{ antialias: true, powerPreference: "high-performance" }}
-      camera={{ fov: 28, near: 0.1, far: 120, position: [3, 4, 12] }}
-      frameloop={reducedMotion ? "demand" : "always"}
-      onCreated={({ gl }) => {
-        gl.domElement.addEventListener("webglcontextlost", onFail, { once: true });
-      }}
-      aria-hidden="true"
-    >
-      <color attach="background" args={[palette.cream]} />
-      <hemisphereLight args={[0xffffff, 0xb8b8b8, 2.2]} />
-      <directionalLight position={[4, 8, 6]} intensity={2.1} />
-      <directionalLight position={[-6, 3, -2]} intensity={0.6} />
-      {/* Chão claro, um tom abaixo do fundo; a névoa o funde no horizonte. */}
+      camera={{ fov: 30, near: 0.1, far: 140, position: [0, 0.65, 18] }}
+      frameloop={props.reducedMotion ? "demand" : "always"}
+      onCreated={({ gl, events }) => {
+        // clientX/Y precisam ser relativos ao canvas, que fica abaixo do cabeçalho no celular.
+        events.compute = (event, state) => {
+          const rect = gl.domElement.getBoundingClientRect();
+          state.pointer.set((event.clientX - rect.left) / state.size.width * 2 - 1, -(event.clientY - rect.top) / state.size.height * 2 + 1);
+          state.raycaster.setFromCamera(state.pointer, state.camera);
+          state.raycaster.layers.set(0);
+          if (event.target instanceof Element && event.target.closest("a, button, [aria-disabled]")) state.raycaster.layers.disableAll();
+        };
+        gl.domElement.addEventListener("webglcontextlost", props.onFail, { once: true });
+      }} aria-hidden="true">
+      <color attach="background" args={[palette.background]} />
+      <hemisphereLight args={[palette.screen, palette.gray, 2.2]} />
+      <directionalLight position={[-4, 8, 6]} intensity={2.3} />
+      <directionalLight position={[6, 4, -3]} intensity={0.7} />
       <mesh rotation-x={-Math.PI / 2} raycast={() => null}>
-        <planeGeometry args={[200, 200]} />
-        <meshBasicMaterial color={palette.g100} />
+        <planeGeometry args={[200, 200]} /><meshBasicMaterial color={palette.background} />
       </mesh>
-      <Suspense fallback={null}>
-        <group ref={stack}>
-          {OBJECTS.map((item) => (
-            <Piece
-              key={item.id}
-              item={item}
-              lit={active === item.section}
-              inert={disabled.has(item.section)}
-              reducedMotion={reducedMotion}
-              outline={palette.red}
-              onHover={onHover}
-              onSelect={onSelect}
-            />
-          ))}
-        </group>
-        <Cables palette={palette} />
-        {reducedMotion ? null : <Dust color={palette.g300} />}
-        <ContactShadows
-          position={[0, 0.003, 0]}
-          scale={11}
-          resolution={1024}
-          blur={2.2}
-          far={3}
-          opacity={0.42}
-          color={palette.shadow}
-          frames={1}
-        />
-        <Rig stack={stack} reducedMotion={reducedMotion} fog={palette.cream} />
-        <Preload all />
-        <Ready onReady={onReady} />
-      </Suspense>
+      <Suspense fallback={null}><Stage {...props} palette={palette} /></Suspense>
     </Canvas>
   );
 }

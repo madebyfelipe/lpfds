@@ -5,6 +5,7 @@ import { Component, useCallback, useEffect, useMemo, useRef, useState, type Reac
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { CAL_URL } from "@/lib/site";
 import { SECTIONS, objectsOf, sectionOf, type SectionId } from "./hub-data";
+import { SceneStill } from "./SceneStill";
 
 // A cena só entra no cliente e depois da primeira pintura: o menu em HTML
 // já está na tela e funciona sozinho; o 3D chega por cima.
@@ -37,7 +38,11 @@ const DISABLED = new Set<SectionId>(SECTIONS.filter((s) => !s.href).map((s) => s
 
 export function Hub({ brand }: { brand: ReactNode }) {
   const hubRef = useRef<HTMLElement>(null);
-  const [active, setActive] = useState<SectionId | null>(null);
+  const [sceneActive, setSceneActive] = useState<SectionId | null>(null);
+  const [menuActive, setMenuActive] = useState<SectionId | null>(null);
+  const [focused, setFocused] = useState<SectionId | null>(null);
+  const active = menuActive ?? sceneActive ?? focused;
+  const links = useRef<Partial<Record<SectionId, HTMLAnchorElement>>>({});
   const [mode, setMode] = useState<"html" | "3d" | "fallback">("html");
   const [ready, setReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -64,36 +69,24 @@ export function Hub({ brand }: { brand: ReactNode }) {
     };
   }, []);
 
-  const go = useCallback(
-    (id: SectionId) => {
-      const section = sectionOf(id);
-      if (!section.href) return;
-      document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
-      history.replaceState(null, "", section.href);
-    },
-    [reducedMotion]
-  );
+  const go = useCallback((id: SectionId) => links.current[id]?.click(), []);
 
   const onReady = useCallback(() => setReady(true), []);
   const onFail = useCallback(() => setMode("fallback"), []);
-  const onHover = useCallback((id: SectionId | null) => setActive(id), []);
-
-  // Cursor de mão sobre os objetos clicáveis.
-  useEffect(() => {
-    const el = hubRef.current;
-    if (!el) return;
-    el.dataset.pointer = active && !DISABLED.has(active) && mode === "3d" ? "true" : "false";
-  }, [active, mode]);
+  const onHover = useCallback((id: SectionId | null) => setSceneActive(id), []);
 
   const legenda = useMemo(() => {
     if (!active) return "";
-    const nomes = objectsOf(active).map((o) => o.name).join(" + ");
+    const nomes = [...new Set(objectsOf(active).map((o) => o.name))].join(" + ");
     return `${nomes} → ${sectionOf(active).label}`;
   }, [active]);
 
   return (
-    <section ref={hubRef} className="hub" data-active={active ?? undefined} aria-labelledby="hub-title">
-      <div className="hub__scene" data-mode={mode} data-ready={ready ? "true" : "false"}>
+    <section ref={hubRef} className="hub" data-active={active ?? undefined}
+      data-pointer={active && !DISABLED.has(active) && mode === "3d" ? "true" : "false"} aria-labelledby="hub-title">
+      <div className="hub__scene" data-mode={mode} data-ready={ready ? "true" : "false"}
+        onPointerLeave={() => setSceneActive(null)}>
+        {mode !== "3d" || !ready ? <SceneStill /> : null}
         {mode === "3d" ? (
           <SceneBoundary onFail={onFail}>
             <Scene
@@ -107,14 +100,6 @@ export function Hub({ brand }: { brand: ReactNode }) {
               onFail={onFail}
             />
           </SceneBoundary>
-        ) : null}
-        {mode === "fallback" ? (
-          // Sem WebGL: a cena como imagem parada (uma por tema); a navegação é
-          // o próprio menu em HTML, que já nomeia os objetos de cada seção.
-          <>
-            <img className="hub-still hub-still--light" src="/home/cena.webp" alt="" width={1440} height={900} />
-            <img className="hub-still hub-still--dark" src="/home/cena-escuro.webp" alt="" width={1440} height={900} />
-          </>
         ) : null}
       </div>
 
@@ -134,7 +119,7 @@ export function Hub({ brand }: { brand: ReactNode }) {
       <div className="hub__main">
         <div className="hub__intro">
           {/* TODO(copy): frase neutra provisória; o Felipe aprova o título. */}
-          <h1 id="hub-title" className="hub__title">
+          <h1 id="hub-title" className="hub__title label">
             Design e direção de arte.
           </h1>
         </div>
@@ -142,7 +127,7 @@ export function Hub({ brand }: { brand: ReactNode }) {
         <nav className="hub__menu" aria-label="Seções do site">
           <ul>
             {SECTIONS.map((s) => {
-              const nomes = objectsOf(s.id).map((o) => o.name).join(" · ");
+              const nomes = [...new Set(objectsOf(s.id).map((o) => o.name))].join(" · ");
               const lit = active === s.id;
               if (!s.href) {
                 return (
@@ -150,7 +135,7 @@ export function Hub({ brand }: { brand: ReactNode }) {
                     <span className="hub-item hub-item--off" aria-disabled="true">
                       <span className="hub-item__word">{s.label}</span>
                       {/* TODO(copy): "em breve" provisório. */}
-                      <span className="hub-item__meta label">{nomes} · em breve</span>
+                      <span className="hub-item__meta label">Em breve</span>
                     </span>
                   </li>
                 );
@@ -159,12 +144,13 @@ export function Hub({ brand }: { brand: ReactNode }) {
                 <li key={s.id}>
                   <a
                     className="hub-item"
+                    ref={(element) => { links.current[s.id] = element ?? undefined; }}
                     href={s.href}
                     data-lit={lit ? "true" : undefined}
-                    onPointerEnter={() => setActive(s.id)}
-                    onPointerLeave={() => setActive(null)}
-                    onFocus={() => setActive(s.id)}
-                    onBlur={() => setActive(null)}
+                    onPointerEnter={() => { setSceneActive(null); setMenuActive(s.id); }}
+                    onPointerLeave={() => setMenuActive(null)}
+                    onFocus={() => setFocused(s.id)}
+                    onBlur={() => setFocused(null)}
                   >
                     <span className="hub-item__word">{s.label}</span>
                     <span className="hub-item__meta label">{nomes}</span>
