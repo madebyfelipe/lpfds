@@ -15,7 +15,7 @@ import { CAL_URL, EMAIL, SOCIAL, projectCover } from "@/lib/site";
  */
 export default function HomePage() {
   const foto = getImageSize("/eu.jpg");
-  const logo = getImageSize("/logo-mbf-oval.png");
+  const logo = getImageSize("/logo-red.png");
   const novaAba = UI.pt.novaAba;
 
   return (
@@ -23,10 +23,10 @@ export default function HomePage() {
       <a className="skip-link" href="#conteudo">
         {UI.pt.pular}
       </a>
-      <Hub brand={<Image src="/logo-mbf-oval.png" alt="Made by Felipe" width={logo.width} height={logo.height} sizes="100px" priority />} />
+      <Hub brand={<Image src="/logo-red.png" alt="Made by Felipe" width={logo.width} height={logo.height} sizes="(max-width: 860px) 120px, 155px" priority />} />
 
       <main id="conteudo">
-        <section id="portfolio" className="home-section" aria-labelledby="portfolio-title">
+        <section id="portfolio" tabIndex={-1} className="home-section" aria-labelledby="portfolio-title">
           <div className="home-section__head">
             <h2 id="portfolio-title" className="home-section__title">
               {PFL.pt.titulo}
@@ -61,7 +61,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="sobre" className="home-section home-section--split" aria-labelledby="sobre-title">
+        <section id="sobre" tabIndex={-1} className="home-section home-section--split" aria-labelledby="sobre-title">
           <div className="home-section__head">
             <h2 id="sobre-title" className="home-section__title">
               Sobre
@@ -86,7 +86,7 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="contato" className="home-section" aria-labelledby="contato-title">
+        <section id="contato" tabIndex={-1} className="home-section" aria-labelledby="contato-title">
           <div className="home-section__head">
             <h2 id="contato-title" className="home-section__title">
               Contato

@@ -3,7 +3,7 @@ export type SectionId = "portfolio" | "sobre" | "contato" | "blog" | "servicos";
 export type HubSection = { id: SectionId; label: string; href?: string };
 
 export const SECTIONS: ReadonlyArray<HubSection> = [
-  { id: "portfolio", label: "Portfólio", href: "#portfolio" },
+  { id: "portfolio", label: "Portfólio", href: "/portfolio" },
   { id: "sobre", label: "Sobre", href: "#sobre" },
   { id: "contato", label: "Contato", href: "#contato" },
   // Destino pendente de resposta do Felipe; preserva o estado desativado existente.
@@ -44,7 +44,7 @@ export const OBJECTS: ReadonlyArray<HubObject> = [
   { id: "console", name: "Console", section: "servicos", model: "/models/console.glb", size: 0.72, position: [3.05, 0, 0.92], rotation: [0, -0.32, 0], gray: true, gain: 0.72 }
 ];
 
-export type Cable = { tone: "ink" | "gray" | "red"; radius: number; points: Vec3[] };
+export type Cable = { objectId: string; tone: "ink" | "gray" | "red"; radius: number; points: Vec3[] };
 const ports: Vec3[] = [
   [-2.6, 0.75, -0.65], [-1.1, 0.45, 0.1], [-0.1, 0.55, 0.1], [1.02, 0.55, 0.18],
   [2.03, 0.4, 0.05], [-0.73, 1.75, -0.95], [0.72, 1.6, -0.6], [-0.72, 3.05, -0.9],
@@ -57,6 +57,7 @@ export const CABLES: ReadonlyArray<Cable> = Array.from({ length: 32 }, (_, i) =>
   const floor = i >= 20;
   const sway = Math.sin(i * 2.399) * 0.65;
   return {
+    objectId: ["wide", "base-left", "base-side", "base-front", "base-right", "middle-left", "middle-right", "top-front", "top-side", "rack", "console", "keyboard"][i % ports.length],
     tone: i === 3 ? "red" : i % 3 === 0 ? "gray" : "ink",
     radius: 0.005 + (i % 4) * 0.0015,
     points: [

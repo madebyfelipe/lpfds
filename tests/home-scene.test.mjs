@@ -4,7 +4,55 @@ import { test } from "node:test";
 import * as THREE from "three";
 import { CABLES, OBJECTS, SECTIONS } from "../components/home/hub-data.ts";
 import { screenGeometry } from "../components/home/screen-geometry.ts";
-import { blackCasing, hardware } from "../components/home/hardware.ts";
+import { blackCasing, hardware, screenMaterial } from "../components/home/hardware.ts";
+import { activateTouch, dropOffset, MOBILE_CABLE_COUNT, STAGGER } from "../components/home/motion.ts";
+
+test("entrada com stagger, quique leve e duração menor no mobile", () => {
+  assert.equal(STAGGER, 0.08);
+  assert(dropOffset(0, 0, false) > 3);
+  assert.equal(dropOffset(0, 0, false), dropOffset(STAGGER, 1, false));
+  assert(dropOffset(0.5, 0, false) < 0);
+  assert(Math.abs(dropOffset(0.65, 0, false)) < 1e-10);
+  assert(Math.abs(dropOffset(0.38, 0, true)) < 1e-10);
+  assert(Math.abs(dropOffset(3, OBJECTS.length - 1, false)) < 1e-10);
+  assert(dropOffset(0.4, 6, true) < dropOffset(0.4, 6, false));
+});
+
+test("primeiro toque mostra o grupo; o segundo navega, outro grupo rearma", () => {
+  assert.equal(activateTouch(null, "portfolio"), "preview");
+  assert.equal(activateTouch("portfolio", "portfolio"), "navigate");
+  assert.equal(activateTouch("portfolio", "sobre"), "preview");
+  assert.equal(SECTIONS.find((section) => section.id === "portfolio").href, "/portfolio");
+});
+
+test("cabos ligados a aparelhos existentes, inclusive nos 14 fios do mobile", () => {
+  assert.equal(MOBILE_CABLE_COUNT, 14);
+  for (const cable of CABLES) assert(OBJECTS.some((item) => item.id === cable.objectId));
+  const mobile = CABLES.slice(0, MOBILE_CABLE_COUNT);
+  for (const id of ["rack", "wide", "keyboard", "console", "top-front"])
+    assert(mobile.some((cable) => cable.objectId === id));
+});
+
+test("telas e LEDs usam o mesmo relógio pausável sem alterar a textura original", () => {
+  const time = { value: 0 };
+  const texture = new THREE.Texture();
+  const screen = screenMaterial(texture, time);
+  const shader = { uniforms: {}, fragmentShader: "void main() {\n#include <map_fragment>\n}" };
+  screen.onBeforeCompile(shader, null);
+  assert.equal(shader.uniforms.uTime, time);
+  assert(shader.fragmentShader.includes("vMapUv.y * 768.0"));
+  assert.equal(screen.map, texture);
+  const rack = hardware("rack", texture, time);
+  const leds = rack.object.children.filter((item) => item.name === "rack-led");
+  const shaders = leds.map((led) => {
+    const source = { uniforms: {}, fragmentShader: "void main() {\n#include <opaque_fragment>\n}" };
+    led.material.onBeforeCompile(source, null);
+    assert.equal(source.uniforms.uTime, time);
+    return source.fragmentShader;
+  });
+  assert.equal(new Set(shaders).size, 12);
+  rack.dispose(); screen.dispose(); texture.dispose();
+});
 
 test("a pilha tem três níveis, recursos locais e só um cabo vermelho", () => {
   const monitors = OBJECTS.filter((item) => item.section === "portfolio" && item.id !== "tower");
