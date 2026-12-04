@@ -6,6 +6,7 @@ import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 
 import * as THREE from "three";
 import { CABLES, OBJECTS, RUBBLE, type HubObject, type SectionId } from "./hub-data";
 import { screenGeometry } from "./screen-geometry";
+import { blackCasing, hardware } from "./hardware";
 
 type SceneProps = {
   active: SectionId | null;
@@ -38,7 +39,7 @@ function usePalette() {
   return palette;
 }
 
-const MODELS = [...new Set(OBJECTS.map((item) => item.model))];
+const MODELS = [...new Set(OBJECTS.map((item) => item.model))].filter((model) => model.startsWith("/"));
 for (const model of MODELS) useGLTF.preload(model, false, true);
 
 /** Preserva bege pouco saturado; adesivos, LEDs e texturas coloridas ficam cinza. */
@@ -63,25 +64,32 @@ function neutralize(material: THREE.MeshStandardMaterial, gray: boolean, gain: n
 }
 
 /** A mesma textura clara em todas as telas, inclusive no tema escuro. */
-function useScreenTexture(background: string) {
-  const logo = useTexture("/logo-black.png");
+function useScreenTexture() {
+  const logo = useTexture("/logo-mbf-oval.png");
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 1024;
     canvas.height = 768;
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Não foi possível montar a textura das telas.");
-    ctx.fillStyle = background;
+    ctx.fillStyle = "#f6f6f6";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.strokeStyle = "#cbd4df";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x <= 1024; x += 64) { ctx.moveTo(x, 0); ctx.lineTo(x, 768); }
+    for (let y = 0; y <= 768; y += 64) { ctx.moveTo(0, y); ctx.lineTo(1024, y); }
+    ctx.stroke();
     const img = logo.image as HTMLImageElement;
-    const width = 800;
-    const height = Math.min(460, width * img.height / img.width);
+    const scale = Math.min(300 / img.width, 220 / img.height);
+    const width = img.width * scale;
+    const height = img.height * scale;
     ctx.drawImage(img, (1024 - width) / 2, (768 - height) / 2, width, height);
     const map = new THREE.CanvasTexture(canvas);
     map.colorSpace = THREE.SRGBColorSpace;
     map.anisotropy = 4;
     return map;
-  }, [background, logo]);
+  }, [logo]);
   useEffect(() => () => texture.dispose(), [texture]);
   return texture;
 }
@@ -105,8 +113,9 @@ function Model({ model, texture, active, disabled, onHover, onSelect, outline }:
       if (!(child instanceof THREE.Mesh)) return;
       const originals = Array.isArray(child.material) ? child.material : [child.material];
       const copies = originals.map((original: THREE.MeshStandardMaterial) => {
-        const copy = original.clone();
-        neutralize(copy, gray, gain);
+        const dark = model.includes("crt") || model.includes("gato-tower");
+        const copy = dark ? blackCasing() : original.clone();
+        if (!dark) neutralize(copy, gray, gain);
         materials.push(copy);
         return copy;
       });
@@ -147,6 +156,15 @@ function Model({ model, texture, active, disabled, onHover, onSelect, outline }:
     <Piece key={item.id} item={item} object={prepared.object}
       lit={active === item.section} inert={disabled.has(item.section)}
       outline={outline} onHover={onHover} onSelect={onSelect} />
+  ));
+}
+
+function Hardware({ kind, texture, ...props }: { kind: "panel" | "rack"; texture: THREE.Texture } & Pick<SceneProps, "active" | "disabled" | "onHover" | "onSelect"> & { outline: string }) {
+  const prepared = useMemo(() => hardware(kind, texture), [kind, texture]);
+  useEffect(() => () => prepared.dispose(), [prepared]);
+  return OBJECTS.filter((item) => item.model === kind).map((item) => (
+    <Piece key={item.id} item={item} object={prepared.object} lit={props.active === item.section}
+      inert={props.disabled.has(item.section)} outline={props.outline} onHover={props.onHover} onSelect={props.onSelect} />
   ));
 }
 
@@ -280,11 +298,13 @@ function Rig({ stack, reducedMotion, fog }: {
 
 function Stage(props: SceneProps & { palette: Palette }) {
   const stack = useRef<THREE.Group>(null);
-  const texture = useScreenTexture(props.palette.screen);
+  const texture = useScreenTexture();
   useEffect(() => { props.onReady(); }, [props.onReady]);
   return (
     <>
       <group ref={stack}>
+        {(["panel", "rack"] as const).map((kind) => <Hardware key={kind} kind={kind} texture={texture}
+          outline={props.palette.red} active={props.active} disabled={props.disabled} onHover={props.onHover} onSelect={props.onSelect} />)}
         {MODELS.map((model) => <Model key={model} model={model} texture={texture} outline={props.palette.red}
           active={props.active} disabled={props.disabled} onHover={props.onHover} onSelect={props.onSelect} />)}
       </group>

@@ -28,7 +28,7 @@ export type HubObject = {
 
 // TODO(visual): conferir os pontos de apoio e a oclusão em 1440×900 e 390×844 com os GLBs renderizados.
 export const OBJECTS: ReadonlyArray<HubObject> = [
-  { id: "wide", name: "Monitores", section: "portfolio", model: "/models/gato-crt.glb", size: 2.1, stretch: [1.45, 0.8, 0.48], position: [-2.65, 0, -0.12], rotation: [-0.12, 0.18, 0.2] },
+  { id: "wide", name: "Monitores", section: "portfolio", model: "panel", size: 3.05, position: [-2.65, 0, -0.12], rotation: [-0.12, 0.18, 0.2] },
   // Quatro na base, dois no meio, dois no topo; profundidades e eixos diferentes quebram a grade.
   { id: "base-left", name: "Monitores", section: "portfolio", model: "/models/gato-crt-stickers.glb", size: 1.12, position: [-1.13, 0, 0.72], rotation: [-0.08, 0.12, -0.08] },
   { id: "base-side", name: "Monitores", section: "portfolio", model: "/models/gato-crt.glb", size: 1.18, position: [-0.1, 0, 0.8], rotation: [0.04, -0.63, -0.19] },
@@ -39,7 +39,7 @@ export const OBJECTS: ReadonlyArray<HubObject> = [
   { id: "top-front", name: "Monitores", section: "portfolio", model: "/models/gato-crt.glb", size: 1.05, position: [-0.72, 2.52, -0.42], rotation: [-0.12, 0.32, -0.16] },
   { id: "top-side", name: "Monitores", section: "portfolio", model: "/models/gato-crt.glb", size: 0.86, position: [0.29, 2.32, -0.48], rotation: [0.05, -1.22, 0.17] },
   { id: "tower", name: "Monitores", section: "portfolio", model: "/models/gato-tower.glb", size: 2.02, position: [0.7, 0, -1.08], rotation: [0, -0.28, 0] },
-  { id: "rack", name: "Rack", section: "sobre", model: "/models/rack.glb", size: 4.2, position: [3.08, 0, -0.9], rotation: [0, -0.22, 0], gray: true, gain: 0.62 },
+  { id: "rack", name: "Rack", section: "sobre", model: "rack", size: 4.2, position: [3.08, 0, -0.9], rotation: [0, -0.22, 0] },
   { id: "keyboard", name: "Teclado", section: "contato", model: "/models/gato-keyboard.glb", size: 1.16, position: [-0.5, 0, 1.72], rotation: [0, -0.12, 0] },
   { id: "console", name: "Console", section: "servicos", model: "/models/console.glb", size: 0.72, position: [3.05, 0, 0.92], rotation: [0, -0.32, 0], gray: true, gain: 0.72 }
 ];
@@ -51,17 +51,18 @@ const ports: Vec3[] = [
   [0.29, 2.7, -0.9], [3.1, 3.9, -1.2], [3.05, 0.18, 0.55], [-0.5, 0.06, 1.55]
 ];
 
-export const CABLES: ReadonlyArray<Cable> = Array.from({ length: 26 }, (_, i) => {
+export const CABLES: ReadonlyArray<Cable> = Array.from({ length: 32 }, (_, i) => {
   const end = ports[i % ports.length];
   const offset = Math.floor(i / ports.length) * 0.065;
   const floor = i >= 20;
+  const sway = Math.sin(i * 2.399) * 0.65;
   return {
     tone: i === 3 ? "red" : i % 3 === 0 ? "gray" : "ink",
-    radius: 0.009 + (i % 4) * 0.002,
+    radius: 0.005 + (i % 4) * 0.0015,
     points: [
-      [0.3 + (i % 7) * 0.65, 10 + (i % 3), -2.5 - offset],
-      [end[0] * 0.35 + 1.4 + offset, 6.2 + (i % 4) * 0.25, -2 - offset],
-      [end[0] - 0.2 + offset, Math.max(3.8, end[1] + 0.8), end[2] - 0.7],
+      [-2.5 + i * 0.2, 10 + (i % 3), -2.5 - i * 0.027],
+      [end[0] * 0.35 + 1.4 + sway, 6.2 + (i % 5) * 0.25, -2 - offset + sway * 0.3],
+      [end[0] - 0.2 + sway, Math.max(3.8, end[1] + 0.8), end[2] - 0.7 - offset],
       [end[0] - 0.3 + offset, end[1] + 0.25, end[2] - 0.1],
       ...(floor ? [
         [end[0] - 0.4, 0.025, end[2] + 0.2] as Vec3,

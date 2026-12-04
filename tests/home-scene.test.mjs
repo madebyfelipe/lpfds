@@ -4,27 +4,56 @@ import { test } from "node:test";
 import * as THREE from "three";
 import { CABLES, OBJECTS, SECTIONS } from "../components/home/hub-data.ts";
 import { screenGeometry } from "../components/home/screen-geometry.ts";
+import { blackCasing, hardware } from "../components/home/hardware.ts";
 
 test("a pilha tem três níveis, recursos locais e só um cabo vermelho", () => {
   const monitors = OBJECTS.filter((item) => item.section === "portfolio" && item.id !== "tower");
   assert.equal(monitors.filter((item) => item.position[1] === 0 && item.id !== "wide").length, 4);
   assert.equal(monitors.filter((item) => item.position[1] > 0 && item.position[1] < 2).length, 2);
   assert.equal(monitors.filter((item) => item.position[1] >= 2).length, 2);
-  assert.equal(CABLES.length, 26);
+  assert.equal(CABLES.length, 32);
+  assert.equal(new Set(CABLES.map((cable) => cable.points[0].join())).size, CABLES.length);
+  assert.equal(new Set(CABLES.map((cable) => cable.points[1].join())).size, CABLES.length);
   assert.equal(CABLES.filter((cable) => cable.tone === "red").length, 1);
   for (const cable of CABLES) {
     assert(cable.points[0][1] >= 10);
-    assert(cable.radius <= 0.015);
+    assert(cable.radius <= 0.01);
     assert(cable.points.flat().every(Number.isFinite));
   }
   for (const item of OBJECTS) {
-    assert(existsSync(new URL("../public" + item.model, import.meta.url)));
+    if (item.model.startsWith("/")) assert(existsSync(new URL("../public" + item.model, import.meta.url)));
+    else assert(["panel", "rack"].includes(item.model));
     assert(SECTIONS.some((section) => section.id === item.section));
   }
   for (const name of ["teclado", "reel-to-reel", "typewriter"]) {
     assert(!OBJECTS.some((item) => item.model === `/models/${name}.glb`));
     assert(!existsSync(new URL(`../public/models/${name}.glb`, import.meta.url)));
   }
+});
+
+test("carcaças pretas sem atlas, painel fino e rack com fendas e LEDs pequenos", () => {
+  const casing = blackCasing();
+  assert.equal(casing.color.getHexString(), "202020");
+  assert.equal(casing.map, null);
+  assert.equal(casing.emissive.getHex(), 0);
+  casing.dispose();
+  const texture = new THREE.Texture();
+  const panel = hardware("panel", texture);
+  const rack = hardware("rack", texture);
+  const size = new THREE.Box3().setFromObject(panel.object).getSize(new THREE.Vector3());
+  assert(size.z < size.x * 0.04);
+  const screen = panel.object.getObjectByName("panel-screen");
+  assert.equal(screen.material.map, texture);
+  assert.equal(screen.material.toneMapped, false);
+  assert.equal(OBJECTS.find((item) => item.id === "wide").model, "panel");
+  assert.equal(OBJECTS.find((item) => item.id === "rack").model, "rack");
+  assert.equal(rack.object.children.filter((child) => child.name === "rack-vent").length, 36);
+  const leds = rack.object.children.filter((child) => child.name === "rack-led");
+  assert.equal(leds.length, 12);
+  assert(leds.every((led) => led.material.isMeshBasicMaterial && led.geometry.parameters.width <= 0.005));
+  panel.dispose();
+  rack.dispose();
+  texture.dispose();
 });
 
 // Usa os três GLBs reais: uma mudança de atlas não pode pintar a carcaça com a logo.
