@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
-import { HtmlLang } from "@/components/institucional/HtmlLang";
-import { InstNav } from "@/components/institucional/InstNav";
+import { HtmlLang } from "@/components/site/HtmlLang";
+import { SiteNav } from "@/components/site/SiteNav";
 import { PortfolioLaunches } from "@/components/portfolio/PortfolioLaunches";
 import { getImageSize } from "@/lib/image-size";
-import { projectCover } from "@/lib/institucional";
 import { projects, type Project } from "@/lib/portfolio";
 import { localizarProjeto, ordemCategoriasEn } from "@/lib/portfolio-texto";
-import "../../institucional.css";
-import "../../monolog.css";
+import { projectCover } from "@/lib/site";
+import "../../portfolio/portfolio.css";
 
 // O <html> do layout raiz é pt-BR: esta página acerta o idioma antes da
 // pintura e de novo na hidratação (navegação client-side).
@@ -74,8 +73,8 @@ export default function PortfolioEnPage() {
     <>
       <script dangerouslySetInnerHTML={{ __html: htmlLang }} />
       <HtmlLang lang="en" />
-      <InstNav />
-      <main id="conteudo" className="inst pfl-page" lang="en">
+      <SiteNav locale="en" lang={false} />
+      <main id="conteudo" className="inst pf-scope pfl-page" lang="en">
         <PortfolioLaunches items={items} locale="en" categories={ordemCategoriasEn} />
       </main>
     </>

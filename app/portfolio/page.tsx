@@ -1,11 +1,10 @@
 import type { Metadata } from "next";
-import { InstNav } from "@/components/institucional/InstNav";
+import { SiteNav } from "@/components/site/SiteNav";
 import { PortfolioLaunches } from "@/components/portfolio/PortfolioLaunches";
 import { getImageSize } from "@/lib/image-size";
-import { projectCover } from "@/lib/institucional";
 import { projects, type Project } from "@/lib/portfolio";
-import "../institucional.css";
-import "../monolog.css";
+import { projectCover } from "@/lib/site";
+import "./portfolio.css";
 
 export const metadata: Metadata = {
   title: "Portfólio — Made by Felipe",
@@ -53,8 +52,8 @@ export default function PortfolioPage() {
 
   return (
     <>
-      <InstNav />
-      <main id="conteudo" className="inst pfl-page">
+      <SiteNav lang={false} />
+      <main id="conteudo" className="inst pf-scope pfl-page">
         <PortfolioLaunches
           items={items}
           categories={["Marca", "Conteúdo", "Landing Page", "Produto digital"]}

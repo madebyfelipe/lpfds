@@ -1,15 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { HtmlLang } from "@/components/institucional/HtmlLang";
-import { InstFooter } from "@/components/institucional/InstFooter";
-import { InstNav } from "@/components/institucional/InstNav";
-import { LangFloater } from "@/components/institucional/LangFloater";
+import { HtmlLang } from "@/components/site/HtmlLang";
+import { SiteFooter } from "@/components/site/SiteFooter";
+import { SiteNav } from "@/components/site/SiteNav";
 import { CaseBody } from "@/components/portfolio/CaseBody";
 import { CASO } from "@/lib/i18n";
 import { getNextProject, getProject, projects } from "@/lib/portfolio";
 import { localizarProjeto } from "@/lib/portfolio-texto";
-import "../../../institucional.css";
-import "../../../monolog.css";
+import "../../../portfolio/portfolio.css";
 
 /**
  * Case em inglês (/en/portfolio/<slug>). Shell igual à do case em português
@@ -72,19 +70,15 @@ export default async function CaseEnPage({
     <>
       <script dangerouslySetInnerHTML={{ __html: htmlLang }} />
       <HtmlLang lang="en" />
-      <InstNav />
-      <CaseBody
-        project={localizarProjeto(project, "en")}
-        next={localizarProjeto(getNextProject(slug), "en")}
-        locale="en"
-      />
-      <InstFooter locale="en" />
-      {/* O seletor de idioma precisa dos tokens do design system (.inst), que
-          esta página não usa no corpo escuro do case: o wrapper só empresta os
-          tokens, sem caixa nem altura. */}
-      <div className="inst inst--bare">
-        <LangFloater />
+      <SiteNav locale="en" />
+      <div className="pf-scope pf-case">
+        <CaseBody
+          project={localizarProjeto(project, "en")}
+          next={localizarProjeto(getNextProject(slug), "en")}
+          locale="en"
+        />
       </div>
+      <SiteFooter locale="en" />
     </>
   );
 }

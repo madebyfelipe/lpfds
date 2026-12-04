@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { MButtonInner } from "@/components/institucional/home/MButton";
+import { MButtonInner } from "@/components/site/MButton";
 import { PFL, fmt, type Locale } from "@/lib/i18n";
 
 export type DrawerPiece = { src: string; width: number; height: number };

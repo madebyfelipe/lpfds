@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ScrollRevealInit } from "@/components/ScrollRevealInit";
 import { CASO, fmt, type Locale } from "@/lib/i18n";
 import { getImageSize } from "@/lib/image-size";
 import { Lightbox } from "./Lightbox";
@@ -63,7 +62,6 @@ export function CaseBody({
 
   return (
     <>
-      <ScrollRevealInit />
       <main id="conteudo" className="case">
         {/* 1 — Hero */}
         <header className="case-hero">
