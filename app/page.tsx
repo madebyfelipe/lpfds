@@ -1,16 +1,18 @@
 import Image from "next/image";
 import Link from "next/link";
+import type { Viewport } from "next";
 import { Hub } from "@/components/home/Hub";
 import { Arrow } from "@/components/site/MButton";
-import { Logo } from "@/components/site/Logo";
-import { SiteFooter } from "@/components/site/SiteFooter";
 import { PFL, UI, fmt } from "@/lib/i18n";
 import { getImageSize } from "@/lib/image-size";
 import { projects } from "@/lib/portfolio";
 import { CAL_URL, EMAIL, SOCIAL, projectCover } from "@/lib/site";
+import "@/components/home/home-b.css";
+
+export const viewport: Viewport = { themeColor: "#eef0f8", colorScheme: "light" };
 
 /**
- * Home do site novo: o hub (cena 3D + menu grande, mecânica do lula.gg) e,
+ * Home versão B: hub Y2K com marca MBF própria e,
  * abaixo, as seções para onde cada item leva. Todo texto de seção vem do
  * portfólio ou do site antigo; o que falta está marcado com TODO(copy).
  */
@@ -19,20 +21,20 @@ export default function HomePage() {
   const novaAba = UI.pt.novaAba;
 
   return (
-    <>
+    <div className="home-b">
       <a className="skip-link" href="#conteudo">
         {UI.pt.pular}
       </a>
-      <Hub brand={<Logo height={26} />} />
+      <Hub />
 
-      <main id="conteudo">
-        <section id="portfolio" className="home-section" aria-labelledby="portfolio-title">
+      <main id="conteudo" tabIndex={-1}>
+        <section id="portfolio" className="home-section" aria-labelledby="portfolio-title" tabIndex={-1}>
           <div className="home-section__head">
             <h2 id="portfolio-title" className="home-section__title">
               {PFL.pt.titulo}
             </h2>
             <p className="label home-section__meta">
-              Monitor CRT · Teclado · {fmt(PFL.pt.contador, { n: projects.length })}
+              {fmt(PFL.pt.contador, { n: projects.length })}
             </p>
           </div>
           <ul className="row-list">
@@ -61,12 +63,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="sobre" className="home-section home-section--split" aria-labelledby="sobre-title">
+        <section id="sobre" className="home-section home-section--split" aria-labelledby="sobre-title" tabIndex={-1}>
           <div className="home-section__head">
             <h2 id="sobre-title" className="home-section__title">
               Sobre
             </h2>
-            <p className="label home-section__meta">Rack</p>
           </div>
           <div className="about">
             <figure className="about__photo">
@@ -86,12 +87,11 @@ export default function HomePage() {
           </div>
         </section>
 
-        <section id="contato" className="home-section" aria-labelledby="contato-title">
+        <section id="contato" className="home-section" aria-labelledby="contato-title" tabIndex={-1}>
           <div className="home-section__head">
             <h2 id="contato-title" className="home-section__title">
               Contato
             </h2>
-            <p className="label home-section__meta">Máquina de escrever</p>
           </div>
           <ul className="row-list">
             <li>
@@ -121,9 +121,31 @@ export default function HomePage() {
             ))}
           </ul>
         </section>
+        <section id="servicos" className="home-section" aria-labelledby="servicos-title" tabIndex={-1}>
+          <div className="home-section__head">
+            {/* TODO(copy): validar a apresentação de serviços; categorias reais do portfólio. */}
+            <h2 id="servicos-title" className="home-section__title">Serviços</h2>
+          </div>
+          <ul className="row-list">
+            {Array.from(new Set(projects.map((project) => project.category))).map((category) => (
+              <li key={category}>
+                <Link href="/portfolio" className="row row--contact">
+                  <span className="row__title">{category}</span>
+                  <Arrow className="row__arrow" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </section>
       </main>
 
-      <SiteFooter />
-    </>
+      <footer className="home-b__footer">
+        <a href="/" aria-label="Made by Felipe — início">
+          <img src="/home/mbf-emblem.svg" alt="Made by Felipe" width="360" height="170" />
+        </a>
+        <p>© {new Date().getFullYear()} Made by Felipe</p>
+        <p>Sorocaba (SP), Brasil</p>
+      </footer>
+    </div>
   );
 }

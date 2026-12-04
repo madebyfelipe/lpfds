@@ -1,19 +1,34 @@
-﻿# CrÃ©ditos dos modelos 3D
+# Créditos dos modelos 3D — HOME versão B
 
-Todos os modelos vÃªm do itch.io. Nenhum modelo gerado por IA.
+## LO-FI Computer Desk Asset Pack — hauntedgato (Gato), CC0 1.0
 
-## Retro Tech Pack (Polyy.AI) â€” CC0 1.0
-https://polyyai.itch.io/3d-retro-tech-pack â€” domÃ­nio pÃºblico, uso comercial livre, sem atribuiÃ§Ã£o obrigatÃ³ria.
-- crt.glb: 03_crt_monitor_beige
-- teclado.glb: 21_home_computer_keyboard
-- console.glb: 18_game_console_grey
-- reel-to-reel.glb: 13_reel_to_reel_deck
-- typewriter.glb: 25_manual_typewriter
-VersÃ£o completa (51 a 55 mil triÃ¢ngulos), otimizada com gltf-transform (meshopt, texturas webp de 1024 px). A versÃ£o "low-poly LOD" do pack vem com a malha quebrada e nÃ£o Ã© usada.
+https://hauntedgato.itch.io/lo-fi-computer-desk-asset-pack
 
-## PIXEL PALACE (najjar320) â€” licenÃ§a gratuita prÃ³pria
+Domínio público, uso comercial e modificações permitidos. A página do autor declara que não foi usada IA generativa. GLBs originais copiados sem conversão; entre 19 e 37 KB:
+
+- `gato-crt.glb`: `lo-fi_assets_crt_monitor.glb`
+- `gato-crt-stickers.glb`: `lo-fi_assets_crt_monitor_with_stickers.glb`
+- `gato-crt-cable.glb`: `lo-fi_assets_crt_monitor_with_cable.glb`
+- `gato-tower.glb`: `lo-fi_assets_computer_tower.glb`
+- `gato-keyboard.glb`: `lo-fi_assets_keyboard.glb`
+
+A cena clona os CRTs e compartilha geometria e texturas. O emblema MBF e a textura de grade das telas são SVGs próprios, feitos em código; não usam arquivos, marca ou textos do lula.gg.
+
+## Retro Tech Pack (Polyy.AI) — CC0 1.0
+
+https://polyyai.itch.io/3d-retro-tech-pack
+
+- `crt.glb`: `03_crt_monitor_beige`
+- `console.glb`: `18_game_console_grey`
+
+Modelos preexistentes, otimizados com gltf-transform (meshopt, texturas WebP de 1024 px). `teclado.glb`, `reel-to-reel.glb` e `typewriter.glb` foram retirados da versão B.
+
+## PIXEL PALACE — najjar320, licença gratuita própria
+
 https://najjar320.itch.io/pixel-palace-psx-arcade-console-props
-- rack.glb: PP089, extraÃ­do do pixel_palace.glb.
-LicenÃ§a: uso e modificaÃ§Ã£o em projetos finais pessoais ou comerciais, sem atribuiÃ§Ã£o obrigatÃ³ria. Proibido redistribuir os arquivos como assets avulsos, pacote ou biblioteca. Conferir se servir o .glb no site cabe nessa clÃ¡usula antes de publicar.
 
-Originais em .glb-src/ (fora do commit).
+- `rack.glb`: PP089, extraído de `pixel_palace.glb`.
+
+Licença: uso e modificação em projetos finais pessoais ou comerciais, sem atribuição obrigatória. Proibido redistribuir os arquivos como assets avulsos, pacote ou biblioteca. Conferir se servir o GLB no site cabe nessa cláusula antes de publicar.
+
+Fontes locais: `C:\Users\Felipe\novo-site-assets\itch\`. Os pacotes originais não entram no commit.

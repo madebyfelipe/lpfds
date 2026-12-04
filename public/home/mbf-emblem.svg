@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 170" fill="none">
+  <title>Made by Felipe — MBF</title>
+  <g transform="rotate(-9 180 85)">
+    <ellipse cx="180" cy="85" rx="166" ry="64" fill="#fff" stroke="#4a7ad8" stroke-width="3"/>
+    <ellipse cx="180" cy="85" rx="146" ry="48" fill="#4a7ad8"/>
+    <path d="m70 111 17-55h18l9 25 25-25h20l-17 55h-19l8-27-24 24h-9l-8-24-8 27H70Z" fill="#fff"/>
+    <path d="m154 111 17-55h40c23 0 23 22 8 27 14 7 5 28-13 28h-52Zm24-13h23c9 0 11-11 2-11h-21l-4 11Zm8-23h21c8 0 10-8 2-8h-20l-3 8Z" fill="#fff" fill-rule="evenodd"/>
+    <path d="m226 111 17-55h58l-4 14h-39l-3 9h34l-4 13h-34l-6 19h-19Z" fill="#fff"/>
+    <path d="M68 129h150m-76-90h142" stroke="#8fb4f0" stroke-width="2" stroke-linecap="round"/>
+  </g>
+</svg>

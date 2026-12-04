@@ -1,184 +1,115 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { ThemeToggle } from "@/components/site/ThemeToggle";
-import { CAL_URL } from "@/lib/site";
-import { SECTIONS, objectsOf, sectionOf, type SectionId } from "./hub-data";
+import { Component, useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { SECTIONS, sectionOf, type SectionId } from "./hub-data";
+import { Still } from "./Still";
 
-// A cena só entra no cliente e depois da primeira pintura: o menu em HTML
-// já está na tela e funciona sozinho; o 3D chega por cima.
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
 
-function temWebGL(): boolean {
+function hasWebGL(): boolean {
   try {
     const canvas = document.createElement("canvas");
-    return !!(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
+    const context = canvas.getContext("webgl2");
+    const available = !!context;
+    context?.getExtension("WEBGL_lose_context")?.loseContext();
+    return available;
+  } catch { return false; }
 }
-
-/** Se o WebGL quebrar no meio do caminho, cai para a navegação em HTML. */
 class SceneBoundary extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onFail();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onFail(); }
+  render() { return this.state.failed ? null : this.props.children; }
 }
-
-const DISABLED = new Set<SectionId>(SECTIONS.filter((s) => !s.href).map((s) => s.id));
-
-export function Hub({ brand }: { brand: ReactNode }) {
-  const hubRef = useRef<HTMLElement>(null);
-  const [active, setActive] = useState<SectionId | null>(null);
+export function Hub() {
+  const sceneRef = useRef<HTMLDivElement>(null);
+  const pointer = useRef({ x: 0, y: 0 });
+  const [hovered, setHovered] = useState<SectionId | null>(null);
+  const [focused, setFocused] = useState<SectionId | null>(null);
   const [mode, setMode] = useState<"html" | "3d" | "fallback">("html");
   const [ready, setReady] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
+  const [reducedMotion, setReducedMotion] = useState(true);
+  const [playing, setPlaying] = useState(true);
+  const [sound, setSound] = useState(false);
+  const active = focused ?? hovered;
 
   useEffect(() => {
-    const mq = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReducedMotion(mq.matches);
+    const media = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReducedMotion(media.matches);
     sync();
-    mq.addEventListener("change", sync);
-
-    if (!temWebGL()) {
-      setMode("fallback");
-      return () => mq.removeEventListener("change", sync);
-    }
-    // Depois da primeira pintura, quando o navegador tiver folga.
-    const start = () => setMode("3d");
-    const idle = window.requestIdleCallback
-      ? window.requestIdleCallback(start, { timeout: 1200 })
-      : window.setTimeout(start, 250);
-    return () => {
-      mq.removeEventListener("change", sync);
-      if (window.cancelIdleCallback) window.cancelIdleCallback(idle);
-      else window.clearTimeout(idle);
-    };
+    media.addEventListener("change", sync);
+    // O HTML e o fallback já estão pintados antes de carregar o WebGL.
+    const start = window.setTimeout(() => setMode(hasWebGL() ? "3d" : "fallback"), 150);
+    return () => { media.removeEventListener("change", sync); window.clearTimeout(start); };
+  }, []);
+  const onReady = useCallback(() => setReady(true), []);
+  const onFail = useCallback(() => { setMode("fallback"); setReady(false); setHovered(null); }, []);
+  const go = useCallback((id: SectionId) => {
+    const href = sectionOf(id).href;
+    if (!href) return;
+    window.location.assign(href);
+    document.getElementById(id)?.focus({ preventScroll: true });
   }, []);
 
-  const go = useCallback(
-    (id: SectionId) => {
-      const section = sectionOf(id);
-      if (!section.href) return;
-      document.getElementById(id)?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth" });
-      history.replaceState(null, "", section.href);
-    },
-    [reducedMotion]
-  );
-
-  const onReady = useCallback(() => setReady(true), []);
-  const onFail = useCallback(() => setMode("fallback"), []);
-  const onHover = useCallback((id: SectionId | null) => setActive(id), []);
-
-  // Cursor de mão sobre os objetos clicáveis.
-  useEffect(() => {
-    const el = hubRef.current;
-    if (!el) return;
-    el.dataset.pointer = active && !DISABLED.has(active) && mode === "3d" ? "true" : "false";
-  }, [active, mode]);
-
-  const legenda = useMemo(() => {
-    if (!active) return "";
-    const nomes = objectsOf(active).map((o) => o.name).join(" + ");
-    return `${nomes} → ${sectionOf(active).label}`;
-  }, [active]);
-
   return (
-    <section ref={hubRef} className="hub" data-active={active ?? undefined} aria-labelledby="hub-title">
-      <div className="hub__scene" data-mode={mode} data-ready={ready ? "true" : "false"}>
-        {mode === "3d" ? (
-          <SceneBoundary onFail={onFail}>
-            <Scene
-              active={active}
-              disabled={DISABLED}
-              reducedMotion={reducedMotion}
-              eventSource={hubRef}
-              onHover={onHover}
-              onSelect={go}
-              onReady={onReady}
-              onFail={onFail}
-            />
-          </SceneBoundary>
-        ) : null}
-        {mode === "fallback" ? (
-          // Sem WebGL: a cena como imagem parada (uma por tema); a navegação é
-          // o próprio menu em HTML, que já nomeia os objetos de cada seção.
-          <>
-            <img className="hub-still hub-still--light" src="/home/cena.webp" alt="" width={1440} height={900} />
-            <img className="hub-still hub-still--dark" src="/home/cena-escuro.webp" alt="" width={1440} height={900} />
-          </>
-        ) : null}
-      </div>
-
+    <section className="hub" aria-labelledby="hub-title" data-active={active ?? undefined}
+      data-moving={playing && !reducedMotion ? "true" : "false"}
+      onPointerMove={(event) => {
+        const rect = sceneRef.current?.getBoundingClientRect();
+        if (rect) pointer.current = {
+          x: Math.max(-1, Math.min(1, ((event.clientX - rect.left) / rect.width) * 2 - 1)),
+          y: Math.max(-1, Math.min(1, 1 - ((event.clientY - rect.top) / rect.height) * 2))
+        };
+      }}
+      onPointerLeave={() => { pointer.current = { x: 0, y: 0 }; setHovered(null); }}>
+      <h1 id="hub-title" className="sr-only">Made by Felipe — Design e direção de arte</h1>
       <header className="hub__top">
         <a href="/" className="hub__logo" aria-label="Made by Felipe — início">
-          {brand}
+          <img src="/home/mbf-emblem.svg" width="360" height="170" alt="Made by Felipe" />
         </a>
-        <div className="hub__tools">
-          <a className="hub__cal label" href={CAL_URL} target="_blank" rel="noopener noreferrer">
-            Conversar por 15 minutos
-            <span className="sr-only"> (abre em nova aba)</span>
-          </a>
-          <ThemeToggle />
-        </div>
       </header>
-
-      <div className="hub__main">
-        <div className="hub__intro">
-          {/* TODO(copy): frase neutra provisória; o Felipe aprova o título. */}
-          <h1 id="hub-title" className="hub__title">
-            Design e direção de arte.
-          </h1>
+      <div ref={sceneRef} className="hub__scene" data-ready={mode === "3d" && ready ? "true" : "false"}>
+        <div className="hub__still" aria-hidden="true"><Still active={active} /></div>
+        {mode === "3d" ? (
+          <SceneBoundary onFail={onFail}>
+            <Scene active={active} motion={playing && !reducedMotion} pointer={pointer}
+              onHover={setHovered} onSelect={go} onReady={onReady} onFail={onFail} />
+          </SceneBoundary>
+        ) : null}
+        <div className="hub-player" role="group" aria-label="Player visual" aria-describedby="player-description">
+          {/* TODO(copy): controles visuais; não existe arquivo nem reprodução de áudio. */}
+          <span id="player-description" className="sr-only">Controles visuais. Não há áudio.</span>
+          <button type="button" disabled={reducedMotion} aria-pressed={playing && !reducedMotion}
+            aria-label={reducedMotion ? "Animação desativada pela preferência de movimento reduzido" : playing ? "Pausar animação" : "Reproduzir animação"}
+            onClick={() => setPlaying((value) => !value)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              {playing && !reducedMotion ? <path d="M8 6h3v12H8zm5 0h3v12h-3z" /> : <path d="m8 5 11 7-11 7z" />}
+            </svg>
+          </button>
+          <button type="button" aria-label={sound ? "Desativar som (controle visual, sem áudio)" : "Ativar som (controle visual, sem áudio)"}
+            aria-pressed={sound} onClick={() => setSound((value) => !value)}>
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 9h4l5-4v14l-5-4H4z" />
+              {sound ? <path d="M16 8q5 4 0 8m3-11q8 7 0 14" fill="none" stroke="currentColor" strokeWidth="1.5" /> : <path d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" strokeWidth="1.5" />}
+            </svg>
+          </button>
         </div>
-
-        <nav className="hub__menu" aria-label="Seções do site">
-          <ul>
-            {SECTIONS.map((s) => {
-              const nomes = objectsOf(s.id).map((o) => o.name).join(" · ");
-              const lit = active === s.id;
-              if (!s.href) {
-                return (
-                  <li key={s.id}>
-                    <span className="hub-item hub-item--off" aria-disabled="true">
-                      <span className="hub-item__word">{s.label}</span>
-                      {/* TODO(copy): "em breve" provisório. */}
-                      <span className="hub-item__meta label">{nomes} · em breve</span>
-                    </span>
-                  </li>
-                );
-              }
-              return (
-                <li key={s.id}>
-                  <a
-                    className="hub-item"
-                    href={s.href}
-                    data-lit={lit ? "true" : undefined}
-                    onPointerEnter={() => setActive(s.id)}
-                    onPointerLeave={() => setActive(null)}
-                    onFocus={() => setActive(s.id)}
-                    onBlur={() => setActive(null)}
-                  >
-                    <span className="hub-item__word">{s.label}</span>
-                    <span className="hub-item__meta label">{nomes}</span>
-                  </a>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
       </div>
-
-      <p className="hub__caption label" aria-hidden="true">
-        {legenda}
-      </p>
+      <nav className="hub__menu" aria-label="Seções do site">
+        <ul>{SECTIONS.map((section) => (
+          <li key={section.id}>
+            {section.href ? (
+              <a className="hub-item" href={section.href} aria-label={`Navegar para a seção ${section.label}`}
+                data-lit={active === section.id ? "true" : undefined}
+                onPointerEnter={() => setHovered(section.id)} onPointerLeave={() => setHovered(null)}
+                onFocus={() => setFocused(section.id)} onBlur={() => setFocused(null)}>
+                <span>{section.label}</span>
+              </a>
+            ) : <span className="hub-item hub-item--off" aria-disabled="true"><span>{section.label}</span></span>}
+          </li>
+        ))}</ul>
+      </nav>
     </section>
   );
 }
