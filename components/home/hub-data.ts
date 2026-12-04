@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Hub da home: cada seção do menu tem um ou mais objetos da pilha 3D.
  * Hover/foco no item acende o objeto; hover no objeto acende o item.
  *
@@ -54,11 +54,11 @@ export type HubObject = {
 // dimensão. CRT tem altura ≈ size (1,9 de 1,9 × 1,83 × 1,7).
 export const OBJECTS: ReadonlyArray<HubObject> = [
   { id: "crt", name: "Monitor CRT", section: "portfolio", model: "/models/crt.glb", size: 1.35, position: [-0.3, 0, -0.15], rotationY: 0.18 },
-  { id: "reel", name: "Gravador de rolo", section: "blog", model: "/models/reel-to-reel.glb", size: 1.4, position: [-0.28, 1.31, -0.32], rotationY: 0.06, tilt: [-0.07, 0.03], gray: 1, gain: 0.75, contrast: 0.22, smooth: true },
+  { id: "reel", name: "Gravador de rolo", section: "blog", model: "/models/reel-to-reel.glb", size: 1.4, position: [-0.28, 1.31, -0.32], rotationY: 0.06, tilt: [-0.07, 0.03], gray: 1, gain: 0.75 },
   { id: "rack", name: "Rack", section: "sobre", model: "/models/rack.glb", size: 2.75, position: [1.42, 0, -0.75], rotationY: -0.4, gray: 1, gain: 0.85 },
-  { id: "typewriter", name: "Máquina de escrever", section: "contato", model: "/models/typewriter.glb", size: 1.2, position: [-1.85, 0, 0.45], rotationY: 0.5, gray: 1, gain: 1.5, contrast: 0.22, smooth: true },
-  { id: "teclado", name: "Teclado", section: "portfolio", model: "/models/teclado.glb", size: 1.45, position: [-0.15, 0, 1.15], rotationY: -0.12 },
-  { id: "controle", name: "Controle", section: "servicos", model: "/models/controle.glb", size: 0.62, position: [1.15, 0, 1.15], rotationY: -0.6, tilt: [-1.3, 0] }
+  { id: "typewriter", name: "Máquina de escrever", section: "contato", model: "/models/typewriter.glb", size: 1.2, position: [-1.85, 0, 0.45], rotationY: 0.5, gray: 1, gain: 1.5 },
+  { id: "teclado", name: "Computador", section: "portfolio", model: "/models/teclado.glb", size: 1.45, position: [-0.15, 0, 1.15], rotationY: -0.12 },
+  { id: "console", name: "Console", section: "servicos", model: "/models/console.glb", size: 1.0, position: [1.15, 0, 1.2], rotationY: -0.5 }
 ];
 
 export function sectionOf(id: SectionId): HubSection {
@@ -68,3 +68,5 @@ export function sectionOf(id: SectionId): HubSection {
 export function objectsOf(id: SectionId): HubObject[] {
   return OBJECTS.filter((o) => o.section === id);
 }
+
+
