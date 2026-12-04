@@ -16,3 +16,20 @@ Configuração (igual nas 6): image-to-3d, ai_model meshy-6-lite, texture_model 
 | caixa-som | 01a241e8-ddaa-7577-bddf-4290e6a27f02 | meshy-6-lite | glb, 5000 faces, sem PBR, com textura | 15 |
 
 Status na última consulta (uma por tarefa): todas IN_PROGRESS (crt, tower, teclado: 7%; controle, cds, caixa-som: 1%). Nenhum download feito.
+
+Na cena da home (04/12/2026) ficaram só crt, teclado e controle; tower, cds e
+caixa-som saíram da cena e os .glb foram removidos.
+
+# Modelos de terceiros (escolhidos pelo Felipe, 04/12/2026)
+
+| arquivo | origem | autor / pack | licença | original → otimizado |
+|---|---|---|---|---|
+| reel-to-reel.glb | `13_reel_to_reel_deck.glb` | Polyy.AI | CC0 (domínio público) | 2,87 MB → 271 KB |
+| typewriter.glb | `25_manual_typewriter.glb` | Polyy.AI | CC0 (domínio público) | 3,37 MB → 302 KB |
+| rack.glb | PP089 (rack escuro estilo servidor) | Pixel Palace, najjar320 | uso permitido em projeto final (licença do pack) | 9 KB → 7,5 KB |
+
+Otimização: `npx @gltf-transform/cli@4 optimize <in> <out> --compress meshopt
+--texture-compress webp --texture-size 1024 --simplify false` (meshopt é
+decodificado pelo three-stdlib embutido, sem CDN). Na cena, as texturas do rack
+(azul) e da máquina de escrever (verde) e a madeira do gravador são passadas
+para cinza no shader, para caber na paleta.

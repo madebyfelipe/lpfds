@@ -442,9 +442,9 @@ html {
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 40rem) minmax(0, 1fr);
-  grid-template-rows: auto auto 1fr auto;
+  grid-template-rows: auto 1fr auto;
   height: 100svh;
-  min-height: 680px;
+  min-height: 640px;
   padding: var(--pad);
   overflow: hidden;
   isolation: isolate;
@@ -470,6 +470,16 @@ html {
 .hub-canvas {
   width: 100%;
   height: 100%;
+}
+
+/* Os cabos somem numa névoa no alto: o topo (logo, agenda, tema) fica limpo. */
+.hub__scene[data-mode="3d"]::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: clamp(96px, 20%, 200px);
+  background: linear-gradient(var(--cream) 30%, color-mix(in srgb, var(--cream) 0%, transparent));
+  pointer-events: none;
 }
 
 .hub__top {
@@ -508,9 +518,12 @@ html {
   color: var(--red-ink);
 }
 
-.hub__intro {
+/* Título e menu juntos, centrados na altura: sem vão entre os dois. */
+.hub__main {
   grid-column: 1;
-  margin-top: clamp(28px, 7vh, 80px);
+  align-self: center;
+  display: grid;
+  gap: clamp(28px, 5vh, 56px);
 }
 
 .hub__title {
@@ -521,11 +534,6 @@ html {
   letter-spacing: -0.01em;
   color: var(--gray-700);
   text-wrap: balance;
-}
-
-.hub__menu {
-  grid-column: 1;
-  align-self: end;
 }
 
 .hub__menu ul {
@@ -619,44 +627,28 @@ html {
 
 .hub__caption {
   grid-column: 2;
-  grid-row: 4;
+  grid-row: 3;
   justify-self: end;
   align-self: end;
   min-height: 1.2em;
   color: var(--gray-500);
 }
 
-/* Fallback sem WebGL: os objetos como lista de links, onde a cena estaria. */
-.hub-fallback {
-  position: absolute;
-  top: 50%;
-  right: var(--pad);
-  width: min(30rem, 44%);
-  transform: translateY(-50%);
-  border-top: 1px solid var(--rule);
+/* Fallback sem WebGL: a cena parada, uma imagem por tema. */
+.hub-still {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% 60%;
 }
 
-.hub-fallback__item {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 16px;
-  padding: 16px 0;
-  border-bottom: 1px solid var(--rule);
+.hub-still--dark,
+:root[data-theme="dark"] .hub-still--light {
+  display: none;
 }
 
-.hub-fallback__name {
-  font-size: var(--text-row);
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-a.hub-fallback__item:hover .hub-fallback__name {
-  color: var(--red-ink);
-}
-
-span.hub-fallback__item {
-  color: var(--gray-500);
+:root[data-theme="dark"] .hub-still--dark {
+  display: block;
 }
 
 @media (max-width: 860px) {
@@ -683,19 +675,45 @@ span.hub-fallback__item {
     inset: auto;
     z-index: 0;
     order: 1;
-    height: min(48svh, 420px);
+    height: min(48svh, 430px);
     min-height: 320px;
   }
 
-  .hub__intro {
-    order: 2;
-    margin-top: 8px;
-    padding: 0 var(--pad);
+  /* O chão da cena se funde na página, sem borda reta embaixo. */
+  .hub-still {
+    object-position: 100% 60%;
   }
 
-  .hub__menu {
-    order: 3;
-    padding: 28px var(--pad) 12px;
+  .hub__scene::before {
+    content: "";
+    position: absolute;
+    inset: auto 0 0;
+    z-index: 1;
+    height: 18%;
+    background: linear-gradient(color-mix(in srgb, var(--cream) 0%, transparent), var(--cream));
+    pointer-events: none;
+  }
+
+  .hub__main {
+    order: 2;
+    gap: 24px;
+    padding: 12px var(--pad) 16px;
+  }
+
+  .hub-item__meta {
+    white-space: normal;
+  }
+
+  /* O deslocamento do item aceso não pode empurrar a página para o lado. */
+  .hub__main {
+    overflow-x: clip;
+  }
+
+  .hub-item[data-lit="true"] .hub-item__word,
+  .hub-item[data-lit="true"] .hub-item__meta,
+  .hub-item:hover .hub-item__word,
+  .hub-item:hover .hub-item__meta {
+    transform: translateX(20px);
   }
 
   .hub__caption {
@@ -708,13 +726,6 @@ span.hub-fallback__item {
 
   .hub-item--off .hub-item__word {
     font-size: clamp(24px, 7vw, 34px);
-  }
-
-  .hub-fallback {
-    position: static;
-    width: auto;
-    margin: 0 var(--pad);
-    transform: none;
   }
 }
 

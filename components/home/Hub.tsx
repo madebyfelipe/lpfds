@@ -4,7 +4,7 @@ import dynamic from "next/dynamic";
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { ThemeToggle } from "@/components/site/ThemeToggle";
 import { CAL_URL } from "@/lib/site";
-import { OBJECTS, SECTIONS, objectsOf, sectionOf, type SectionId } from "./hub-data";
+import { SECTIONS, objectsOf, sectionOf, type SectionId } from "./hub-data";
 
 // A cena só entra no cliente e depois da primeira pintura: o menu em HTML
 // já está na tela e funciona sozinho; o 3D chega por cima.
@@ -109,31 +109,12 @@ export function Hub({ brand }: { brand: ReactNode }) {
           </SceneBoundary>
         ) : null}
         {mode === "fallback" ? (
-          // Sem WebGL: a mesma navegação, em HTML, com os nomes dos objetos.
-          <ul className="hub-fallback">
-            {OBJECTS.map((o) => {
-              const s = sectionOf(o.section);
-              const conteudo = (
-                <>
-                  <span className="hub-fallback__name">{o.name}</span>
-                  <span className="label">{s.label}</span>
-                </>
-              );
-              return (
-                <li key={o.id}>
-                  {s.href ? (
-                    <a className="hub-fallback__item" href={s.href}>
-                      {conteudo}
-                    </a>
-                  ) : (
-                    <span className="hub-fallback__item" aria-disabled="true">
-                      {conteudo}
-                    </span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          // Sem WebGL: a cena como imagem parada (uma por tema); a navegação é
+          // o próprio menu em HTML, que já nomeia os objetos de cada seção.
+          <>
+            <img className="hub-still hub-still--light" src="/home/cena.webp" alt="" width={1440} height={900} />
+            <img className="hub-still hub-still--dark" src="/home/cena-escuro.webp" alt="" width={1440} height={900} />
+          </>
         ) : null}
       </div>
 
@@ -150,48 +131,50 @@ export function Hub({ brand }: { brand: ReactNode }) {
         </div>
       </header>
 
-      <div className="hub__intro">
-        {/* TODO(copy): frase neutra provisória; o Felipe aprova o título. */}
-        <h1 id="hub-title" className="hub__title">
-          Design e direção de arte.
-        </h1>
-      </div>
+      <div className="hub__main">
+        <div className="hub__intro">
+          {/* TODO(copy): frase neutra provisória; o Felipe aprova o título. */}
+          <h1 id="hub-title" className="hub__title">
+            Design e direção de arte.
+          </h1>
+        </div>
 
-      <nav className="hub__menu" aria-label="Seções do site">
-        <ul>
-          {SECTIONS.map((s) => {
-            const nomes = objectsOf(s.id).map((o) => o.name).join(" · ");
-            const lit = active === s.id;
-            if (!s.href) {
+        <nav className="hub__menu" aria-label="Seções do site">
+          <ul>
+            {SECTIONS.map((s) => {
+              const nomes = objectsOf(s.id).map((o) => o.name).join(" · ");
+              const lit = active === s.id;
+              if (!s.href) {
+                return (
+                  <li key={s.id}>
+                    <span className="hub-item hub-item--off" aria-disabled="true">
+                      <span className="hub-item__word">{s.label}</span>
+                      {/* TODO(copy): "em breve" provisório. */}
+                      <span className="hub-item__meta label">{nomes} · em breve</span>
+                    </span>
+                  </li>
+                );
+              }
               return (
                 <li key={s.id}>
-                  <span className="hub-item hub-item--off" aria-disabled="true">
+                  <a
+                    className="hub-item"
+                    href={s.href}
+                    data-lit={lit ? "true" : undefined}
+                    onPointerEnter={() => setActive(s.id)}
+                    onPointerLeave={() => setActive(null)}
+                    onFocus={() => setActive(s.id)}
+                    onBlur={() => setActive(null)}
+                  >
                     <span className="hub-item__word">{s.label}</span>
-                    {/* TODO(copy): "em breve" provisório. */}
-                    <span className="hub-item__meta label">{nomes} · em breve</span>
-                  </span>
+                    <span className="hub-item__meta label">{nomes}</span>
+                  </a>
                 </li>
               );
-            }
-            return (
-              <li key={s.id}>
-                <a
-                  className="hub-item"
-                  href={s.href}
-                  data-lit={lit ? "true" : undefined}
-                  onPointerEnter={() => setActive(s.id)}
-                  onPointerLeave={() => setActive(null)}
-                  onFocus={() => setActive(s.id)}
-                  onBlur={() => setActive(null)}
-                >
-                  <span className="hub-item__word">{s.label}</span>
-                  <span className="hub-item__meta label">{nomes}</span>
-                </a>
-              </li>
-            );
-          })}
-        </ul>
-      </nav>
+            })}
+          </ul>
+        </nav>
+      </div>
 
       <p className="hub__caption label" aria-hidden="true">
         {legenda}

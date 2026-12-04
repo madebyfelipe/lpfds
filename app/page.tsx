@@ -32,7 +32,7 @@ export default function HomePage() {
               {PFL.pt.titulo}
             </h2>
             <p className="label home-section__meta">
-              Monitor CRT · {fmt(PFL.pt.contador, { n: projects.length })}
+              Monitor CRT · Teclado · {fmt(PFL.pt.contador, { n: projects.length })}
             </p>
           </div>
           <ul className="row-list">
@@ -66,7 +66,7 @@ export default function HomePage() {
             <h2 id="sobre-title" className="home-section__title">
               Sobre
             </h2>
-            <p className="label home-section__meta">Gabinete</p>
+            <p className="label home-section__meta">Rack</p>
           </div>
           <div className="about">
             <figure className="about__photo">
@@ -91,7 +91,7 @@ export default function HomePage() {
             <h2 id="contato-title" className="home-section__title">
               Contato
             </h2>
-            <p className="label home-section__meta">Teclado · Caixa de som</p>
+            <p className="label home-section__meta">Máquina de escrever</p>
           </div>
           <ul className="row-list">
             <li>

@@ -34,21 +34,31 @@ export type HubObject = {
   /** Base do objeto (y = altura da superfície onde ele se apoia). */
   position: [number, number, number];
   rotationY: number;
-  /** Inclinação em x (deitar o objeto) antes de apoiar na base. */
-  tiltX?: number;
+  /** Inclinação (x, z) antes de apoiar na base: o objeto encosta ou tomba. */
+  tilt?: [number, number];
+  /**
+   * Textura fora da paleta (azul do rack, verde da máquina): 1 = cinza puro.
+   * `gain` clareia ou escurece depois de tirar a cor.
+   */
+  gray?: number;
+  gain?: number;
+  /** < 1 achata as manchas da textura em direção a um cinza médio. */
+  contrast?: number;
+  /** Suaviza as normais de malha facetada. */
+  smooth?: boolean;
 };
 
-// Pilha: CRT no centro com a caixa de som em cima, gabinete atrás à direita
-// com os CDs em cima, teclado na frente e o controle deitado no chão.
-// Unidades do mundo; cada modelo é normalizado pela maior dimensão.
-// Alturas de apoio: CRT 1,70 de altura (size 1,7 × 1,0); gabinete 2,3.
+// Pilha subindo para a direita: máquina de escrever baixa à esquerda, CRT com
+// o gravador de rolo em cima no meio, rack alto à direita; teclado e
+// controle soltos no chão, na frente. Cada modelo é normalizado pela maior
+// dimensão. CRT tem altura ≈ size (1,9 de 1,9 × 1,83 × 1,7).
 export const OBJECTS: ReadonlyArray<HubObject> = [
-  { id: "crt", name: "Monitor CRT", section: "portfolio", model: "/models/crt.glb", size: 1.7, position: [-0.45, 0, 0.05], rotationY: 0.22 },
-  { id: "caixa-som", name: "Caixa de som", section: "contato", model: "/models/caixa-som.glb", size: 0.95, position: [-0.55, 1.62, -0.2], rotationY: 0.6 },
-  { id: "tower", name: "Gabinete", section: "sobre", model: "/models/tower.glb", size: 2.3, position: [1.3, 0, -0.6], rotationY: -0.28 },
-  { id: "cds", name: "CDs", section: "blog", model: "/models/cds.glb", size: 0.82, position: [1.32, 2.3, -0.5], rotationY: 0.35 },
-  { id: "teclado", name: "Teclado", section: "contato", model: "/models/teclado.glb", size: 1.85, position: [0.05, 0, 1.4], rotationY: -0.16 },
-  { id: "controle", name: "Controle", section: "servicos", model: "/models/controle.glb", size: 0.8, position: [1.7, 0, 1.2], rotationY: -0.5, tiltX: -1.3 }
+  { id: "crt", name: "Monitor CRT", section: "portfolio", model: "/models/crt.glb", size: 1.35, position: [-0.3, 0, -0.15], rotationY: 0.18 },
+  { id: "reel", name: "Gravador de rolo", section: "blog", model: "/models/reel-to-reel.glb", size: 1.4, position: [-0.28, 1.31, -0.32], rotationY: 0.06, tilt: [-0.07, 0.03], gray: 1, gain: 0.75, contrast: 0.22, smooth: true },
+  { id: "rack", name: "Rack", section: "sobre", model: "/models/rack.glb", size: 2.75, position: [1.42, 0, -0.75], rotationY: -0.4, gray: 1, gain: 0.85 },
+  { id: "typewriter", name: "Máquina de escrever", section: "contato", model: "/models/typewriter.glb", size: 1.2, position: [-1.85, 0, 0.45], rotationY: 0.5, gray: 1, gain: 1.5, contrast: 0.22, smooth: true },
+  { id: "teclado", name: "Teclado", section: "portfolio", model: "/models/teclado.glb", size: 1.45, position: [-0.15, 0, 1.15], rotationY: -0.12 },
+  { id: "controle", name: "Controle", section: "servicos", model: "/models/controle.glb", size: 0.62, position: [1.15, 0, 1.15], rotationY: -0.6, tilt: [-1.3, 0] }
 ];
 
 export function sectionOf(id: SectionId): HubSection {
