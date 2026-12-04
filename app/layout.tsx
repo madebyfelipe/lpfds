@@ -8,8 +8,10 @@ import "./globals.css";
 const neueHaas = localFont({
   src: [
     { path: "../public/fonts/NeueHaasDisplayRoman.ttf", weight: "400", style: "normal" },
+    { path: "../public/fonts/NeueHaasDisplayRomanItalic.ttf", weight: "400", style: "italic" },
     { path: "../public/fonts/NeueHaasDisplayMedium.ttf", weight: "500", style: "normal" },
-    { path: "../public/fonts/NeueHaasDisplayBold.ttf", weight: "700", style: "normal" }
+    { path: "../public/fonts/NeueHaasDisplayBold.ttf", weight: "700", style: "normal" },
+    { path: "../public/fonts/NeueHaasDisplayBlack.ttf", weight: "900", style: "normal" }
   ],
   variable: "--font-neue",
   display: "swap"
