@@ -9,12 +9,12 @@ import type { Locale } from "@/lib/i18n";
 export const NAV = {
   pt: [
     { href: "/#portfolio", label: "Portfólio" },
-    { href: "/#sobre", label: "Sobre" },
+    { href: "/sobre", label: "Sobre" },
     { href: "/#contato", label: "Contato" }
   ],
   en: [
     { href: "/en/portfolio", label: "Work" },
-    { href: "/#sobre", label: "About" },
+    { href: "/sobre", label: "About" },
     { href: "/#contato", label: "Contact" }
   ]
 } as const satisfies Record<Locale, ReadonlyArray<{ href: string; label: string }>>;

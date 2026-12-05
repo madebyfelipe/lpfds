@@ -1,9 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
-import { ThemeToggle } from "@/components/site/ThemeToggle";
-import { CAL_URL } from "@/lib/site";
+import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { HubHeader } from "./HubHeader";
+import { SceneBoundary, temWebGL } from "./SceneBoundary";
 import { SECTIONS, objectsOf, sectionOf, type SectionId } from "./hub-data";
 import { SceneStill } from "./SceneStill";
 import { activateTouch, EXIT_DURATION } from "./motion";
@@ -11,29 +11,6 @@ import { activateTouch, EXIT_DURATION } from "./motion";
 // A cena só entra no cliente e depois da primeira pintura: o menu em HTML
 // já está na tela e funciona sozinho; o 3D chega por cima.
 const Scene = dynamic(() => import("./Scene"), { ssr: false });
-
-function temWebGL(): boolean {
-  try {
-    const canvas = document.createElement("canvas");
-    return !!(canvas.getContext("webgl2") || canvas.getContext("webgl"));
-  } catch {
-    return false;
-  }
-}
-
-/** Se o WebGL quebrar no meio do caminho, cai para a navegação em HTML. */
-class SceneBoundary extends Component<{ onFail: () => void; children: ReactNode }, { failed: boolean }> {
-  state = { failed: false };
-  static getDerivedStateFromError() {
-    return { failed: true };
-  }
-  componentDidCatch() {
-    this.props.onFail();
-  }
-  render() {
-    return this.state.failed ? null : this.props.children;
-  }
-}
 
 const DISABLED = new Set<SectionId>(SECTIONS.filter((s) => !s.href).map((s) => s.id));
 
@@ -163,18 +140,7 @@ export function Hub({ brand }: { brand: ReactNode }) {
         ) : null}
       </div>
 
-      <header className="hub__top">
-        <a href="/" className="hub__logo" aria-label="Made by Felipe — início">
-          {brand}
-        </a>
-        <div className="hub__tools">
-          <a className="hub__cal label" href={CAL_URL} target="_blank" rel="noopener noreferrer">
-            Conversar por 15 minutos
-            <span className="sr-only"> (abre em nova aba)</span>
-          </a>
-          <ThemeToggle />
-        </div>
-      </header>
+      <HubHeader brand={brand} />
 
       <div className="hub__main">
         <div className="hub__intro">

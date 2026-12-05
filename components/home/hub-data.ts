@@ -4,7 +4,7 @@ export type HubSection = { id: SectionId; label: string; href?: string };
 
 export const SECTIONS: ReadonlyArray<HubSection> = [
   { id: "portfolio", label: "Portfólio", href: "/portfolio" },
-  { id: "sobre", label: "Sobre", href: "#sobre" },
+  { id: "sobre", label: "Sobre", href: "/sobre" },
   { id: "contato", label: "Contato", href: "#contato" },
   // Destino pendente de resposta do Felipe; preserva o estado desativado existente.
   { id: "servicos", label: "Serviços" },

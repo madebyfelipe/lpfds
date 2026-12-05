@@ -623,7 +623,7 @@ html {
     padding: 0;
   }
 
-  .hub__top { position: relative; order: 0; justify-content: center; height: 64px; padding: 9px var(--pad); }
+  .hub__top { position: relative; order: 0; justify-content: space-between; height: 64px; padding: 9px var(--pad); }
   .hub__logo img { height: 34px; }
   .hub__tools { position: absolute; right: var(--pad); }
   .hub__cal { display: none; }

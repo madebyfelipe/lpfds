@@ -15,7 +15,7 @@ import { CAL_URL, EMAIL, SOCIAL, projectCover } from "@/lib/site";
  */
 export default function HomePage() {
   const foto = getImageSize("/eu.jpg");
-  const logo = getImageSize("/logo-red.png");
+  const logo = getImageSize("/logo-mbf-oval.png");
   const novaAba = UI.pt.novaAba;
 
   return (
@@ -23,7 +23,7 @@ export default function HomePage() {
       <a className="skip-link" href="#conteudo">
         {UI.pt.pular}
       </a>
-      <Hub brand={<Image src="/logo-red.png" alt="Made by Felipe" width={logo.width} height={logo.height} sizes="(max-width: 860px) 120px, 155px" priority />} />
+      <Hub brand={<Image src="/logo-mbf-oval.png" alt="Made by Felipe" width={logo.width} height={logo.height} sizes="44px" priority />} />
 
       <main id="conteudo">
         <section id="portfolio" tabIndex={-1} className="home-section" aria-labelledby="portfolio-title">

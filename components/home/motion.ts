@@ -1,6 +1,6 @@
 export const STAGGER = 0.08;
 export const EXIT_DURATION = 520;
-export const MOBILE_CABLE_COUNT = 14;
+export const MOBILE_CABLE_COUNT = 32;
 
 /** Ease-out with a small overshoot; starts above its support and settles exactly. */
 export function dropOffset(time: number, index: number, mobile: boolean) {

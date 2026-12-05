@@ -25,8 +25,8 @@ test("primeiro toque mostra o grupo; o segundo navega, outro grupo rearma", () =
   assert.equal(SECTIONS.find((section) => section.id === "portfolio").href, "/portfolio");
 });
 
-test("cabos ligados a aparelhos existentes, inclusive nos 14 fios do mobile", () => {
-  assert.equal(MOBILE_CABLE_COUNT, 14);
+test("cabos ligados a aparelhos existentes, com 32 fios também no mobile", () => {
+  assert.equal(MOBILE_CABLE_COUNT, 32);
   for (const cable of CABLES) assert(OBJECTS.some((item) => item.id === cable.objectId));
   const mobile = CABLES.slice(0, MOBILE_CABLE_COUNT);
   for (const id of ["rack", "wide", "keyboard", "console", "top-front"])
