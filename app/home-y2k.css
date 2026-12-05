@@ -7,23 +7,20 @@
    ========================================================================== */
 
 .y2k-home {
-  --y2k-bg-top: #e8f5ff;
-  --y2k-bg-mid: #cbe7ff;
-  --y2k-bg-bot: #f2f9ff;
-  --y2k-ink: #072247;
-  --y2k-ink-soft: #2a5382;
-  --y2k-aqua: #0078ff;
-  --y2k-aqua-hi: #34c6ff;
-  --y2k-aqua-deep: #0046a8;
-  --y2k-chrome-top: #ffffff;
-  --y2k-chrome-mid: #cfe4f9;
-  --y2k-chrome-dark: #4f79a8;
-  --y2k-glass: rgba(242, 250, 255, 0.72);
-  --y2k-glass-strong: rgba(245, 251, 255, 0.88);
-  --y2k-border: rgba(110, 175, 235, 0.55);
-  --y2k-border-hi: rgba(255, 255, 255, 0.92);
-  --y2k-shadow: rgba(12, 76, 152, 0.18);
-  --y2k-grid: rgba(0, 122, 255, 0.085);
+  --y2k-bg-top: #dcefff;
+  --y2k-bg-mid: #bfe3ff;
+  --y2k-bg-bot: #eef8ff;
+  --y2k-ink: #062044;
+  --y2k-ink-soft: #224c7d;
+  --y2k-aqua: #0074f5;
+  --y2k-aqua-hi: #34ccff;
+  --y2k-aqua-deep: #0042a0;
+  --y2k-glass: rgba(240, 249, 255, 0.72);
+  --y2k-glass-strong: rgba(246, 252, 255, 0.88);
+  --y2k-border: rgba(88, 160, 232, 0.55);
+  --y2k-border-hi: rgba(255, 255, 255, 0.94);
+  --y2k-shadow: rgba(8, 62, 138, 0.2);
+  --y2k-grid: rgba(0, 114, 245, 0.085);
   --y2k-pixel: "Lucida Console", "Consolas", "Courier New", monospace;
 
   position: relative;
@@ -40,32 +37,30 @@
 /* Modo secreto MBF Rubi (Easter Egg Konami ↑↑↓↓←→←→BA) */
 :root[data-y2k-theme="ruby"] .y2k-home,
 .y2k-home .is-ruby {
-  --y2k-bg-top: #fff0f4;
-  --y2k-bg-mid: #ffd6e0;
-  --y2k-bg-bot: #fff6f8;
+  --y2k-bg-top: #ffedf2;
+  --y2k-bg-mid: #ffd0dc;
+  --y2k-bg-bot: #fff5f8;
   --y2k-ink: #380715;
-  --y2k-ink-soft: #7e253b;
+  --y2k-ink-soft: #782038;
   --y2k-aqua: #d40f2a;
   --y2k-aqua-hi: #ff5974;
   --y2k-aqua-deep: #850519;
-  --y2k-chrome-mid: #f9d5df;
-  --y2k-chrome-dark: #9c4a5d;
-  --y2k-glass: rgba(255, 245, 248, 0.78);
+  --y2k-glass: rgba(255, 244, 247, 0.78);
   --y2k-glass-strong: rgba(255, 248, 250, 0.92);
-  --y2k-border: rgba(226, 98, 126, 0.52);
-  --y2k-shadow: rgba(138, 12, 38, 0.2);
+  --y2k-border: rgba(224, 92, 122, 0.52);
+  --y2k-shadow: rgba(138, 12, 38, 0.22);
   --y2k-grid: rgba(212, 15, 42, 0.08);
 }
 
-/* Cursor customizado Y2K cromado (apenas ponteiro fino desktop) */
+/* Cursor customizado Y2K cromado (ponteiro fino desktop) */
 @media (pointer: fine) {
   .y2k-home {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2l15 11.5-6.6 1.1 3.3 6.2-2.6 1.3-3.2-6.1L4 20z' fill='%23ffffff' stroke='%230058c8' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 2l15 11.5-6.6 1.1 3.3 6.2-2.6 1.3-3.2-6.1L4 20z' fill='%23ffffff' stroke='%230052be' stroke-width='1.8' stroke-linejoin='round'/%3E%3C/svg%3E") 3 2, auto;
   }
 
   .y2k-home a,
   .y2k-home button {
-    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z' fill='%236ce4ff' stroke='%23004ea8' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 12 12, pointer;
+    cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l2.6 7.4L22 11l-7.4 2.6L12 21l-2.6-7.4L2 11l7.4-2.6z' fill='%236ce4ff' stroke='%230046a0' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E") 12 12, pointer;
   }
 }
 
@@ -78,12 +73,12 @@
   font-family: var(--y2k-pixel);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: 0.11em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
   line-height: 1.25;
 }
 
-/* Tipografia cromada itálica Y2K com alto contraste e reflexo metálico */
+/* Tipografia cromada itálica Y2K com horizonte metálico nítido */
 .y2k-chrome-title,
 .y2k-chrome-h2 {
   font-family: var(--font);
@@ -93,17 +88,17 @@
   line-height: 1.02;
   background: linear-gradient(
     180deg,
-    #00378a 0%,
-    #0066db 26%,
-    #74dcff 48%,
-    #00409c 55%,
-    #1b8cff 82%,
-    #002c70 100%
+    #002c78 0%,
+    #0062db 26%,
+    #9ceeff 47%,
+    #003a96 54%,
+    #1c8eff 82%,
+    #00235e 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.92)) drop-shadow(0 4px 10px rgba(0, 82, 185, 0.24));
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.96)) drop-shadow(0 6px 16px rgba(0, 62, 152, 0.28));
 }
 
 :root[data-y2k-theme="ruby"] .y2k-chrome-title,
@@ -112,7 +107,7 @@
     180deg,
     #680415 0%,
     #cc0e2c 28%,
-    #ff9bb0 48%,
+    #ffa4b8 48%,
     #7d051a 56%,
     #e52242 82%,
     #4c030f 100%
@@ -122,11 +117,11 @@
 }
 
 .y2k-chrome-title {
-  font-size: clamp(22px, 2.2vw, 34px);
+  font-size: clamp(22px, 2.35vw, 34px);
 }
 
 .y2k-chrome-h2 {
-  font-size: clamp(36px, 4.8vw, 68px);
+  font-size: clamp(36px, 4.8vw, 66px);
 }
 
 /* Botões e pílulas chanfradas estilo Aqua / Gel 2002 */
@@ -136,21 +131,21 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 7px 14px;
+  min-height: 34px;
+  padding: 6px 13px;
   border-radius: 999px;
   border: 1px solid var(--y2k-border);
-  background: linear-gradient(180deg, #ffffff 0%, #e5f3ff 48%, #c6e2fc 52%, #e8f6ff 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #e5f3ff 48%, #c2e0fc 52%, #e6f5ff 100%);
   color: var(--y2k-ink);
   font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   white-space: nowrap;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
-    inset 0 -1px 2px rgba(24, 92, 168, 0.22),
+    inset 0 -1px 2px rgba(16, 78, 156, 0.22),
     0 3px 10px var(--y2k-shadow);
-  transition: transform 160ms ease, box-shadow 160ms ease, filter 160ms ease;
+  transition: transform 150ms ease, box-shadow 150ms ease, filter 150ms ease;
 }
 
 .y2k-bevel-pill::after {
@@ -159,7 +154,7 @@
   inset: 2px 8px auto;
   height: 44%;
   border-radius: 999px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.08));
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.06));
   pointer-events: none;
 }
 
@@ -168,12 +163,12 @@
   filter: brightness(1.04);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 5px 14px rgba(0, 120, 255, 0.28);
+    0 6px 16px rgba(0, 114, 245, 0.28);
 }
 
 .y2k-bevel-pill:active {
   transform: translateY(1px);
-  box-shadow: inset 0 2px 4px rgba(7, 34, 71, 0.26);
+  box-shadow: inset 0 2px 4px rgba(6, 32, 68, 0.26);
 }
 
 .y2k-bevel-pill--primary,
@@ -181,13 +176,13 @@
   border-color: var(--y2k-aqua-deep);
   background: linear-gradient(
     180deg,
-    #8ae3ff 0%,
+    #88e4ff 0%,
     var(--y2k-aqua) 49%,
     var(--y2k-aqua-deep) 52%,
     var(--y2k-aqua-hi) 100%
   );
   color: #ffffff;
-  text-shadow: 0 1px 2px rgba(0, 25, 68, 0.55);
+  text-shadow: 0 1px 2px rgba(0, 22, 64, 0.55);
 }
 
 /* ==========================================================================
@@ -220,7 +215,7 @@
       transparent 1px,
       transparent 3px
     ),
-    radial-gradient(circle at 50% 25%, #1258b8 0%, #051c42 75%);
+    radial-gradient(circle at 50% 24%, #1058be 0%, #04183b 76%);
   color: #e6f6ff;
 }
 
@@ -233,15 +228,15 @@
       transparent 1px,
       transparent 3px
     ),
-    radial-gradient(circle at 50% 25%, #9c0c27 0%, #2a040d 75%);
+    radial-gradient(circle at 50% 24%, #9c0c27 0%, #26030b 76%);
 }
 
 .y2k-boot__frame {
-  width: min(560px, 100%);
+  width: min(540px, 100%);
   padding: 20px 22px;
   border-radius: 14px;
   border: 2px solid rgba(132, 214, 255, 0.65);
-  background: rgba(5, 28, 66, 0.84);
+  background: rgba(5, 24, 58, 0.86);
   backdrop-filter: blur(12px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.32),
@@ -262,6 +257,12 @@
   color: #8fe3ff;
 }
 
+.y2k-boot__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .y2k-boot__skip {
   padding: 6px 12px;
   border-radius: 6px;
@@ -280,30 +281,21 @@
 .y2k-boot__hero {
   display: grid;
   justify-items: center;
-  gap: 8px;
-  padding: 6px 0;
+  padding: 4px 0;
 }
 
 .y2k-boot__logo {
   width: auto;
   height: 76px;
-  filter: drop-shadow(0 6px 20px rgba(40, 180, 255, 0.55));
-}
-
-.y2k-boot__sub {
-  font-family: var(--y2k-pixel);
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  color: #d0f2ff;
-  text-align: center;
+  filter: drop-shadow(0 6px 22px rgba(40, 180, 255, 0.6));
 }
 
 .y2k-boot__terminal {
-  min-height: 112px;
+  min-height: 110px;
   padding: 12px 14px;
   border-radius: 8px;
   border: 1px solid rgba(112, 202, 255, 0.32);
-  background: rgba(2, 12, 30, 0.8);
+  background: rgba(2, 12, 30, 0.82);
   font-family: var(--y2k-pixel);
   font-size: 11px;
   line-height: 1.65;
@@ -315,7 +307,7 @@
 }
 
 .y2k-boot__bar-wrap {
-  height: 16px;
+  height: 15px;
   padding: 2px;
   border-radius: 999px;
   border: 1px solid rgba(140, 220, 255, 0.6);
@@ -326,7 +318,7 @@
 .y2k-boot__bar {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, #0078ff, #38d6ff, #ffffff);
+  background: linear-gradient(90deg, #0074f5, #38d6ff, #ffffff);
   box-shadow: 0 0 12px rgba(64, 214, 255, 0.85);
   transition: width 90ms linear;
 }
@@ -339,7 +331,7 @@
   position: relative;
   display: block;
   height: 100svh;
-  min-height: 680px;
+  min-height: 660px;
   max-height: 1080px;
   padding: 0;
   overflow: hidden;
@@ -353,7 +345,7 @@
   inset: 0;
   z-index: 1;
   opacity: 0;
-  transition: opacity 700ms ease;
+  transition: opacity 650ms ease;
 }
 
 .y2k-home .hub__scene.y2k-scene::after,
@@ -373,10 +365,10 @@
   touch-action: pan-y;
 }
 
-/* Topbar translúcida Aqua Glass */
+/* Topbar translúcida Aqua Glass enxuta */
 .y2k-home .hub__top.y2k-topbar {
   position: absolute;
-  top: 14px;
+  top: 12px;
   left: 16px;
   right: 16px;
   z-index: 40;
@@ -384,20 +376,19 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 8px 14px;
-  border-radius: 16px;
+  padding: 7px 14px;
+  border-radius: 15px;
   border: 1px solid var(--y2k-border-hi);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, var(--y2k-glass) 100%);
   backdrop-filter: blur(14px);
   box-shadow:
     inset 0 1px 0 #ffffff,
-    0 8px 26px var(--y2k-shadow);
+    0 8px 24px var(--y2k-shadow);
 }
 
 .y2k-topbar__brand {
   display: flex;
   align-items: center;
-  gap: 10px;
   flex: none;
 }
 
@@ -408,48 +399,33 @@
 
 .y2k-logo-img {
   width: auto;
-  height: 40px;
-  filter: drop-shadow(0 2px 6px rgba(0, 88, 200, 0.28));
-}
-
-.y2k-ver-pill {
-  padding: 4px 8px;
-  border-radius: 6px;
-  border: 1px solid var(--y2k-border);
-  background: linear-gradient(180deg, #ffffff, #d9efff);
-  color: var(--y2k-aqua-deep);
-  font-size: 10px;
+  height: 38px;
+  filter: drop-shadow(0 2px 6px rgba(0, 72, 180, 0.28));
 }
 
 .y2k-nav ul {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 4px;
 }
 
 .y2k-nav__link {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 7px 12px;
+  padding: 6px 12px;
   border-radius: 10px;
   border: 1px solid transparent;
   color: var(--y2k-ink);
   font-size: 13px;
   font-weight: 700;
   letter-spacing: 0.01em;
-  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 160ms ease;
-}
-
-.y2k-nav__spark {
-  font-size: 10px;
-  color: var(--y2k-aqua);
+  transition: background 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
 
 .y2k-nav__link:hover,
 .y2k-nav__link[data-lit="true"] {
   border-color: var(--y2k-border);
-  background: linear-gradient(180deg, #ffffff, #d7eeff);
+  background: linear-gradient(180deg, #ffffff, #d5eeff);
   color: var(--y2k-aqua-deep);
   box-shadow: inset 0 1px 0 #ffffff, 0 2px 8px var(--y2k-shadow);
   transform: translateY(-1px);
@@ -470,61 +446,37 @@
   flex: none;
 }
 
-/* Cartão compacto flutuante no canto superior esquerdo (área livre do céu) */
-.y2k-home .hub__main.y2k-hero-badge {
+/* Assinatura cromada sem caixa pesada no canto superior esquerdo */
+.y2k-home .hub__main.y2k-hero-lockup {
   position: absolute;
-  top: 86px;
-  left: 16px;
+  top: 82px;
+  left: 22px;
   z-index: 35;
   display: grid;
-  gap: 8px;
-  max-width: 310px;
-  padding: 13px 16px;
-  border-radius: 16px;
-  border: 1px solid var(--y2k-border-hi);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, rgba(218, 240, 255, 0.72) 100%);
-  backdrop-filter: blur(12px);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 10px 28px var(--y2k-shadow);
+  gap: 10px;
+  max-width: 290px;
+  pointer-events: none;
 }
 
-.y2k-hero-badge__kicker {
-  color: var(--y2k-aqua-deep);
-  font-size: 10px;
-}
-
-.y2k-hero-badge__actions {
+.y2k-hero-lockup__actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 2px;
+  pointer-events: auto;
 }
 
-/* Quando focado na tela CRT, compacta o cartão do topo para não cobrir o MBF-OS */
-.y2k-stage[data-spot="crt"] .y2k-hero-badge {
-  padding: 8px 12px;
-  gap: 0;
-  max-width: fit-content;
-}
-
-.y2k-stage[data-spot="crt"] .y2k-hero-badge__kicker,
 .y2k-stage[data-spot="crt"] .y2k-chrome-title {
   display: none;
-}
-
-.y2k-stage[data-spot="crt"] .y2k-hero-badge__actions {
-  margin-top: 0;
 }
 
 /* Toast de Easter Egg / status */
 .y2k-toast {
   position: absolute;
-  top: 86px;
+  top: 80px;
   right: 16px;
   z-index: 45;
   max-width: 340px;
-  padding: 10px 14px;
+  padding: 9px 14px;
   border-radius: 12px;
   border: 1px solid var(--y2k-border-hi);
   background: linear-gradient(180deg, var(--y2k-aqua-hi), var(--y2k-aqua-deep));
@@ -546,7 +498,7 @@
   }
 }
 
-/* Dock inferior da câmera e legenda interativa */
+/* Dock inferior compacto em linha única */
 .y2k-bottom-bar {
   position: absolute;
   left: 16px;
@@ -556,7 +508,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   pointer-events: none;
 }
 
@@ -564,36 +516,30 @@
   display: inline-flex;
   align-items: center;
   align-self: center;
-  justify-self: center;
-  gap: 8px;
-  padding: 5px 14px;
+  padding: 4px 13px;
   border-radius: 999px;
   border: 1px solid var(--y2k-border-hi);
   background: var(--y2k-glass-strong);
   backdrop-filter: blur(10px);
   color: var(--y2k-ink);
+  font-size: 10px;
   box-shadow: 0 4px 14px var(--y2k-shadow);
   pointer-events: auto;
   text-align: center;
 }
 
-.y2k-caption__dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--y2k-aqua);
-  box-shadow: 0 0 8px var(--y2k-aqua-hi);
-  flex: none;
+.y2k-home .hub__caption.y2k-caption--idle {
+  opacity: 0.88;
 }
 
 .y2k-dock {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 6px 10px;
-  border-radius: 16px;
+  max-width: 100%;
+  padding: 5px 8px;
+  border-radius: 14px;
   border: 1px solid var(--y2k-border-hi);
   background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, var(--y2k-glass) 100%);
   backdrop-filter: blur(14px);
@@ -605,31 +551,33 @@
 
 .y2k-dock__group {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
 }
 
 .y2k-dock__sep {
   width: 1px;
-  height: 20px;
+  height: 18px;
   background: var(--y2k-border);
   margin: 0 2px;
+  flex: none;
 }
 
 .y2k-dock__btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-height: 30px;
-  padding: 4px 10px;
-  border-radius: 9px;
+  gap: 4px;
+  min-height: 29px;
+  padding: 4px 9px;
+  border-radius: 8px;
   border: 1px solid var(--y2k-border);
-  background: linear-gradient(180deg, #ffffff 0%, #e4f2ff 50%, #cce4fa 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #e4f2ff 50%, #c8e2fa 100%);
   color: var(--y2k-ink);
   font-family: var(--y2k-pixel);
   font-size: 10px;
   font-weight: 700;
+  white-space: nowrap;
   box-shadow: inset 0 1px 0 #ffffff;
   transition: transform 140ms ease, filter 140ms ease;
 }
@@ -646,10 +594,6 @@
   text-shadow: 0 1px 1px rgba(0, 20, 60, 0.5);
 }
 
-.y2k-dock__scroll {
-  background: linear-gradient(180deg, #ffffff, #d9ecff);
-}
-
 /* ==========================================================================
    MBF-OS 2002 (Mini Sistema Operacional Real dentro do CRT e no Modal)
    ========================================================================== */
@@ -661,17 +605,44 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  border-radius: 10px;
-  border: 2px solid #0b3c78;
+  border-radius: 8px;
+  border: 2px solid #09356e;
   background:
     linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px),
-    radial-gradient(circle at 72% 28%, #9be9ff 0%, #2a9cff 48%, #004eb8 100%);
+    radial-gradient(circle at 74% 26%, #9ceeff 0%, #1c92ff 46%, #0042a8 100%);
   background-size: 20px 20px, 20px 20px, 100% 100%;
-  color: #072247;
+  color: #062044;
   font-family: var(--font);
   user-select: none;
-  box-shadow: inset 0 0 28px rgba(0, 26, 70, 0.45);
+  box-shadow: inset 0 0 28px rgba(0, 22, 62, 0.48);
+}
+
+.mbf-os.is-degauss {
+  animation: mbf-degauss 720ms ease-out;
+}
+
+@keyframes mbf-degauss {
+  0% {
+    filter: hue-rotate(0deg) saturate(1);
+    transform: scale(1);
+  }
+  20% {
+    filter: hue-rotate(85deg) saturate(2.2) contrast(1.25);
+    transform: skewX(3deg) scale(0.97);
+  }
+  45% {
+    filter: hue-rotate(-65deg) saturate(1.8);
+    transform: skewX(-2deg) scale(1.015);
+  }
+  75% {
+    filter: hue-rotate(25deg) saturate(1.3);
+    transform: skewX(0.8deg);
+  }
+  100% {
+    filter: none;
+    transform: none;
+  }
 }
 
 .mbf-os.is-ruby {
@@ -679,7 +650,7 @@
   background:
     linear-gradient(rgba(255, 255, 255, 0.12) 1px, transparent 1px),
     linear-gradient(90deg, rgba(255, 255, 255, 0.12) 1px, transparent 1px),
-    radial-gradient(circle at 72% 28%, #ff9ab0 0%, #de193c 50%, #6b0519 100%);
+    radial-gradient(circle at 74% 26%, #ff9ab0 0%, #de193c 50%, #6b0519 100%);
   background-size: 20px 20px, 20px 20px, 100% 100%;
 }
 
@@ -719,14 +690,14 @@
   left: 8px;
   z-index: 5;
   display: grid;
-  gap: 6px;
+  gap: 5px;
   width: 68px;
 }
 
 .mbf-os__icon {
   display: grid;
   justify-items: center;
-  gap: 2px;
+  gap: 3px;
   padding: 5px 4px;
   border-radius: 6px;
   border: 1px solid transparent;
@@ -742,39 +713,48 @@
 }
 
 .mbf-os__icon-glyph {
-  font-size: 18px;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  filter: drop-shadow(0 2px 4px rgba(0, 24, 68, 0.45));
 }
 
 .mbf-os__icon-label {
   font-family: var(--y2k-pixel);
-  font-size: 9px;
-  letter-spacing: 0.03em;
+  font-size: 8.5px;
+  letter-spacing: 0.02em;
   text-transform: none;
 }
 
 /* Janelas arrastáveis */
 .mbf-win {
   position: absolute;
-  width: 452px;
+  width: 468px;
   max-width: calc(100% - 14px);
-  max-height: calc(100% - 16px);
+  max-height: calc(100% - 14px);
   display: flex;
   flex-direction: column;
   border-radius: 8px;
   border: 2px solid #ffffff;
-  background: linear-gradient(180deg, #f3faff 0%, #dff0ff 100%);
+  background: linear-gradient(180deg, #f3faff 0%, #dceeff 100%);
   box-shadow:
-    0 0 0 1px rgba(0, 66, 152, 0.65),
-    0 12px 26px rgba(0, 22, 64, 0.36);
+    0 0 0 1px rgba(0, 62, 148, 0.68),
+    0 12px 26px rgba(0, 22, 64, 0.38);
   overflow: hidden;
 }
 
-.mbf-os--modal .mbf-win {
-  width: min(560px, calc(100% - 24px));
+.mbf-win--amp {
+  width: 340px;
 }
 
-/* Modo compacto no mobile (fallback e modal 390px): ícones no topo e janela 100% encaixada */
+.mbf-os--modal .mbf-win {
+  width: min(580px, calc(100% - 24px));
+}
+
+.mbf-os--modal .mbf-win--amp {
+  width: min(400px, calc(100% - 24px));
+}
+
+/* Modo compacto no mobile (fallback e modal 390px) */
 .mbf-os.is-compact .mbf-os__icons {
   position: relative;
   top: 0;
@@ -782,18 +762,14 @@
   width: 100%;
   display: flex;
   justify-content: space-around;
-  padding: 6px 6px 4px;
+  padding: 5px 4px;
   gap: 2px;
-  background: rgba(0, 38, 96, 0.22);
+  background: rgba(0, 38, 96, 0.24);
   border-bottom: 1px solid rgba(255, 255, 255, 0.25);
 }
 
 .mbf-os.is-compact .mbf-os__icon {
   padding: 3px 4px;
-}
-
-.mbf-os.is-compact .mbf-os__icon-glyph {
-  font-size: 15px;
 }
 
 .mbf-os.is-compact .mbf-win {
@@ -807,8 +783,8 @@
 
 .mbf-win.is-focused {
   box-shadow:
-    0 0 0 1px #0050b8,
-    0 14px 32px rgba(0, 28, 80, 0.45);
+    0 0 0 1px #004db8,
+    0 14px 32px rgba(0, 28, 80, 0.48);
 }
 
 .mbf-win__bar {
@@ -817,7 +793,7 @@
   justify-content: space-between;
   gap: 8px;
   padding: 5px 8px;
-  background: linear-gradient(180deg, #7be0ff 0%, #0075ff 48%, #004db8 52%, #1ca7ff 100%);
+  background: linear-gradient(180deg, #7be0ff 0%, #0074f5 48%, #004bb4 52%, #1ca7ff 100%);
   color: #ffffff;
   cursor: grab;
   touch-action: none;
@@ -858,7 +834,7 @@
   border-radius: 4px;
   border: 1px solid rgba(255, 255, 255, 0.85);
   background: linear-gradient(180deg, #ffffff 0%, #c6e2ff 100%);
-  color: #072247;
+  color: #062044;
   font-size: 12px;
   font-weight: 700;
   line-height: 1;
@@ -878,13 +854,13 @@
   background: #eaf5ff;
   font-family: var(--y2k-pixel);
   font-size: 9px;
-  color: #2c5b8c;
+  color: #295688;
 }
 
 .mbf-win__body {
   padding: 10px;
   overflow-y: auto;
-  max-height: 295px;
+  max-height: 298px;
   font-size: 12px;
   line-height: 1.4;
 }
@@ -893,7 +869,6 @@
   max-height: 55svh;
 }
 
-/* Botão chanfrado interno do OS */
 .mbf-bevel-btn {
   display: inline-flex;
   align-items: center;
@@ -903,15 +878,15 @@
   border-radius: 6px;
   border: 1px solid #6ba6df;
   background: linear-gradient(180deg, #ffffff 0%, #d9edff 100%);
-  color: #072247;
+  color: #062044;
   font-size: 11px;
   font-weight: 700;
   box-shadow: inset 0 1px 0 #ffffff;
 }
 
 .mbf-bevel-btn--primary {
-  border-color: #0046a8;
-  background: linear-gradient(180deg, #69dbff 0%, #0075ff 52%, #0050bd 100%);
+  border-color: #0042a0;
+  background: linear-gradient(180deg, #69dbff 0%, #0074f5 52%, #004cb8 100%);
   color: #ffffff;
   text-shadow: 0 1px 1px rgba(0, 20, 56, 0.55);
 }
@@ -932,7 +907,7 @@
 .mbf-win__caption {
   font-family: var(--y2k-pixel);
   font-size: 10px;
-  color: #214e80;
+  color: #1f4c7e;
 }
 
 .mbf-win__grid {
@@ -953,7 +928,7 @@
 
 .mbf-win__card:hover {
   transform: translateY(-2px);
-  border-color: #0078ff;
+  border-color: #0074f5;
 }
 
 .mbf-win__thumb {
@@ -978,7 +953,7 @@
 .mbf-win__card-info strong {
   font-size: 11px;
   line-height: 1.15;
-  color: #072247;
+  color: #062044;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -1038,18 +1013,17 @@
 
 .mbf-win__srv-item {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr);
-  gap: 8px;
-  padding: 6px 8px;
+  gap: 2px;
+  padding: 7px 9px;
   border-radius: 6px;
   border: 1px solid rgba(105, 168, 232, 0.45);
-  background: rgba(255, 255, 255, 0.8);
+  background: rgba(255, 255, 255, 0.84);
 }
 
-.mbf-win__srv-code {
+.mbf-win__srv-cat {
   font-family: var(--y2k-pixel);
-  font-size: 10px;
-  color: #0066dd;
+  font-size: 9px;
+  color: #0062d6;
 }
 
 .mbf-win__srv-item strong {
@@ -1059,7 +1033,7 @@
 
 .mbf-win__srv-item p {
   font-size: 11px;
-  color: #254f7d;
+  color: #244e7d;
 }
 
 .mbf-win__contact {
@@ -1090,6 +1064,83 @@
   gap: 6px;
 }
 
+/* MBF Amp 2002 (Mini Player & Equalizador no OS) */
+.mbf-amp {
+  display: grid;
+  gap: 10px;
+}
+
+.mbf-amp__screen {
+  padding: 10px;
+  border-radius: 6px;
+  border: 1px solid #35a8ff;
+  background: linear-gradient(180deg, #041630 0%, #092956 100%);
+  color: #70f0ff;
+  display: grid;
+  gap: 10px;
+}
+
+.mbf-amp__screen.is-turbo {
+  border-color: #ff6be8;
+  background: linear-gradient(180deg, #240836 0%, #0a2054 100%);
+  color: #ff94f2;
+}
+
+.mbf-amp__meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--y2k-pixel);
+  font-size: 9px;
+}
+
+.mbf-amp__status {
+  padding: 2px 5px;
+  border-radius: 3px;
+  background: rgba(112, 240, 255, 0.16);
+}
+
+.mbf-amp__eq {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  align-items: end;
+  gap: 4px;
+  height: 46px;
+}
+
+.mbf-amp__bar {
+  display: block;
+  height: 18%;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #ffffff 0%, #4ee8ff 45%, #0074f5 100%);
+  transition: height 180ms ease;
+}
+
+.mbf-amp__screen.is-playing .mbf-amp__bar {
+  animation: mbf-eq-bounce 520ms ease-in-out infinite alternate;
+}
+
+.mbf-amp__screen.is-turbo.is-playing .mbf-amp__bar {
+  background: linear-gradient(180deg, #ffffff 0%, #ff7ef0 45%, #3ce2ff 100%);
+  animation-duration: 280ms;
+}
+
+@keyframes mbf-eq-bounce {
+  from {
+    height: 18%;
+  }
+  to {
+    height: 94%;
+  }
+}
+
+.mbf-amp__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 /* Menu Iniciar */
 .mbf-os__start-menu {
   position: absolute;
@@ -1097,7 +1148,7 @@
   bottom: 6px;
   z-index: 50;
   display: grid;
-  grid-template-columns: 24px 168px;
+  grid-template-columns: 24px 172px;
   border-radius: 8px;
   border: 2px solid #ffffff;
   background: #eaf5ff;
@@ -1112,7 +1163,7 @@
   align-items: center;
   justify-content: flex-start;
   padding: 8px 2px;
-  background: linear-gradient(180deg, #0078ff, #003e94);
+  background: linear-gradient(180deg, #0074f5, #003e94);
   color: #ffffff;
   font-family: var(--y2k-pixel);
   font-size: 10px;
@@ -1129,13 +1180,13 @@
 .mbf-os__start-items a {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   width: 100%;
   padding: 6px 8px;
   border: 0;
   border-radius: 5px;
   background: transparent;
-  color: #072247;
+  color: #062044;
   font-size: 11px;
   font-weight: 700;
   text-align: left;
@@ -1143,7 +1194,7 @@
 
 .mbf-os__start-items button:hover,
 .mbf-os__start-items a:hover {
-  background: #0078ff;
+  background: #0074f5;
   color: #ffffff;
 }
 
@@ -1207,7 +1258,7 @@
 }
 
 .mbf-os__task.is-active {
-  background: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 255, 255, 0.92);
   color: #062854;
 }
 
@@ -1228,7 +1279,9 @@
   font-size: 9.5px;
   padding: 2px 6px;
   border-radius: 4px;
+  border: 0;
   background: rgba(0, 24, 64, 0.35);
+  color: #ffffff;
 }
 
 /* Scanlines sutis e reflexo de vidro CRT */
@@ -1238,11 +1291,11 @@
   z-index: 60;
   pointer-events: none;
   background:
-    linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, transparent 34%),
+    linear-gradient(145deg, rgba(255, 255, 255, 0.14) 0%, transparent 32%),
     repeating-linear-gradient(
       0deg,
-      rgba(0, 18, 48, 0.06) 0px,
-      rgba(0, 18, 48, 0.06) 1px,
+      rgba(0, 18, 48, 0.055) 0px,
+      rgba(0, 18, 48, 0.055) 1px,
       transparent 1px,
       transparent 3px
     );
@@ -1270,23 +1323,80 @@
   box-shadow: 0 28px 80px rgba(0, 20, 60, 0.5);
 }
 
-/* Fallback sem WebGL: monitor CRT HTML/CSS + OS real interativo */
+/* Fallback sem WebGL: estúdio Y2K CSS + monitor CRT + OS real interativo */
 .y2k-fallback {
   position: relative;
   display: grid;
   place-items: center;
   width: 100%;
   height: 100%;
-  padding: 96px 20px 108px;
+  padding: 88px 20px 104px;
+  overflow: hidden;
 }
 
 .y2k-fallback__backdrop {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 22% 30%, rgba(78, 208, 255, 0.42), transparent 44%),
-    radial-gradient(circle at 78% 65%, rgba(0, 120, 255, 0.25), transparent 45%),
-    linear-gradient(180deg, #dff1ff 0%, #b5deff 100%);
+    radial-gradient(circle at 22% 28%, rgba(64, 210, 255, 0.5), transparent 44%),
+    radial-gradient(circle at 80% 62%, rgba(0, 114, 245, 0.28), transparent 46%),
+    linear-gradient(180deg, #8ccaff 0%, #dff3ff 54%, #a8d8ff 100%);
+}
+
+.y2k-fallback__grid {
+  position: absolute;
+  inset: 56% -20% -20%;
+  background:
+    linear-gradient(rgba(0, 110, 235, 0.22) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 110, 235, 0.22) 1px, transparent 1px);
+  background-size: 40px 40px;
+  transform: perspective(500px) rotateX(62deg);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 45%);
+}
+
+.y2k-fallback__bubble {
+  position: absolute;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.85), rgba(110, 224, 255, 0.24) 60%, rgba(255, 130, 230, 0.2));
+  box-shadow: inset 0 0 18px rgba(255, 255, 255, 0.7);
+}
+
+.y2k-fallback__bubble--a {
+  width: 112px;
+  height: 112px;
+  top: 18%;
+  left: 9%;
+}
+
+.y2k-fallback__bubble--b {
+  width: 78px;
+  height: 78px;
+  top: 24%;
+  right: 11%;
+}
+
+.y2k-fallback__bubble--c {
+  width: 64px;
+  height: 64px;
+  bottom: 20%;
+  left: 14%;
+}
+
+.y2k-fallback__star {
+  position: absolute;
+  color: #ffffff;
+  filter: drop-shadow(0 4px 12px rgba(0, 102, 224, 0.45));
+}
+
+.y2k-fallback__star--a {
+  top: 20%;
+  right: 17%;
+}
+
+.y2k-fallback__star--b {
+  bottom: 24%;
+  right: 10%;
 }
 
 .y2k-fallback__crt-shell {
@@ -1299,10 +1409,10 @@
   padding: 14px;
   border-radius: 22px;
   border: 2px solid #ffffff;
-  background: linear-gradient(180deg, #f7fbff 0%, #d2e4f5 60%, #b8cde2 100%);
+  background: linear-gradient(180deg, #f7fbff 0%, #cfe3f6 58%, #b3cbe4 100%);
   box-shadow:
     inset 0 2px 0 #ffffff,
-    0 24px 60px rgba(8, 52, 118, 0.28);
+    0 24px 60px rgba(8, 52, 118, 0.3);
 }
 
 .y2k-fallback__bezel-top {
@@ -1310,15 +1420,15 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 6px 8px;
-  color: #29527d;
+  color: #244f7d;
 }
 
 .y2k-fallback__led {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #23e688;
-  box-shadow: 0 0 8px #23e688;
+  background: #20e69a;
+  box-shadow: 0 0 8px #20e69a;
 }
 
 .y2k-fallback__screen {
@@ -1336,7 +1446,7 @@
   margin: 0 auto;
   padding: clamp(52px, 6vw, 96px) clamp(16px, 3vw, 40px) clamp(64px, 7vw, 112px);
   display: grid;
-  gap: clamp(64px, 8vw, 116px);
+  gap: clamp(64px, 8vw, 112px);
 }
 
 .y2k-section {
@@ -1350,14 +1460,14 @@
   align-items: flex-end;
   justify-content: space-between;
   gap: 16px;
-  padding-bottom: 18px;
+  padding-bottom: 16px;
   border-bottom: 2px solid var(--y2k-border-hi);
   box-shadow: 0 1px 0 var(--y2k-border);
 }
 
-.y2k-section__kicker {
+.y2k-section__meta {
   color: var(--y2k-aqua-deep);
-  margin-bottom: 6px;
+  margin-top: 6px;
 }
 
 /* Grade de projetos reais */
@@ -1373,7 +1483,7 @@
   height: 100%;
   border-radius: 14px;
   border: 2px solid var(--y2k-border-hi);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, var(--y2k-glass) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, var(--y2k-glass) 100%);
   box-shadow:
     inset 0 1px 0 #ffffff,
     0 12px 28px var(--y2k-shadow);
@@ -1393,11 +1503,6 @@
   padding: 7px 12px;
   background: linear-gradient(180deg, #7be0ff 0%, var(--y2k-aqua) 50%, var(--y2k-aqua-deep) 100%);
   color: #ffffff;
-}
-
-.y2k-project-card__dots {
-  font-size: 10px;
-  letter-spacing: 0.14em;
 }
 
 .y2k-project-card__media {
@@ -1457,26 +1562,18 @@
   padding: 22px;
   border-radius: 16px;
   border: 2px solid var(--y2k-border-hi);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, var(--y2k-glass) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, var(--y2k-glass) 100%);
   box-shadow: inset 0 1px 0 #ffffff, 0 10px 26px var(--y2k-shadow);
 }
 
 .y2k-glass-card__top {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   gap: 8px;
 }
 
-.y2k-code-chip {
-  padding: 4px 9px;
-  border-radius: 999px;
-  background: linear-gradient(180deg, var(--y2k-aqua-hi), var(--y2k-aqua-deep));
-  color: #ffffff;
-}
-
 .y2k-cat-chip {
-  color: var(--y2k-ink-soft);
+  color: var(--y2k-aqua-deep);
 }
 
 .y2k-glass-card__title {
@@ -1500,7 +1597,7 @@
   padding: 24px;
   border-radius: 18px;
   border: 2px solid var(--y2k-border-hi);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, var(--y2k-glass) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, var(--y2k-glass) 100%);
   box-shadow: inset 0 1px 0 #ffffff, 0 14px 32px var(--y2k-shadow);
 }
 
@@ -1562,7 +1659,7 @@
   padding: 18px 22px;
   border-radius: 14px;
   border: 2px solid var(--y2k-border-hi);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.9) 0%, var(--y2k-glass) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.92) 0%, var(--y2k-glass) 100%);
   box-shadow: inset 0 1px 0 #ffffff, 0 8px 22px var(--y2k-shadow);
   transition: transform 160ms ease, filter 160ms ease;
 }
@@ -1586,7 +1683,7 @@
 /* Rodapé Y2K */
 .y2k-footer {
   border-top: 2px solid var(--y2k-border-hi);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, rgba(198, 229, 255, 0.85) 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.82) 0%, rgba(196, 228, 255, 0.88) 100%);
   padding: 40px clamp(16px, 3vw, 40px) 28px;
 }
 
@@ -1646,7 +1743,7 @@
 }
 
 /* ==========================================================================
-   Responsivo Mobile (390x844 e abaixo) — zero overflow horizontal
+   Responsivo Mobile (390x844 e abaixo) — palco 3D amplo e zero overflow-x
    ========================================================================== */
 
 @media (max-width: 980px) {
@@ -1672,7 +1769,7 @@
   .y2k-home .hub.y2k-stage {
     display: block;
     height: 100svh;
-    min-height: 680px;
+    min-height: 660px;
     padding: 0;
     overflow: hidden;
   }
@@ -1693,15 +1790,11 @@
     flex-wrap: wrap;
     padding: 7px 10px;
     gap: 6px;
-    border-radius: 14px;
+    border-radius: 13px;
   }
 
   .y2k-logo-img {
     height: 28px;
-  }
-
-  .y2k-ver-pill {
-    display: none;
   }
 
   .y2k-nav {
@@ -1711,7 +1804,7 @@
 
   .y2k-nav ul {
     justify-content: space-between;
-    gap: 3px;
+    gap: 2px;
   }
 
   .y2k-nav__link {
@@ -1720,40 +1813,30 @@
     white-space: nowrap;
   }
 
-  .y2k-nav__spark {
-    display: none;
-  }
-
   .y2k-nav__link--accent {
     display: none;
   }
 
-  .y2k-home .hub__main.y2k-hero-badge {
-    top: 96px;
-    left: 10px;
-    right: 10px;
+  /* No mobile, assinatura cromada enxuta sem bloco branco pesado */
+  .y2k-home .hub__main.y2k-hero-lockup {
+    top: 98px;
+    left: 12px;
+    right: 12px;
     max-width: none;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 8px 12px;
-    border-radius: 12px;
-  }
-
-  .y2k-hero-badge__kicker {
-    display: none;
   }
 
   .y2k-chrome-title {
-    font-size: 16px;
-    line-height: 1.05;
+    font-size: 18px;
+    line-height: 1.04;
   }
 
-  .y2k-hero-badge__actions {
+  .y2k-hero-lockup__actions {
     flex-wrap: nowrap;
     gap: 6px;
-    margin-top: 0;
     flex: none;
   }
 
@@ -1764,34 +1847,37 @@
   }
 
   .y2k-bottom-bar {
-    left: 8px;
-    right: 8px;
+    left: 10px;
+    right: 10px;
     bottom: 10px;
     gap: 6px;
   }
 
   .y2k-home .hub__caption.y2k-caption {
-    display: inline-flex;
     font-size: 9px;
-    padding: 4px 10px;
-    max-width: 100%;
+    padding: 3px 10px;
   }
 
   .y2k-dock {
     width: 100%;
-    flex-direction: column;
-    padding: 6px;
-    gap: 5px;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 5px 6px;
+    gap: 4px;
     border-radius: 12px;
   }
 
   .y2k-dock__group {
-    width: 100%;
+    flex-wrap: wrap;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
   }
 
   .y2k-dock__sep {
+    display: none;
+  }
+
+  .y2k-dock__lbl {
     display: none;
   }
 
@@ -1803,7 +1889,7 @@
 
   .y2k-toast {
     top: auto;
-    bottom: 126px;
+    bottom: 92px;
     left: 10px;
     right: 10px;
     max-width: none;
@@ -1831,6 +1917,15 @@
   .y2k-os-modal-frame {
     height: 86svh;
     padding: 8px;
+  }
+
+  .y2k-fallback {
+    padding: 138px 10px 84px;
+  }
+
+  .y2k-fallback__crt-shell {
+    padding: 10px;
+    border-radius: 16px;
   }
 }
 

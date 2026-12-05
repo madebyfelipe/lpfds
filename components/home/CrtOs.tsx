@@ -4,26 +4,42 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CAL_URL, EMAIL, SOCIAL } from "@/lib/site";
 import { y2kSound } from "@/lib/y2k-sound";
+import {
+  IconBolt,
+  IconDisc,
+  IconEqualizer,
+  IconExpand,
+  IconFolder,
+  IconGlobe,
+  IconPause,
+  IconPhone,
+  IconPlay,
+  IconRefresh,
+  IconSpark,
+  IconVolumeOff,
+  IconVolumeOn
+} from "./Y2kIcons";
 import { Y2K_SERVICES, type OsWindowId, type PortfolioPreview } from "./y2k-data";
 
 type WindowPos = { x: number; y: number };
 
 const DEFAULT_POSITIONS: Record<OsWindowId, WindowPos> = {
-  portfolio: { x: 82, y: 18 },
-  sobre: { x: 112, y: 34 },
-  servicos: { x: 96, y: 42 },
-  contato: { x: 126, y: 28 }
+  portfolio: { x: 84, y: 16 },
+  sobre: { x: 108, y: 30 },
+  servicos: { x: 94, y: 36 },
+  contato: { x: 118, y: 24 },
+  amp: { x: 132, y: 48 }
 };
 
 const WINDOW_TITLES: Record<OsWindowId, { title: string; code: string }> = {
-  portfolio: { title: "Portfólio — Made by Felipe", code: "C:\\MBF\\PORTFOLIO" },
-  sobre: { title: "Sobre — Estúdio", code: "C:\\MBF\\SOBRE.TXT" },
-  servicos: { title: "Serviços — Disciplinas", code: "C:\\MBF\\SERVICOS.SYS" },
-  contato: { title: "Contato — Fale com o Felipe", code: "C:\\MBF\\CONTATO.COM" }
+  portfolio: { title: "Portfólio", code: "C:\\MBF\\PORTFOLIO" },
+  sobre: { title: "Sobre", code: "C:\\MBF\\SOBRE.TXT" },
+  servicos: { title: "Serviços", code: "C:\\MBF\\SERVICOS.SYS" },
+  contato: { title: "Contato", code: "C:\\MBF\\CONTATO.COM" },
+  amp: { title: "MBF Amp 2002", code: "C:\\MBF\\AUDIO\\MIX02.WAV" }
 };
 
 export type CrtOsProps = {
-  /** Renderizado dentro do monitor 3D ("crt") ou em janela expandida/fallback ("modal"). */
   mode: "crt" | "modal";
   openWindows: OsWindowId[];
   focusedWindow: OsWindowId;
@@ -31,10 +47,13 @@ export type CrtOsProps = {
   cdPlaying: boolean;
   cdTurbo: boolean;
   rubyMode: boolean;
+  soundOn: boolean;
+  degaussing?: boolean;
   onOpenWindow: (id: OsWindowId) => void;
   onCloseWindow: (id: OsWindowId) => void;
   onFocusWindow: (id: OsWindowId) => void;
   onToggleCd: () => void;
+  onToggleSound: () => void;
   onReplayBoot: () => void;
   onExpandModal?: () => void;
   onCloseModal?: () => void;
@@ -49,10 +68,13 @@ export function CrtOs({
   cdPlaying,
   cdTurbo,
   rubyMode,
+  soundOn,
+  degaussing = false,
   onOpenWindow,
   onCloseWindow,
   onFocusWindow,
   onToggleCd,
+  onToggleSound,
   onReplayBoot,
   onExpandModal,
   onCloseModal,
@@ -71,10 +93,11 @@ export function CrtOs({
       setCompactModal(narrow);
       if (narrow) {
         setPositions({
-          portfolio: { x: 8, y: 66 },
-          sobre: { x: 10, y: 72 },
-          servicos: { x: 8, y: 74 },
-          contato: { x: 10, y: 70 }
+          portfolio: { x: 8, y: 64 },
+          sobre: { x: 10, y: 68 },
+          servicos: { x: 8, y: 70 },
+          contato: { x: 10, y: 66 },
+          amp: { x: 10, y: 72 }
         });
       }
     };
@@ -113,7 +136,6 @@ export function CrtOs({
       const desktopEl = desktopRef.current;
       if (!desktopEl) return;
       const rect = desktopEl.getBoundingClientRect();
-      // Compensa a escala CSS3D quando renderizado dentro do monitor CRT
       const scaleX = desktopEl.offsetWidth / Math.max(1, rect.width);
       const scaleY = desktopEl.offsetHeight / Math.max(1, rect.height);
       const pos = positions[id];
@@ -157,14 +179,19 @@ export function CrtOs({
 
   const logoSrc = rubyMode ? "/logos/mbf-vermelho-2-trim.png" : "/logos/mbf-azul-2-trim.png";
 
+  const desktopIcons: ReadonlyArray<{ id: OsWindowId; label: string; icon: React.ReactNode }> = [
+    { id: "portfolio", label: "Portfólio", icon: <IconFolder size={20} /> },
+    { id: "sobre", label: "Sobre", icon: <IconDisc size={20} /> },
+    { id: "servicos", label: "Serviços", icon: <IconBolt size={20} /> },
+    { id: "contato", label: "Contato", icon: <IconPhone size={20} /> },
+    { id: "amp", label: "MBF Amp", icon: <IconEqualizer size={20} /> }
+  ];
+
   return (
     <div
-      className={`mbf-os mbf-os--${mode} ${compactModal ? "is-compact" : ""} ${rubyMode ? "is-ruby" : ""}`}
+      className={`mbf-os mbf-os--${mode} ${compactModal ? "is-compact" : ""} ${rubyMode ? "is-ruby" : ""} ${degaussing ? "is-degauss" : ""}`}
       onPointerDown={(e) => {
         e.stopPropagation();
-        if (mode === "crt" && onRequestFocusCrt) {
-          // Clicar dentro da tela CRT já garante foco nítido
-        }
       }}
     >
       {/* Área de trabalho interna */}
@@ -181,16 +208,9 @@ export function CrtOs({
           <span className="mbf-os__wallpaper-ver">MBF-OS 2002 · {rubyMode ? "RUBI" : "AQUA"}</span>
         </div>
 
-        {/* Ícones da área de trabalho */}
+        {/* Ícones da área de trabalho com SVGs Y2K dedicados */}
         <div className="mbf-os__icons" role="toolbar" aria-label="Aplicativos do MBF-OS">
-          {(
-            [
-              { id: "portfolio", label: "Portfólio", icon: "📁" },
-              { id: "sobre", label: "Sobre", icon: "💿" },
-              { id: "servicos", label: "Serviços", icon: "⚡" },
-              { id: "contato", label: "Contato", icon: "📟" }
-            ] as const
-          ).map((item) => (
+          {desktopIcons.map((item) => (
             <button
               key={item.id}
               type="button"
@@ -208,20 +228,6 @@ export function CrtOs({
             </button>
           ))}
 
-          <button
-            type="button"
-            className={`mbf-os__icon ${cdPlaying ? "is-active" : ""}`}
-            onClick={(e) => {
-              e.stopPropagation();
-              onToggleCd();
-            }}
-          >
-            <span className="mbf-os__icon-glyph" aria-hidden="true">
-              {cdTurbo ? "✦" : "♫"}
-            </span>
-            <span className="mbf-os__icon-label">{cdPlaying ? "Pausar CD" : "Mix 2002"}</span>
-          </button>
-
           {mode === "crt" && onExpandModal ? (
             <button
               type="button"
@@ -233,7 +239,7 @@ export function CrtOs({
               }}
             >
               <span className="mbf-os__icon-glyph" aria-hidden="true">
-                ⤢
+                <IconExpand size={17} />
               </span>
               <span className="mbf-os__icon-label">Ampliar</span>
             </button>
@@ -248,7 +254,7 @@ export function CrtOs({
           return (
             <section
               key={winId}
-              className={`mbf-win ${isFocused ? "is-focused" : ""}`}
+              className={`mbf-win ${winId === "amp" ? "mbf-win--amp" : ""} ${isFocused ? "is-focused" : ""}`}
               style={{
                 left: `${pos.x}px`,
                 top: `${pos.y}px`,
@@ -268,9 +274,7 @@ export function CrtOs({
                 onPointerCancel={endWindowDrag}
               >
                 <span className="mbf-win__title">
-                  <span className="mbf-win__spark" aria-hidden="true">
-                    ✦
-                  </span>
+                  <IconSpark size={11} className="mbf-win__spark" />
                   {meta.title}
                 </span>
                 <div className="mbf-win__controls">
@@ -307,18 +311,15 @@ export function CrtOs({
 
               <div className="mbf-win__addr">
                 <span>{meta.code}</span>
-                <span>arraste a barra ↕</span>
               </div>
 
               <div className="mbf-win__body">
                 {winId === "portfolio" ? (
                   <div className="mbf-win__portfolio">
                     <div className="mbf-win__lead-row">
-                      <p className="mbf-win__caption">
-                        Cases reais publicados ({projects.length} projetos)
-                      </p>
+                      <p className="mbf-win__caption">{projects.length} projetos publicados</p>
                       <Link href="/portfolio" className="mbf-bevel-btn mbf-bevel-btn--primary">
-                        Abrir /portfolio ↗
+                        Abrir /portfolio
                       </Link>
                     </div>
                     <ul className="mbf-win__grid">
@@ -359,7 +360,7 @@ export function CrtOs({
                     </div>
                     <div className="mbf-win__actions">
                       <Link href="/portfolio" className="mbf-bevel-btn mbf-bevel-btn--primary">
-                        Ver portfólio ↗
+                        Ver portfólio
                       </Link>
                       <a href={CAL_URL} target="_blank" rel="noopener noreferrer" className="mbf-bevel-btn">
                         Conversar 15 min ↗
@@ -373,18 +374,16 @@ export function CrtOs({
                     {/* TODO(copy): lista de disciplinas provisória, alinhada às categorias reais do portfólio. */}
                     <ul className="mbf-win__srv-list">
                       {Y2K_SERVICES.map((srv) => (
-                        <li key={srv.code} className="mbf-win__srv-item">
-                          <span className="mbf-win__srv-code">{srv.code}</span>
-                          <div>
-                            <strong>{srv.title}</strong>
-                            <p>{srv.summary}</p>
-                          </div>
+                        <li key={srv.id} className="mbf-win__srv-item">
+                          <span className="mbf-win__srv-cat">{srv.category}</span>
+                          <strong>{srv.title}</strong>
+                          <p>{srv.summary}</p>
                         </li>
                       ))}
                     </ul>
                     <div className="mbf-win__actions">
                       <Link href="/portfolio" className="mbf-bevel-btn mbf-bevel-btn--primary">
-                        Ver projetos reais ↗
+                        Ver projetos reais
                       </Link>
                     </div>
                   </div>
@@ -398,7 +397,7 @@ export function CrtOs({
                       rel="noopener noreferrer"
                       className="mbf-bevel-btn mbf-bevel-btn--primary mbf-win__cta-full"
                     >
-                      ✦ Agendar conversa de 15 minutos (cal.com) ↗
+                      Agendar conversa de 15 minutos ↗
                     </a>
                     <a href={`mailto:${EMAIL}`} className="mbf-win__contact-row">
                       <span>E-mail</span>
@@ -419,6 +418,42 @@ export function CrtOs({
                     </div>
                   </div>
                 ) : null}
+
+                {winId === "amp" ? (
+                  <div className="mbf-amp">
+                    <div className={`mbf-amp__screen ${cdPlaying ? "is-playing" : ""} ${cdTurbo ? "is-turbo" : ""}`}>
+                      <div className="mbf-amp__meta">
+                        <span className="mbf-amp__track">
+                          {cdTurbo ? "02 // HYPER TURBO MIX (5X)" : "01 // MBF ICE AQUA MIX (2002)"}
+                        </span>
+                        <span className="mbf-amp__status">{cdPlaying ? "TOCANDO" : "PAUSADO"}</span>
+                      </div>
+                      <div className="mbf-amp__eq" aria-hidden="true">
+                        {Array.from({ length: 12 }).map((_, i) => (
+                          <span
+                            key={i}
+                            className="mbf-amp__bar"
+                            style={{ animationDelay: `${(i % 6) * 90}ms` }}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <div className="mbf-amp__controls">
+                      <button
+                        type="button"
+                        className="mbf-bevel-btn mbf-bevel-btn--primary"
+                        onClick={onToggleCd}
+                      >
+                        {cdPlaying ? <IconPause size={11} /> : <IconPlay size={11} />}
+                        <span>{cdPlaying ? "Pausar CD" : "Tocar CD"}</span>
+                      </button>
+                      <button type="button" className="mbf-bevel-btn" onClick={onToggleSound}>
+                        {soundOn ? <IconVolumeOn size={13} /> : <IconVolumeOff size={13} />}
+                        <span>{soundOn ? "Som ligado" : "Ligar som"}</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : null}
               </div>
             </section>
           );
@@ -426,56 +461,27 @@ export function CrtOs({
 
         {/* Menu Iniciar retrô */}
         {startMenuOpen ? (
-          <div
-            className="mbf-os__start-menu"
-            role="menu"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="mbf-os__start-menu" role="menu" onClick={(e) => e.stopPropagation()}>
             <div className="mbf-os__start-rail">MBF 2002</div>
             <div className="mbf-os__start-items">
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  onOpenWindow("portfolio");
-                  setStartMenuOpen(false);
-                }}
-              >
-                📁 Portfólio
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  onOpenWindow("sobre");
-                  setStartMenuOpen(false);
-                }}
-              >
-                💿 Sobre o Estúdio
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  onOpenWindow("servicos");
-                  setStartMenuOpen(false);
-                }}
-              >
-                ⚡ Serviços
-              </button>
-              <button
-                type="button"
-                role="menuitem"
-                onClick={() => {
-                  onOpenWindow("contato");
-                  setStartMenuOpen(false);
-                }}
-              >
-                📟 Contato
-              </button>
+              {desktopIcons.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onOpenWindow(item.id);
+                    setStartMenuOpen(false);
+                  }}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                </button>
+              ))}
               <hr />
               <Link href="/portfolio" role="menuitem">
-                🌐 Abrir /portfolio ↗
+                <IconGlobe size={15} />
+                <span>Abrir /portfolio</span>
               </Link>
               <button
                 type="button"
@@ -485,7 +491,8 @@ export function CrtOs({
                   onReplayBoot();
                 }}
               >
-                ↻ Reiniciar BIOS
+                <IconRefresh size={14} />
+                <span>Reiniciar BIOS</span>
               </button>
             </div>
           </div>
@@ -503,7 +510,8 @@ export function CrtOs({
             setStartMenuOpen((v) => !v);
           }}
         >
-          <span aria-hidden="true">✦</span> Iniciar
+          <IconSpark size={11} />
+          <span>Iniciar</span>
         </button>
 
         <div className="mbf-os__tasks">
@@ -518,21 +526,28 @@ export function CrtOs({
                 onFocusWindow(w);
               }}
             >
-              {w.toUpperCase()}
+              {WINDOW_TITLES[w].title}
             </button>
           ))}
         </div>
 
         <div className="mbf-os__tray">
-          {cdPlaying ? <span className="mbf-os__cd-pill">{cdTurbo ? "★ TURBO" : "♪ CD"}</span> : null}
-          <span className="mbf-os__clock">{clockText}</span>
-          {mode === "modal" && onCloseModal ? (
+          {cdPlaying ? (
             <button
               type="button"
-              className="mbf-os__task mbf-os__task--exit"
-              onClick={onCloseModal}
+              className="mbf-os__cd-pill"
+              onClick={(e) => {
+                e.stopPropagation();
+                onOpenWindow("amp");
+              }}
             >
-              Fechar ×
+              {cdTurbo ? "TURBO" : "CD"}
+            </button>
+          ) : null}
+          <span className="mbf-os__clock">{clockText}</span>
+          {mode === "modal" && onCloseModal ? (
+            <button type="button" className="mbf-os__task mbf-os__task--exit" onClick={onCloseModal}>
+              Fechar
             </button>
           ) : null}
         </div>

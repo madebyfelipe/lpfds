@@ -10,6 +10,17 @@ import { CrtOs } from "./CrtOs";
 import { emitSparkleBurst } from "./DeskProps";
 import { SparkleTrail } from "./SparkleTrail";
 import {
+  IconArrowDown,
+  IconExpand,
+  IconMonitor,
+  IconPause,
+  IconPlay,
+  IconRefresh,
+  IconSpark,
+  IconVolumeOff,
+  IconVolumeOn
+} from "./Y2kIcons";
+import {
   CAMERA_BAR_ORDER,
   CAMERA_PRESETS,
   LAVA_PALETTES,
@@ -71,7 +82,7 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
   const [focusedWindow, setFocusedWindow] = useState<OsWindowId>("portfolio");
   const [osModalOpen, setOsModalOpen] = useState(false);
 
-  // Interações Y2K: Som (mudo por padrão!), CD, Lava Lamp, Física, Easter Eggs
+  // Interações Y2K: Som (mudo por padrão), CD, Lava Lamp, Física, Easter Eggs
   const [soundOn, setSoundOn] = useState(false);
   const [cdPlaying, setCdPlaying] = useState(false);
   const [cdClicks, setCdClicks] = useState(0);
@@ -80,7 +91,7 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
   const [rubyMode, setRubyMode] = useState(false);
   const [resetSignal, setResetSignal] = useState(0);
 
-  // Legenda viva & toast de conquistas/easter eggs
+  // Legenda dinâmica e avisos de easter eggs
   const [hoverHint, setHoverHint] = useState<string | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<number | null>(null);
@@ -118,7 +129,6 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
     };
   }, []);
 
-  // Sincroniza modo Rubi (easter egg Konami) no elemento raiz da home
   useEffect(() => {
     document.documentElement.dataset.y2kTheme = rubyMode ? "ruby" : "aqua";
     return () => {
@@ -126,7 +136,7 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
     };
   }, [rubyMode]);
 
-  // Easter Egg: Konami Code (↑↑↓↓←→←→BA) + Esc volta para a mesa/fecha modal
+  // Easter Egg Konami (↑↑↓↓←→←→BA) + Esc volta para a mesa/fecha modal
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -141,6 +151,9 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
 
       const key = e.key.toLowerCase();
       if (key === KONAMI[konamiPos.current]) {
+        if (konamiPos.current >= 2 && key.startsWith("arrow")) {
+          e.preventDefault();
+        }
         konamiPos.current += 1;
         if (konamiPos.current === KONAMI.length) {
           konamiPos.current = 0;
@@ -148,11 +161,8 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
             const next = !prev;
             y2kSound.playEasterEgg();
             emitSparkleBurst(window.innerWidth * 0.5, window.innerHeight * 0.4, next);
-            showToast(
-              next
-                ? "★ EASTER EGG KONAMI: MODO MBF RUBI 2002 ATIVADO!"
-                : "✦ MODO AQUA ICE 2002 RESTAURADO"
-            );
+            setResetSignal((n) => n + 1);
+            showToast(next ? "Modo MBF Rubi 2002 ativado" : "Modo Aqua Ice 2002 restaurado");
             return next;
           });
         }
@@ -165,7 +175,6 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [osModalOpen, spot, showToast]);
 
-  // Sincroniza motor de áudio com CD
   useEffect(() => {
     y2kSound.setCdState(cdPlaying, cdTurbo);
   }, [cdPlaying, cdTurbo]);
@@ -173,7 +182,7 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
   const toggleSound = useCallback(() => {
     setSoundOn((prev) => {
       const next = y2kSound.setEnabled(!prev);
-      showToast(next ? "♪ Áudio Y2K ligado (efeitos + mix CD)" : "🔇 Áudio silenciado");
+      showToast(next ? "Áudio Y2K ligado" : "Áudio silenciado");
       return next;
     });
   }, [showToast]);
@@ -203,17 +212,18 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
         if (nextCount === 5) {
           setCdTurbo(true);
           setCdPlaying(true);
+          handleOpenWindow("amp");
           y2kSound.playEasterEgg();
           emitSparkleBurst(clientX, clientY, rubyMode);
-          showToast("★ SEGREDO 5× CD: FAIXA TURBO HOLOGRÁFICO DESBLOQUEADA!");
+          showToast("Segredo 5x CD: modo Turbo Holográfico desbloqueado");
         } else {
           setCdPlaying((playing) => {
             const nextPlaying = !playing;
             y2kSound.playClick(nextPlaying ? 1.2 : 0.85);
             if (!soundOn && nextPlaying) {
-              showToast(`♪ CD girando (${nextCount}/5) — clique em "Som" no topo para ouvir`);
+              showToast(`CD girando (${nextCount}/5). Ative Som no topo para ouvir.`);
             } else {
-              showToast(nextPlaying ? "♪ CD Mix 2002 tocando" : "❚❚ CD Mix 2002 pausado");
+              showToast(nextPlaying ? "CD Mix 2002 tocando" : "CD Mix 2002 pausado");
             }
             return nextPlaying;
           });
@@ -221,14 +231,14 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
         return nextCount;
       });
     },
-    [rubyMode, soundOn, showToast]
+    [rubyMode, soundOn, showToast, handleOpenWindow]
   );
 
   const handleCycleLava = useCallback(() => {
     setLavaPalette((prev) => {
       const next = (prev + 1) % LAVA_PALETTES.length;
       y2kSound.playBubblePop();
-      showToast(`✦ Lava Lamp: ${LAVA_PALETTES[next].name}`);
+      showToast(`Lava Lamp: ${LAVA_PALETTES[next].name}`);
       return next;
     });
   }, [showToast]);
@@ -237,7 +247,7 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
     y2kSound.playClick(1.15);
     setResetSignal((n) => n + 1);
     setSpot("mesa");
-    showToast("↻ Mesa 2002 reorganizada");
+    showToast("Mesa 2002 reorganizada");
   }, [showToast]);
 
   const handleReplayBoot = useCallback(() => {
@@ -255,9 +265,6 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
   }, []);
 
   const logoSrc = rubyMode ? "/logos/mbf-vermelho-2-trim.png" : "/logos/mbf-azul-2-trim.png";
-  const defaultHint = reducedMotion
-    ? "Navegue pelos botões acima ou interaja com o MBF-OS na tela"
-    : "Clique nos objetos · Arraste e lance os disquetes · Estoure as bolhas";
 
   return (
     <>
@@ -293,6 +300,7 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
                 cdTurbo={cdTurbo}
                 lavaPalette={lavaPalette}
                 rubyMode={rubyMode}
+                soundOn={soundOn}
                 reducedMotion={reducedMotion}
                 osModalOpen={osModalOpen}
                 resetSignal={resetSignal}
@@ -301,8 +309,10 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
                 onCloseWindow={handleCloseWindow}
                 onFocusWindow={handleFocusWindow}
                 onToggleCd={handleToggleCd}
+                onToggleSound={toggleSound}
                 onCycleLava={handleCycleLava}
                 onHoverHint={handleHoverHint}
+                onToast={showToast}
                 onReplayBoot={handleReplayBoot}
                 onExpandOs={() => setOsModalOpen(true)}
                 onReady={handleReady}
@@ -313,10 +323,17 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
 
           {mode === "fallback" ? (
             <div className="y2k-fallback">
-              <div className="y2k-fallback__backdrop" aria-hidden="true" />
+              <div className="y2k-fallback__backdrop" aria-hidden="true">
+                <div className="y2k-fallback__grid" />
+                <span className="y2k-fallback__bubble y2k-fallback__bubble--a" />
+                <span className="y2k-fallback__bubble y2k-fallback__bubble--b" />
+                <span className="y2k-fallback__bubble y2k-fallback__bubble--c" />
+                <IconSpark size={34} className="y2k-fallback__star y2k-fallback__star--a" />
+                <IconSpark size={24} className="y2k-fallback__star y2k-fallback__star--b" />
+              </div>
               <div className="y2k-fallback__crt-shell">
                 <div className="y2k-fallback__bezel-top">
-                  <span className="y2k-pixel">MBF-CRT 2002 · MODO HTML (SEM WEBGL)</span>
+                  <span className="y2k-pixel">MBF-CRT 2002 / MODO HTML</span>
                   <span className="y2k-fallback__led" aria-hidden="true" />
                 </div>
                 <div className="y2k-fallback__screen">
@@ -328,10 +345,12 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
                     cdPlaying={cdPlaying}
                     cdTurbo={cdTurbo}
                     rubyMode={rubyMode}
+                    soundOn={soundOn}
                     onOpenWindow={(w) => handleOpenWindow(w)}
                     onCloseWindow={handleCloseWindow}
                     onFocusWindow={handleFocusWindow}
                     onToggleCd={() => handleToggleCd()}
+                    onToggleSound={toggleSound}
                     onReplayBoot={handleReplayBoot}
                   />
                 </div>
@@ -343,10 +362,9 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
         {/* Barra superior Y2K Aqua Glass com links HTML reais */}
         <header className="hub__top y2k-topbar">
           <div className="y2k-topbar__brand">
-            <Link href="/" className="y2k-logo-link" aria-label="Made by Felipe — início">
-              <img src={logoSrc} alt="Made by Felipe" width={120} height={58} className="y2k-logo-img" />
+            <Link href="/" className="y2k-logo-link" aria-label="Made by Felipe, início">
+              <img src={logoSrc} alt="Made by Felipe" width={114} height={54} className="y2k-logo-img" />
             </Link>
-            <span className="y2k-ver-pill y2k-pixel">OS 2002</span>
           </div>
 
           <nav className="y2k-nav" aria-label="Seções do site">
@@ -361,7 +379,7 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
                       data-lit={lit ? "true" : undefined}
                       onPointerEnter={() => {
                         setActiveSection(s.id);
-                        setHoverHint(`${s.objectLabel} → ${s.label}`);
+                        setHoverHint(`${s.objectLabel} · ${s.label}`);
                       }}
                       onPointerLeave={() => {
                         setActiveSection(null);
@@ -374,9 +392,6 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
                         handleOpenWindow(s.id);
                       }}
                     >
-                      <span className="y2k-nav__spark" aria-hidden="true">
-                        ✦
-                      </span>
                       <span>{s.label}</span>
                     </a>
                   </li>
@@ -384,7 +399,7 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
               })}
               <li>
                 <Link href="/portfolio" className="y2k-nav__link y2k-nav__link--accent">
-                  <span>/portfolio ↗</span>
+                  <span>/portfolio</span>
                 </Link>
               </li>
             </ul>
@@ -397,8 +412,8 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
               aria-pressed={soundOn}
               onClick={toggleSound}
             >
-              <span aria-hidden="true">{soundOn ? "🔊" : "🔇"}</span>
-              <span>{soundOn ? "Som: On" : "Som"}</span>
+              {soundOn ? <IconVolumeOn size={14} /> : <IconVolumeOff size={14} />}
+              <span>{soundOn ? "Som ligado" : "Som"}</span>
             </button>
 
             <a
@@ -414,101 +429,148 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
           </div>
         </header>
 
-        {/* Cartão flutuante compacto no canto superior esquerdo (sem tampar o CRT) */}
-        <div className="hub__main y2k-hero-badge">
-          <p className="y2k-pixel y2k-hero-badge__kicker">
-            <span aria-hidden="true">✦</span> ESTÚDIO CRIATIVO · SOROCABA/SP
-          </p>
+        {/* Assinatura cromada sem caixa no canto superior esquerdo (deixa a cena 3D respirar) */}
+        <div className="hub__main y2k-hero-lockup">
           {/* TODO(copy): título provisório e neutro; o Felipe aprova a copy. */}
           <h1 id="hub-title" className="y2k-chrome-title">
             Design &amp; direção de arte.
           </h1>
-          <div className="y2k-hero-badge__actions">
+          <div className="y2k-hero-lockup__actions">
+            {mode !== "fallback" ? (
+              <button
+                type="button"
+                className="y2k-bevel-pill y2k-bevel-pill--primary"
+                onClick={() => {
+                  y2kSound.playClick(1.1);
+                  setSpot((s) => (s === "crt" ? "mesa" : "crt"));
+                }}
+              >
+                <IconMonitor size={13} />
+                <span>{spot === "crt" ? "Voltar à mesa" : "Focar CRT"}</span>
+              </button>
+            ) : null}
             <button
               type="button"
-              className="y2k-bevel-pill y2k-bevel-pill--primary"
-              onClick={() => {
-                y2kSound.playClick(1.1);
-                setSpot((s) => (s === "crt" ? "mesa" : "crt"));
-              }}
-            >
-              {spot === "crt" ? "← Mesa" : "Focar CRT ▸"}
-            </button>
-            <button
-              type="button"
-              className="y2k-bevel-pill"
+              className={`y2k-bevel-pill ${mode === "fallback" ? "y2k-bevel-pill--primary" : ""}`}
               onClick={() => {
                 y2kSound.playWindowOpen();
                 setOsModalOpen(true);
               }}
             >
-              OS ⤢
+              <IconExpand size={12} />
+              <span>Abrir OS</span>
             </button>
           </div>
         </div>
 
-        {/* Toast de feedback & Easter Eggs */}
+        {/* Toast de feedback e Easter Eggs */}
         {toast ? (
           <div className="y2k-toast" role="status" aria-live="polite">
             {toast}
           </div>
         ) : null}
 
-        {/* Barra inferior de câmera, física e dicas */}
+        {/* Dock inferior compacto em linha única + legenda dinâmica de objeto */}
         <div className="y2k-bottom-bar">
-          <p className="hub__caption y2k-caption y2k-pixel" aria-live="polite">
-            <span className="y2k-caption__dot" aria-hidden="true" />
-            {hoverHint ?? defaultHint}
-          </p>
+          {hoverHint ? (
+            <p className="hub__caption y2k-caption y2k-pixel" aria-live="polite">
+              {hoverHint}
+            </p>
+          ) : (
+            <p className="hub__caption y2k-caption y2k-caption--idle y2k-pixel" aria-live="polite">
+              {mode === "fallback"
+                ? "Interaja com as janelas do MBF-OS ou navegue pelas seções"
+                : reducedMotion
+                  ? "Use os controles ou o MBF-OS na tela"
+                  : "Clique nos objetos · Arraste os disquetes"}
+            </p>
+          )}
 
-          <div className="y2k-dock" role="toolbar" aria-label="Controles da mesa 3D">
-            <div className="y2k-dock__group">
-              {CAMERA_BAR_ORDER.map((id) => {
-                const preset = CAMERA_PRESETS[id];
-                const isActive = spot === id;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    className={`y2k-dock__btn ${isActive ? "is-active" : ""}`}
-                    aria-pressed={isActive}
-                    onClick={() => {
-                      y2kSound.playClick(1.05);
-                      setSpot(id);
-                      if (id === "torre") handleOpenWindow("sobre");
-                      if (id === "gadgets") handleOpenWindow("servicos");
-                      if (id === "nokia") handleOpenWindow("contato");
-                    }}
-                  >
-                    {preset.shortLabel}
-                  </button>
-                );
-              })}
-            </div>
+          <div className="y2k-dock" role="toolbar" aria-label={mode === "fallback" ? "Janelas do MBF-OS" : "Câmera e controles da mesa 3D"}>
+            {mode === "fallback" ? (
+              <div className="y2k-dock__group y2k-dock__spots">
+                {(
+                  [
+                    { id: "portfolio", label: "Portfólio" },
+                    { id: "sobre", label: "Sobre" },
+                    { id: "servicos", label: "Serviços" },
+                    { id: "contato", label: "Contato" },
+                    { id: "amp", label: "MBF Amp" }
+                  ] as const
+                ).map((item) => {
+                  const isActive = openWindows.includes(item.id) && focusedWindow === item.id;
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`y2k-dock__btn ${isActive ? "is-active" : ""}`}
+                      aria-pressed={isActive}
+                      onClick={() => {
+                        y2kSound.playWindowOpen();
+                        handleOpenWindow(item.id);
+                      }}
+                    >
+                      {item.label}
+                    </button>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="y2k-dock__group y2k-dock__spots">
+                {CAMERA_BAR_ORDER.map((id) => {
+                  const preset = CAMERA_PRESETS[id];
+                  const isActive = spot === id;
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      className={`y2k-dock__btn ${isActive ? "is-active" : ""}`}
+                      aria-pressed={isActive}
+                      onClick={() => {
+                        y2kSound.playClick(1.05);
+                        setSpot(id);
+                        if (id === "torre") handleOpenWindow("sobre");
+                        if (id === "gadgets") handleOpenWindow("servicos");
+                        if (id === "nokia") handleOpenWindow("contato");
+                        if (id === "cd") handleOpenWindow("amp");
+                      }}
+                    >
+                      {preset.shortLabel}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             <span className="y2k-dock__sep" aria-hidden="true" />
 
-            <div className="y2k-dock__group">
-              <button
-                type="button"
-                className="y2k-dock__btn"
-                title="Reorganizar objetos arremessados na mesa"
-                onClick={handleResetPhysics}
-              >
-                ↻ Mesa
-              </button>
+            <div className="y2k-dock__group y2k-dock__utils">
+              {mode !== "fallback" ? (
+                <button
+                  type="button"
+                  className="y2k-dock__btn"
+                  title="Reorganizar objetos na mesa"
+                  aria-label="Reorganizar objetos na mesa"
+                  onClick={handleResetPhysics}
+                >
+                  <IconRefresh size={12} />
+                  <span className="y2k-dock__lbl">Mesa</span>
+                </button>
+              ) : null}
               <button
                 type="button"
                 className={`y2k-dock__btn ${cdPlaying ? "is-active" : ""}`}
                 title="Tocar ou pausar o CD Mix 2002"
+                aria-label={cdPlaying ? "Pausar CD Mix" : "Tocar CD Mix"}
                 onClick={() => handleToggleCd()}
               >
-                {cdTurbo ? "★ Turbo" : cdPlaying ? "❚❚ CD" : "▶ CD"}
+                {cdPlaying ? <IconPause size={11} /> : <IconPlay size={11} />}
+                <span>{cdTurbo ? "Turbo" : "CD"}</span>
               </button>
               <button
                 type="button"
                 className="y2k-dock__btn"
-                title="Rever tela de boot BIOS"
+                title="Rever boot BIOS"
                 onClick={handleReplayBoot}
               >
                 BIOS
@@ -517,24 +579,25 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
                 <button
                   type="button"
                   className="y2k-dock__btn is-active"
-                  title="Alternar tema Aqua / Rubi"
+                  title="Voltar ao tema Aqua Ice"
                   onClick={() => {
                     y2kSound.playClick();
                     setRubyMode(false);
                   }}
                 >
-                  ★ Rubi
+                  Rubi
                 </button>
               ) : null}
-              <a href="#conteudo" className="y2k-dock__btn y2k-dock__scroll">
-                Seções ↓
+              <a href="#conteudo" className="y2k-dock__btn y2k-dock__scroll" aria-label="Ir para seções">
+                <IconArrowDown size={12} />
+                <span className="y2k-dock__lbl">Seções</span>
               </a>
             </div>
           </div>
         </div>
       </section>
 
-      {/* Modal expandido do MBF-OS (ideal para mobile 390x844 e foco total) */}
+      {/* Modal expandido do MBF-OS */}
       {osModalOpen ? (
         <div
           className={`y2k-os-modal-backdrop ${rubyMode ? "is-ruby" : ""}`}
@@ -555,10 +618,12 @@ export function Hub({ projects }: { projects: PortfolioPreview[] }) {
               cdPlaying={cdPlaying}
               cdTurbo={cdTurbo}
               rubyMode={rubyMode}
+              soundOn={soundOn}
               onOpenWindow={(w) => handleOpenWindow(w)}
               onCloseWindow={handleCloseWindow}
               onFocusWindow={handleFocusWindow}
               onToggleCd={() => handleToggleCd()}
+              onToggleSound={toggleSound}
               onReplayBoot={handleReplayBoot}
               onCloseModal={() => {
                 y2kSound.playWindowClose();

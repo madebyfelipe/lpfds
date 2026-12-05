@@ -17,7 +17,8 @@ import {
   PostItNotes,
   THROWABLE_CONFIGS,
   ThrowableDeskProps,
-  Y2KDesk
+  Y2KDesk,
+  Y2KStudioBackdrop
 } from "./DeskProps";
 import {
   CAMERA_PRESETS,
@@ -27,9 +28,9 @@ import {
   type PortfolioPreview
 } from "./y2k-data";
 
-// Pré-carregamento dos modelos CC0 (meshopt habilitado no 3º parâmetro)
+// Pré-carregamento dos modelos CC0
 const CC0_MODELS = [
-  "/models/crt.glb",
+  "/models/gato-crt.glb",
   "/models/gato-tower.glb",
   "/models/gato-keyboard.glb",
   "/models/console.glb"
@@ -47,6 +48,7 @@ export type SceneProps = {
   cdTurbo: boolean;
   lavaPalette: number;
   rubyMode: boolean;
+  soundOn: boolean;
   reducedMotion: boolean;
   osModalOpen: boolean;
   resetSignal: number;
@@ -55,8 +57,10 @@ export type SceneProps = {
   onCloseWindow: (win: OsWindowId) => void;
   onFocusWindow: (win: OsWindowId) => void;
   onToggleCd: (clientX?: number, clientY?: number) => void;
+  onToggleSound: () => void;
   onCycleLava: (clientX?: number, clientY?: number) => void;
   onHoverHint: (hint: string | null, section?: OsWindowId | null) => void;
+  onToast: (msg: string) => void;
   onReplayBoot: () => void;
   onExpandOs: () => void;
   onReady: () => void;
@@ -69,12 +73,7 @@ type MeshEntry = {
   matrix: THREE.Matrix4;
 };
 
-/**
- * Normaliza um GLB CC0 para apoiar em y = 0, centrado em X/Z, com a maior
- * dimensão igual a `size`. Aplica acabamento Y2K perolado/ice-blue sem perder
- * os detalhes da textura original.
- */
-/** Neutraliza o tom bege-amarelado do CRT para prata gelo / branco pérola Y2K. */
+/** Neutraliza o tom bege dos modelos CC0 para prata gelo / branco pérola Y2K com alto brilho. */
 function applyChromeFrostShader(mat: THREE.MeshPhysicalMaterial, desat: number, brightness: number) {
   mat.onBeforeCompile = (shader) => {
     shader.uniforms.uDesat = { value: desat };
@@ -101,7 +100,6 @@ function useNormalizedGlb(
     roughness?: number;
     metalness?: number;
     clearcoat?: number;
-    pixelFilter?: boolean;
     desaturate?: number;
     brightness?: number;
   }
@@ -109,12 +107,11 @@ function useNormalizedGlb(
   const { scene } = useGLTF(modelPath, false, true);
   const {
     tint,
-    roughness = 0.36,
-    metalness = 0.16,
-    clearcoat = 0.55,
-    pixelFilter = false,
-    desaturate = 0,
-    brightness = 1
+    roughness = 0.24,
+    metalness = 0.22,
+    clearcoat = 0.9,
+    desaturate = 0.85,
+    brightness = 1.15
   } = options;
 
   return useMemo(() => {
@@ -132,17 +129,16 @@ function useNormalizedGlb(
         roughness,
         metalness,
         clearcoat,
-        clearcoatRoughness: 0.16
+        clearcoatRoughness: 0.1
       });
       if (desaturate > 0) {
         applyChromeFrostShader(mat, desaturate, brightness);
       }
       if (mat.map) {
-        if (pixelFilter) {
-          mat.map.magFilter = THREE.NearestFilter;
-          mat.map.minFilter = THREE.LinearMipmapLinearFilter;
-        }
-        mat.map.anisotropy = 4;
+        mat.map.magFilter = THREE.LinearFilter;
+        mat.map.minFilter = THREE.LinearMipmapLinearFilter;
+        mat.map.anisotropy = 8;
+        mat.map.needsUpdate = true;
       }
       meshes.push({
         geometry: mesh.geometry,
@@ -163,17 +159,18 @@ function useNormalizedGlb(
       offset,
       worldDims: dims.clone().multiplyScalar(scale)
     };
-  }, [scene, size, tint, roughness, metalness, clearcoat, pixelFilter, desaturate, brightness]);
+  }, [scene, size, tint, roughness, metalness, clearcoat, desaturate, brightness]);
 }
 
 /* ============================================================================
-   MONITOR CRT HERO (crt.glb CC0) + MINI-OS REAL VIA DREI <Html transform>
+   MONITOR CRT HERO (gato-crt.glb CC0) + MOLDURA CROMADA + MINI-OS REAL
    ============================================================================ */
 
 function HeroCrtStation({
   position,
   lit,
   rubyMode,
+  soundOn,
   reducedMotion,
   osModalOpen,
   openWindows,
@@ -187,12 +184,15 @@ function HeroCrtStation({
   onCloseWindow,
   onFocusWindow,
   onToggleCd,
+  onToggleSound,
+  onToast,
   onReplayBoot,
   onExpandOs
 }: {
   position: [number, number, number];
   lit: boolean;
   rubyMode: boolean;
+  soundOn: boolean;
   reducedMotion: boolean;
   osModalOpen: boolean;
   openWindows: OsWindowId[];
@@ -206,127 +206,218 @@ function HeroCrtStation({
   onCloseWindow: (win: OsWindowId) => void;
   onFocusWindow: (win: OsWindowId) => void;
   onToggleCd: () => void;
+  onToggleSound: () => void;
+  onToast: (msg: string) => void;
   onReplayBoot: () => void;
   onExpandOs: () => void;
 }) {
-  const crt = useNormalizedGlb("/models/crt.glb", 1.94, {
-    tint: rubyMode ? "#fff0f4" : "#e2f2ff",
-    roughness: 0.24,
-    metalness: 0.22,
-    clearcoat: 0.88,
+  const crt = useNormalizedGlb("/models/gato-crt.glb", 2.04, {
+    tint: rubyMode ? "#fff0f4" : "#e8f5ff",
+    roughness: 0.2,
+    metalness: 0.24,
+    clearcoat: 0.95,
     desaturate: 0.92,
-    brightness: 1.18
+    brightness: 1.24
   });
 
-  // Mede nos vértices decodificados do crt.glb a face frontal real do vidro
-  // da tela para encaixar o <Html transform> sem folga nem z-fighting.
-  const screenAnchor = useMemo(() => {
-    const v = new THREE.Vector3();
-    let maxGlassZ = 0.72;
-    const minY = crt.worldDims.y * 0.48;
-    const maxY = crt.worldDims.y * 0.78;
+  const degaussUntil = useRef(0);
+  const [degaussing, setDegaussing] = useState(false);
+  const wobbleRef = useRef<THREE.Group>(null);
 
-    for (const entry of crt.meshes) {
-      const posAttr = entry.geometry.attributes.position as THREE.BufferAttribute | undefined;
-      if (!posAttr) continue;
-      for (let i = 0; i < posAttr.count; i += 4) {
-        v.fromBufferAttribute(posAttr, i).applyMatrix4(entry.matrix);
-        v.multiplyScalar(crt.scale).add(crt.offset);
-        if (Math.abs(v.x) < 0.24 && v.y > minY && v.y < maxY) {
-          if (v.z > maxGlassZ) maxGlassZ = v.z;
-        }
-      }
-    }
+  // Coordenadas exatas da abertura frontal do gato-crt.glb (inclinada em -0.095 rad)
+  const screenAnchor = useMemo(() => {
+    const scale = crt.scale;
+    // Em coordenadas locais do gato-crt.glb:
+    // abertura X: ±0.202, Y: 0.193..0.488 (centro 0.3405), Z frontal: 0.1845, offsetZ = +0.04634 * scale
+    const centerY = 0.343 * scale + crt.offset.y;
+    const frontZ = 0.189 * scale + crt.offset.z;
+    const width = 0.408 * scale;
+    const height = 0.292 * scale;
     return {
       x: 0,
-      y: crt.worldDims.y * 0.642,
-      z: maxGlassZ + 0.025
+      y: centerY,
+      z: frontZ,
+      w: width,
+      h: height,
+      tiltX: -0.095
     };
   }, [crt]);
 
+  useFrame(({ clock }) => {
+    if (!wobbleRef.current) return;
+    const now = performance.now();
+    if (degaussing && now > degaussUntil.current) {
+      setDegaussing(false);
+    }
+    if (degaussing && !reducedMotion) {
+      const rem = (degaussUntil.current - now) / 750;
+      const shake = Math.sin(clock.elapsedTime * 70) * 0.014 * rem;
+      wobbleRef.current.rotation.z = shake;
+      wobbleRef.current.position.x = shake * 0.6;
+    } else {
+      wobbleRef.current.rotation.z = 0;
+      wobbleRef.current.position.x = 0;
+    }
+  });
+
+  const triggerDegauss = (e: ThreeEvent<MouseEvent>) => {
+    e.stopPropagation();
+    degaussUntil.current = performance.now() + 750;
+    setDegaussing(true);
+    y2kSound.playDegauss();
+    emitSparkleBurst(e.clientX, e.clientY, rubyMode);
+    onToast("Degauss CRT ativado");
+  };
+
   const outlineColor = rubyMode ? "#e0142c" : "#0088ff";
+  const accentTrim = rubyMode ? "#ff4c6e" : "#22b8ff";
 
   return (
     <group position={position}>
-      {/* Malha do monitor CRT CC0 */}
-      <group
-        position={crt.offset}
-        scale={crt.scale}
-        onPointerOver={(e) => {
-          e.stopPropagation();
-          onHover(true);
-        }}
-        onPointerOut={(e) => {
-          e.stopPropagation();
-          onHover(false);
-        }}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelectCrt();
-        }}
-      >
-        {crt.meshes.map((m, i) => (
-          <mesh key={i} geometry={m.geometry} material={m.material} matrixAutoUpdate={false} matrix={m.matrix}>
-            <Outlines visible={lit} color={outlineColor} thickness={2.5} />
-          </mesh>
-        ))}
-      </group>
-
-      {/* Moldura interna brilhante de vidro do CRT (enquadra o DOM OS) */}
-      <mesh position={[screenAnchor.x, screenAnchor.y, screenAnchor.z - 0.014]} rotation={[-0.02, 0, 0]}>
-        <planeGeometry args={[1.24, 0.94]} />
-        <meshStandardMaterial
-          color={rubyMode ? "#2a0914" : "#072244"}
-          emissive={rubyMode ? "#7a0c26" : "#0a57b5"}
-          emissiveIntensity={0.45}
-          roughness={0.14}
-          metalness={0.35}
-        />
-      </mesh>
-
-      {/* Mini-OS DOM interativo real embutido no ecrã via drei <Html transform> */}
-      {!osModalOpen ? (
-        <Html
-          transform
-          position={[screenAnchor.x, screenAnchor.y, screenAnchor.z + 0.005]}
-          rotation={[-0.02, 0, 0]}
-          distanceFactor={0.85}
-          zIndexRange={[15, 1]}
-          style={{
-            width: "560px",
-            height: "420px",
-            pointerEvents: "auto"
+      <group ref={wobbleRef}>
+        {/* Malha geométrica limpa do monitor CRT CC0 (gato-crt.glb) */}
+        <group
+          position={crt.offset}
+          scale={crt.scale}
+          onPointerOver={(e) => {
+            e.stopPropagation();
+            onHover(true);
+          }}
+          onPointerOut={(e) => {
+            e.stopPropagation();
+            onHover(false);
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectCrt();
           }}
         >
-          <CrtOs
-            mode="crt"
-            openWindows={openWindows}
-            focusedWindow={focusedWindow}
-            projects={projects}
-            cdPlaying={cdPlaying}
-            cdTurbo={cdTurbo}
-            rubyMode={rubyMode}
-            onOpenWindow={onOpenWindow}
-            onCloseWindow={onCloseWindow}
-            onFocusWindow={onFocusWindow}
-            onToggleCd={onToggleCd}
-            onReplayBoot={onReplayBoot}
-            onExpandModal={onExpandOs}
-            onRequestFocusCrt={onSelectCrt}
+          {crt.meshes.map((m, i) => (
+            <mesh key={i} geometry={m.geometry} material={m.material} matrixAutoUpdate={false} matrix={m.matrix}>
+              <Outlines visible={lit} color={outlineColor} thickness={2.4} />
+            </mesh>
+          ))}
+        </group>
+
+        {/* Detalhe translúcido iMac-aqua na parte superior traseira do CRT */}
+        <mesh position={[0, 1.56, -0.34]} rotation={[-0.14, 0, 0]}>
+          <boxGeometry args={[1.52, 0.42, 0.96]} />
+          <meshPhysicalMaterial
+            color={rubyMode ? "#ff4d72" : "#18a8ff"}
+            roughness={0.12}
+            metalness={0.1}
+            clearcoat={1}
+            transparent
+            opacity={0.44}
           />
-        </Html>
-      ) : null}
+        </mesh>
 
-      {/* Luz sutil emitida pela tela sobre o teclado na frente */}
-      <pointLight
-        position={[0, 1.05, 1.25]}
-        color={rubyMode ? "#ff5c7c" : "#67d2ff"}
-        intensity={reducedMotion ? 1.0 : 1.35}
-        distance={3.6}
-      />
+        {/* Moldura de precisão cromada e vidro escuro que emoldura 100% o MBF-OS */}
+        <group position={[screenAnchor.x, screenAnchor.y, screenAnchor.z]} rotation={[screenAnchor.tiltX, 0, 0]}>
+          {/* Fundo escuro de tubo CRT */}
+          <mesh position={[0, 0, -0.018]}>
+            <planeGeometry args={[screenAnchor.w + 0.06, screenAnchor.h + 0.06]} />
+            <meshStandardMaterial
+              color={rubyMode ? "#260712" : "#061d3e"}
+              emissive={degaussing ? "#68f0ff" : rubyMode ? "#750c24" : "#0a54b5"}
+              emissiveIntensity={degaussing ? 1.4 : 0.48}
+              roughness={0.1}
+              metalness={0.4}
+            />
+          </mesh>
 
-      {/* Post-its colados na lateral do monitor */}
-      <PostItNotes screenZ={screenAnchor.z} />
+          {/* Frisos cromados espelhados nas 4 bordas da tela */}
+          <mesh position={[0, screenAnchor.h * 0.5 + 0.025, 0.004]}>
+            <boxGeometry args={[screenAnchor.w + 0.095, 0.036, 0.036]} />
+            <meshStandardMaterial color="#f0f7ff" metalness={0.96} roughness={0.08} />
+          </mesh>
+          <mesh position={[0, -screenAnchor.h * 0.5 - 0.025, 0.004]}>
+            <boxGeometry args={[screenAnchor.w + 0.095, 0.036, 0.036]} />
+            <meshStandardMaterial color="#f0f7ff" metalness={0.96} roughness={0.08} />
+          </mesh>
+          <mesh position={[-screenAnchor.w * 0.5 - 0.028, 0, 0.004]}>
+            <boxGeometry args={[0.038, screenAnchor.h + 0.075, 0.036]} />
+            <meshStandardMaterial color="#e6f1fc" metalness={0.96} roughness={0.08} />
+          </mesh>
+          <mesh position={[screenAnchor.w * 0.5 + 0.028, 0, 0.004]}>
+            <boxGeometry args={[0.038, screenAnchor.h + 0.075, 0.036]} />
+            <meshStandardMaterial color="#e6f1fc" metalness={0.96} roughness={0.08} />
+          </mesh>
+
+          {/* Filete translúcido aqua no queixo da moldura */}
+          <mesh position={[0, -screenAnchor.h * 0.5 - 0.145, 0.045]}>
+            <boxGeometry args={[0.4, 0.024, 0.018]} />
+            <meshStandardMaterial color="#f2f8ff" metalness={0.95} roughness={0.1} />
+          </mesh>
+          <mesh position={[0, -screenAnchor.h * 0.5 - 0.145, 0.056]}>
+            <boxGeometry args={[0.3, 0.01, 0.008]} />
+            <meshBasicMaterial color={accentTrim} />
+          </mesh>
+
+          {/* LED Power luminoso embutido no botão do monitor (clique aciona Degauss) */}
+          <mesh
+            position={[0.485, -screenAnchor.h * 0.5 - 0.19, 0.145]}
+            onClick={triggerDegauss}
+            onPointerOver={(e) => {
+              e.stopPropagation();
+              onHover(true);
+            }}
+          >
+            <sphereGeometry args={[0.022, 14, 14]} />
+            <meshBasicMaterial color={degaussing ? "#ffffff" : rubyMode ? "#ff385c" : "#1cf2b4"} />
+          </mesh>
+          <mesh position={[0.485, -screenAnchor.h * 0.5 - 0.19, 0.145]} onClick={triggerDegauss}>
+            <sphereGeometry args={[0.085, 10, 10]} />
+            <meshBasicMaterial transparent opacity={0} depthWrite={false} />
+          </mesh>
+
+          {/* Mini-OS DOM interativo real embutido no ecrã via drei <Html transform> */}
+          {!osModalOpen ? (
+            <Html
+              transform
+              position={[0, 0, 0.014]}
+              distanceFactor={0.98}
+              zIndexRange={[15, 1]}
+              style={{
+                width: "580px",
+                height: "412px",
+                pointerEvents: "auto"
+              }}
+            >
+              <CrtOs
+                mode="crt"
+                openWindows={openWindows}
+                focusedWindow={focusedWindow}
+                projects={projects}
+                cdPlaying={cdPlaying}
+                cdTurbo={cdTurbo}
+                rubyMode={rubyMode}
+                soundOn={soundOn}
+                degaussing={degaussing}
+                onOpenWindow={onOpenWindow}
+                onCloseWindow={onCloseWindow}
+                onFocusWindow={onFocusWindow}
+                onToggleCd={onToggleCd}
+                onToggleSound={onToggleSound}
+                onReplayBoot={onReplayBoot}
+                onExpandModal={onExpandOs}
+                onRequestFocusCrt={onSelectCrt}
+              />
+            </Html>
+          ) : null}
+        </group>
+
+        {/* Luz emitida pela tela sobre o teclado e a mesa */}
+        <pointLight
+          position={[0, 1.15, 1.32]}
+          color={rubyMode ? "#ff5278" : "#4ccdff"}
+          intensity={reducedMotion ? 1.1 : 1.6}
+          distance={4.2}
+        />
+
+        {/* Post-its clicáveis alinhados ao monitor */}
+        <PostItNotes screenY={screenAnchor.y} screenZ={screenAnchor.z} onClickHint={onToast} />
+      </group>
     </group>
   );
 }
@@ -341,7 +432,6 @@ function DeskGlbProp({
   position,
   rotationY,
   tint,
-  pixelFilter,
   lit,
   outlineColor,
   reducedMotion,
@@ -356,7 +446,6 @@ function DeskGlbProp({
   position: [number, number, number];
   rotationY: number;
   tint: string;
-  pixelFilter?: boolean;
   lit: boolean;
   outlineColor: string;
   reducedMotion: boolean;
@@ -368,10 +457,11 @@ function DeskGlbProp({
 }) {
   const glb = useNormalizedGlb(model, size, {
     tint,
-    roughness: 0.34,
-    metalness: 0.18,
-    clearcoat: 0.65,
-    pixelFilter
+    roughness: 0.24,
+    metalness: 0.22,
+    clearcoat: 0.88,
+    desaturate: 0.84,
+    brightness: 1.18
   });
   const animRef = useRef<THREE.Group>(null);
 
@@ -404,7 +494,7 @@ function DeskGlbProp({
         >
           {glb.meshes.map((m, i) => (
             <mesh key={i} geometry={m.geometry} material={m.material} matrixAutoUpdate={false} matrix={m.matrix}>
-              <Outlines visible={lit} color={outlineColor} thickness={2.5} />
+              <Outlines visible={lit} color={outlineColor} thickness={2.4} />
             </mesh>
           ))}
         </group>
@@ -441,7 +531,7 @@ function CameraRig({
     const preset = CAMERA_PRESETS[spot];
     const p = isMobile ? preset.mobilePos : preset.desktopPos;
     const t = isMobile ? preset.mobileTarget : preset.desktopTarget;
-    camera.fov = isMobile ? 46 : 34;
+    camera.fov = isMobile ? 44 : 33;
     camera.updateProjectionMatrix();
 
     if (!initialized.current || reducedMotion) {
@@ -464,9 +554,8 @@ function CameraRig({
       return;
     }
 
-    // Parallax leve no modo mesa; bem discreto no foco do CRT para facilitar cliques
-    const pxAmp = dragLocked ? 0.04 : spot === "crt" ? 0.06 : 0.38;
-    const pyAmp = dragLocked ? 0.02 : spot === "crt" ? 0.04 : 0.18;
+    const pxAmp = dragLocked ? 0.04 : spot === "crt" ? 0.05 : 0.36;
+    const pyAmp = dragLocked ? 0.02 : spot === "crt" ? 0.03 : 0.16;
 
     desiredPos.current.set(p[0] + pointer.x * pxAmp, p[1] + pointer.y * pyAmp, p[2]);
     desiredTarget.current.set(t[0], t[1], t[2]);
@@ -494,7 +583,7 @@ function ReadySignal({ onReady }: { onReady: () => void }) {
 }
 
 /* ============================================================================
-   CONTEÚDO INTERNO DA CENA 3D (FÍSICA, ARRASTO E OBJETOS)
+   CONTEÚDO INTERNO DA CENA 3D (ESTÚDIO CROMADO, FÍSICA, ARRASTO E OBJETOS)
    ============================================================================ */
 
 function Y2KRoomContent(props: SceneProps) {
@@ -508,6 +597,7 @@ function Y2KRoomContent(props: SceneProps) {
     cdTurbo,
     lavaPalette,
     rubyMode,
+    soundOn,
     reducedMotion,
     osModalOpen,
     resetSignal,
@@ -516,8 +606,10 @@ function Y2KRoomContent(props: SceneProps) {
     onCloseWindow,
     onFocusWindow,
     onToggleCd,
+    onToggleSound,
     onCycleLava,
     onHoverHint,
+    onToast,
     onReplayBoot,
     onExpandOs,
     onReady
@@ -544,7 +636,6 @@ function Y2KRoomContent(props: SceneProps) {
     []
   );
 
-  // Reseta posições da física quando usuário clica "Organizar Mesa" ou ativa reducedMotion
   useEffect(() => {
     if (resetSignal > 0) {
       physicsWorld.resetAll(reducedMotion);
@@ -561,7 +652,6 @@ function Y2KRoomContent(props: SceneProps) {
     const cfg = THROWABLE_CONFIGS.find((c) => c.id === id);
     physicsWorld.endDrag(id);
     if (!draggedMoved.current && cfg) {
-      // Toque/clique curto: dá um pulinho e abre a janela vinculada!
       physicsWorld.popBody(id, (Math.random() - 0.5) * 1.4, 3.4, (Math.random() - 0.5) * 1.4);
       y2kSound.playClick(1.1);
       if (cfg.windowId) {
@@ -608,65 +698,90 @@ function Y2KRoomContent(props: SceneProps) {
     [activeDragId, physicsWorld]
   );
 
-  const outlineColor = rubyMode ? "#e0142c" : "#0088ff";
-  const bgColor = rubyMode ? "#fadfe7" : "#cde8ff";
-  const fogColor = rubyMode ? "#f8d8e2" : "#c6e4ff";
+  const outlineColor = rubyMode ? "#e0142c" : "#0080ff";
+  const fogColor = rubyMode ? "#fae0e8" : "#d0ecff";
 
   return (
     <>
-      <color attach="background" args={[bgColor]} />
-      <fog attach="fog" args={[fogColor, 11, 28]} />
+      <fog attach="fog" args={[fogColor, 14, 34]} />
 
-      {/* Ambiente de estúdio cromado 100% procedural (reflexos nítidos azul-cromo, zero preto) */}
+      {/* Ambiente de estúdio cromado líquido: prata brilhante + faixas cobalto para reflexo Y2K nítido */}
       <Environment resolution={256}>
-        <color attach="background" args={[rubyMode ? "#ffb8ca" : "#8acaff"]} />
+        <color attach="background" args={[rubyMode ? "#8a1834" : "#286cc8"]} />
+        {/* Softbox principal branca no topo */}
         <Lightformer
           form="rect"
-          intensity={2.8}
-          position={[0, 6, 3]}
-          rotation={[Math.PI / 2.2, 0, 0]}
-          scale={[14, 8, 1]}
+          intensity={4.2}
+          position={[0, 7, 2.5]}
+          rotation={[Math.PI / 2.1, 0, 0]}
+          scale={[18, 7, 1]}
           color="#ffffff"
         />
+        {/* Amplo rebatedor frontal prata-branco para as faces das estrelas cromadas brilharem */}
         <Lightformer
           form="rect"
-          intensity={1.4}
-          position={[0, -5, 2]}
-          rotation={[-Math.PI / 2, 0, 0]}
-          scale={[14, 14, 1]}
-          color={rubyMode ? "#ffccd8" : "#a8d9ff"}
-        />
-        <Lightformer
-          form="ring"
           intensity={2.8}
-          position={[-5, 3, 2]}
-          rotation={[0, Math.PI / 2, 0]}
-          scale={6}
-          color={rubyMode ? "#ff688b" : "#3ecfff"}
+          position={[0, 2.4, 9]}
+          rotation={[0, Math.PI, 0]}
+          scale={[22, 10, 1]}
+          color="#f4faff"
         />
+        {/* Faixa de horizonte azul-gelo */}
         <Lightformer
           form="rect"
           intensity={2.4}
-          position={[6, 2.5, 1]}
-          rotation={[0, -Math.PI / 2, 0]}
-          scale={[10, 6, 1]}
-          color={rubyMode ? "#ffc4d4" : "#9bd4ff"}
+          position={[0, -0.8, 7]}
+          rotation={[0, Math.PI, 0]}
+          scale={[20, 2.2, 1]}
+          color={rubyMode ? "#ffb8c8" : "#80d8ff"}
         />
+        {/* Anel lateral ciano vibrante */}
+        <Lightformer
+          form="ring"
+          intensity={3.6}
+          position={[-6, 2.8, 2]}
+          rotation={[0, Math.PI / 2, 0]}
+          scale={5.5}
+          color={rubyMode ? "#ff4e78" : "#3ce2ff"}
+        />
+        {/* Rebatedor direito prata/azul */}
+        <Lightformer
+          form="rect"
+          intensity={3.2}
+          position={[6.5, 2.6, 1.2]}
+          rotation={[0, -Math.PI / 2, 0]}
+          scale={[10, 5.5, 1]}
+          color={rubyMode ? "#ffd0dc" : "#b8e4ff"}
+        />
+        {/* Luz de recorte traseira */}
         <Lightformer
           form="circle"
-          intensity={2.0}
-          position={[0, 2, -6]}
-          scale={8}
+          intensity={3.2}
+          position={[0, 2.4, -7]}
+          scale={7}
           color="#ffffff"
+        />
+        {/* Rebatedor inferior suave */}
+        <Lightformer
+          form="rect"
+          intensity={1.8}
+          position={[0, -6, 1]}
+          rotation={[-Math.PI / 2, 0, 0]}
+          scale={[16, 16, 1]}
+          color={rubyMode ? "#d87a92" : "#78bef5"}
         />
       </Environment>
 
-      {/* Iluminação de estúdio clara com contraste nítido Y2K */}
-      <hemisphereLight args={[0xffffff, rubyMode ? 0xeba8bc : 0x7ec2ff, 1.25]} />
-      <directionalLight position={[4.5, 7.5, 5.5]} intensity={1.55} color="#ffffff" />
-      <directionalLight position={[-5, 3.5, 2]} intensity={0.95} color={rubyMode ? "#ff82a0" : "#56ceff"} />
+      {/* Iluminação direcional equilibrada com volume real e contraste Y2K */}
+      <hemisphereLight args={[0xffffff, rubyMode ? 0xd06884 : 0x3b8ce0, 0.92]} />
+      <directionalLight position={[4.8, 7.2, 5.2]} intensity={1.75} color="#ffffff" />
+      <directionalLight position={[-5.4, 3.6, 2.2]} intensity={1.05} color={rubyMode ? "#ff688c" : "#34c8ff"} />
+      <directionalLight position={[0.4, 4.0, -5.5]} intensity={0.85} color="#e6f5ff" />
 
-      {/* Mesa translúcida Y2K + grade espacial + cabos */}
+      {/* Sky dome Y2K + grade radial + anel orbital cromado */}
+      <Y2KStudioBackdrop rubyMode={rubyMode} turbo={cdTurbo} reducedMotion={reducedMotion} />
+
+      {/* Mesa translúcida Y2K + cabos arqueados + mousepad gel */}
       <Y2KDesk rubyMode={rubyMode} />
 
       {/* Plano invisível de captura de arrasto durante física ativa */}
@@ -685,11 +800,12 @@ function Y2KRoomContent(props: SceneProps) {
         </mesh>
       ) : null}
 
-      {/* 1. CENTRO: Monitor CRT Hero (crt.glb CC0) + Mini-OS Real */}
+      {/* 1. CENTRO: Monitor CRT Hero (gato-crt.glb CC0) + Mini-OS Real */}
       <HeroCrtStation
-        position={[-0.05, 0, -0.35]}
+        position={[-0.04, 0, -0.34]}
         lit={activeSection === "portfolio" || hoveredObj === "crt"}
         rubyMode={rubyMode}
+        soundOn={soundOn}
         reducedMotion={reducedMotion}
         osModalOpen={osModalOpen}
         openWindows={openWindows}
@@ -699,7 +815,7 @@ function Y2KRoomContent(props: SceneProps) {
         cdTurbo={cdTurbo}
         onHover={(s) => {
           setHoveredObj(s ? "crt" : null);
-          onHoverHint(s ? "Monitor CRT · MBF-OS 2002 (clique para focar a tela)" : null, s ? "portfolio" : null);
+          onHoverHint(s ? "Monitor CRT · MBF-OS 2002 (clique para focar)" : null, s ? "portfolio" : null);
           if (s) y2kSound.playHover();
         }}
         onSelectCrt={() => {
@@ -710,6 +826,8 @@ function Y2KRoomContent(props: SceneProps) {
         onCloseWindow={onCloseWindow}
         onFocusWindow={onFocusWindow}
         onToggleCd={() => onToggleCd()}
+        onToggleSound={onToggleSound}
+        onToast={onToast}
         onReplayBoot={onReplayBoot}
         onExpandOs={onExpandOs}
       />
@@ -717,15 +835,14 @@ function Y2KRoomContent(props: SceneProps) {
       {/* 2. FRENTE-CENTRO: Teclado CC0 (gato-keyboard.glb) -> Portfólio */}
       <DeskGlbProp
         model="/models/gato-keyboard.glb"
-        size={1.45}
-        position={[-0.08, 0, 1.06]}
+        size={1.48}
+        position={[-0.06, 0, 1.08]}
         rotationY={0.02}
-        tint={rubyMode ? "#ffe8ee" : "#e8f6ff"}
-        pixelFilter
+        tint={rubyMode ? "#ffe8ee" : "#eaf6ff"}
         lit={activeSection === "portfolio" || hoveredObj === "keyboard"}
         outlineColor={outlineColor}
         reducedMotion={reducedMotion}
-        hoverLift={0.035}
+        hoverLift={0.038}
         onHover={(s) => {
           setHoveredObj(s ? "keyboard" : null);
           onHoverHint(s ? "Teclado · abre Portfólio no CRT" : null, s ? "portfolio" : null);
@@ -740,11 +857,10 @@ function Y2KRoomContent(props: SceneProps) {
       {/* 3. DIREITA-FUNDO: Torre PC CC0 (gato-tower.glb) -> Sobre */}
       <DeskGlbProp
         model="/models/gato-tower.glb"
-        size={1.36}
-        position={[1.86, 0, -0.55]}
+        size={1.42}
+        position={[1.88, 0, -0.52]}
         rotationY={-0.34}
-        tint={rubyMode ? "#ffd8e2" : "#b8e4ff"}
-        pixelFilter
+        tint={rubyMode ? "#ffd4e0" : "#a8dcff"}
         lit={activeSection === "sobre" || hoveredObj === "tower"}
         outlineColor={outlineColor}
         reducedMotion={reducedMotion}
@@ -760,13 +876,13 @@ function Y2KRoomContent(props: SceneProps) {
         }}
       >
         {/* LEDs luminosos frontais da torre */}
-        <mesh position={[-0.14, 0.34, 0.67]}>
-          <sphereGeometry args={[0.024, 12, 12]} />
+        <mesh position={[-0.14, 0.36, 0.7]}>
+          <sphereGeometry args={[0.026, 12, 12]} />
           <meshBasicMaterial color={rubyMode ? "#ff2442" : "#00f0ff"} />
         </mesh>
-        <mesh position={[-0.14, 0.28, 0.67]}>
-          <sphereGeometry args={[0.018, 12, 12]} />
-          <meshBasicMaterial color="#7dffb2" />
+        <mesh position={[-0.14, 0.29, 0.7]}>
+          <sphereGeometry args={[0.019, 12, 12]} />
+          <meshBasicMaterial color="#68ffac" />
         </mesh>
       </DeskGlbProp>
 
@@ -774,7 +890,7 @@ function Y2KRoomContent(props: SceneProps) {
       <DeskGlbProp
         model="/models/console.glb"
         size={0.82}
-        position={[1.42, 0, 0.46]}
+        position={[1.44, 0, 0.46]}
         rotationY={-0.44}
         tint={rubyMode ? "#ffe4ec" : "#e5f3ff"}
         lit={activeSection === "servicos" || hoveredObj === "console"}
@@ -795,8 +911,8 @@ function Y2KRoomContent(props: SceneProps) {
 
       {/* 5. DIREITA-EXTREMA: Game Boy Color translúcido procedural -> Serviços */}
       <GameBoyColor
-        position={[2.18, 0, 0.78]}
-        rotationY={-0.64}
+        position={[2.22, 0, 0.76]}
+        rotationY={-0.62}
         rubyMode={rubyMode}
         reducedMotion={reducedMotion}
         hovered={activeSection === "servicos" || hoveredObj === "gbc"}
@@ -812,16 +928,16 @@ function Y2KRoomContent(props: SceneProps) {
         }}
       />
 
-      {/* 6. ESQUERDA-FUNDO: Lava Lamp translúcida procedural */}
+      {/* 6. ESQUERDA-FUNDO: Lava Lamp cromada translúcida procedural */}
       <LavaLamp
-        position={[-2.04, 0, -0.62]}
+        position={[-2.06, 0, -0.58]}
         paletteIndex={lavaPalette}
         reducedMotion={reducedMotion}
         hovered={hoveredObj === "lava"}
         onHover={(s) => {
           setHoveredObj(s ? "lava" : null);
           onHoverHint(
-            s ? `Lava Lamp (${LAVA_PALETTES[lavaPalette % LAVA_PALETTES.length].name}) · clique para trocar a cor` : null
+            s ? `Lava Lamp · ${LAVA_PALETTES[lavaPalette % LAVA_PALETTES.length].name} (clique para trocar cor)` : null
           );
           if (s) y2kSound.playHover();
         }}
@@ -831,9 +947,9 @@ function Y2KRoomContent(props: SceneProps) {
         }}
       />
 
-      {/* 7. ESQUERDA-FRENTE: CD Holográfico giratório + Deck (5x cliques = Turbo!) */}
+      {/* 7. ESQUERDA-FRENTE: CD Holográfico giratório + Deck Discman (5x cliques = Turbo) */}
       <CdDeck
-        position={[-1.82, 0, 0.64]}
+        position={[-1.86, 0, 0.62]}
         playing={cdPlaying}
         turbo={cdTurbo}
         rubyMode={rubyMode}
@@ -844,8 +960,8 @@ function Y2KRoomContent(props: SceneProps) {
           onHoverHint(
             s
               ? cdTurbo
-                ? "CD Mix 2002 · MODO TURBO ATIVO ✦ (clique para pausar/tocar)"
-                : "CD Mix 2002 · clique para tocar/pausar (segredo nos 5 cliques!)"
+                ? "CD Mix 2002 · Modo Turbo ativo"
+                : "CD Mix 2002 · tocar/pausar (segredo em 5 cliques)"
               : null
           );
           if (s) y2kSound.playHover();
@@ -858,14 +974,14 @@ function Y2KRoomContent(props: SceneProps) {
 
       {/* 8. FRENTE-ESQUERDA: Celular Nokia 2002 -> Contato */}
       <NokiaPhone
-        position={[-1.18, 0, 1.15]}
+        position={[-1.18, 0, 1.14]}
         rotationY={0.34}
         rubyMode={rubyMode}
         reducedMotion={reducedMotion}
         hovered={activeSection === "contato" || hoveredObj === "nokia"}
         onHover={(s) => {
           setHoveredObj(s ? "nokia" : null);
-          onHoverHint(s ? "Celular 2002 · clique para abrir Contato" : null, s ? "contato" : null);
+          onHoverHint(s ? "Celular 2002 · abre Contato" : null, s ? "contato" : null);
           if (s) y2kSound.playHover();
         }}
         onClick={(e) => {
@@ -885,7 +1001,7 @@ function Y2KRoomContent(props: SceneProps) {
         onClickWindow={(w) => onOpenWindow(w, "crt")}
       />
 
-      {/* 10. BOLHAS ESTOURÁVEIS + ESTRELAS CROMADAS FLUTUANTES */}
+      {/* 10. BOLHAS ESTOURÁVEIS + ESTRELAS CROMADAS CLICÁVEIS */}
       <FloatingY2KAtmosphere
         rubyMode={rubyMode}
         turbo={cdTurbo}
@@ -894,17 +1010,21 @@ function Y2KRoomContent(props: SceneProps) {
           y2kSound.playBubblePop();
           emitSparkleBurst(e.clientX, e.clientY, rubyMode);
         }}
+        onStarSpin={(e) => {
+          y2kSound.playStarChime();
+          emitSparkleBurst(e.clientX, e.clientY, rubyMode);
+        }}
       />
 
-      {/* Sombras suaves sobre a mesa de vidro */}
+      {/* Sombras suaves ancorando todos os objetos no tampo de vidro */}
       <ContactShadows
         position={[0, 0.004, 0.15]}
-        scale={9.2}
+        scale={9.4}
         resolution={512}
-        blur={2.2}
+        blur={2.0}
         far={2.6}
-        opacity={0.34}
-        color={rubyMode ? "#7c1028" : "#155ca8"}
+        opacity={0.44}
+        color={rubyMode ? "#6c0a22" : "#0b468c"}
         frames={1}
       />
 
@@ -924,9 +1044,9 @@ export default function Scene(props: SceneProps) {
         antialias: true,
         powerPreference: "high-performance",
         toneMapping: THREE.ACESFilmicToneMapping,
-        toneMappingExposure: 0.98
+        toneMappingExposure: 1.02
       }}
-      camera={{ fov: 34, near: 0.1, far: 80, position: [0.18, 2.38, 6.18] }}
+      camera={{ fov: 33, near: 0.1, far: 90, position: [0.16, 2.28, 6.28] }}
       frameloop={props.reducedMotion ? "demand" : "always"}
       onCreated={({ gl }) => {
         gl.domElement.addEventListener("webglcontextlost", props.onFail, { once: true });

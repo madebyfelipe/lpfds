@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { y2kSound } from "@/lib/y2k-sound";
+import { IconSpark } from "./Y2kIcons";
 
 type BootScreenProps = {
   visible: boolean;
@@ -10,10 +11,10 @@ type BootScreenProps = {
 };
 
 const BIOS_LINES = [
-  "MBF-BIOS v2.002 — MADE BY FELIPE STUDIO (SOROCABA/SP)",
-  "PROCESSADOR: Y2K CHROME ENGINE 3D · ACELERAÇÃO WEBGL OK",
-  "MEMÓRIA AQUA SDR: 64MB TESTADA · DISQUETES MONTADOS",
-  "PERIFÉRICOS: CRT OS · LAVA LAMP · CD-ROM MIX · GADGETS OK",
+  "MBF-BIOS v2.002 / MADE BY FELIPE (SOROCABA, SP)",
+  "MOTOR 3D Y2K CHROME / WEBGL DETECTADO",
+  "MEMORIA AQUA SDR: 64MB OK / DISQUETES MONTADOS",
+  "PERIFERICOS: CRT OS / CD MIX / LAVA LAMP / GADGETS OK",
   "INICIANDO MBF-OS 2002..."
 ] as const;
 
@@ -27,7 +28,7 @@ export function BootScreen({ visible, rubyMode, onFinish }: BootScreenProps) {
     setLineCount(1);
 
     const start = performance.now();
-    const duration = 2000;
+    const duration = 1850;
     let raf = 0;
 
     const tick = (now: number) => {
@@ -38,7 +39,7 @@ export function BootScreen({ visible, rubyMode, onFinish }: BootScreenProps) {
         raf = window.requestAnimationFrame(tick);
       } else {
         y2kSound.playBoot();
-        window.setTimeout(onFinish, 180);
+        window.setTimeout(onFinish, 160);
       }
     };
     raf = window.requestAnimationFrame(tick);
@@ -74,7 +75,10 @@ export function BootScreen({ visible, rubyMode, onFinish }: BootScreenProps) {
     >
       <div className="y2k-boot__frame" onClick={(e) => e.stopPropagation()}>
         <div className="y2k-boot__top">
-          <span className="y2k-boot__badge">★ MBF-BIOS 2002 · AWARD AQUA</span>
+          <span className="y2k-boot__badge">
+            <IconSpark size={12} />
+            <span>MBF-BIOS 2002</span>
+          </span>
           <button
             type="button"
             className="y2k-boot__skip"
@@ -83,13 +87,12 @@ export function BootScreen({ visible, rubyMode, onFinish }: BootScreenProps) {
               onFinish();
             }}
           >
-            Pular [ESC] ▸
+            Pular [ESC]
           </button>
         </div>
 
         <div className="y2k-boot__hero">
           <img src={logoSrc} alt="Made by Felipe" width={210} height={100} className="y2k-boot__logo" />
-          <p className="y2k-boot__sub">CARREGANDO MESA INTERATIVA 3D &amp; MBF-OS</p>
         </div>
 
         <div className="y2k-boot__terminal" aria-live="polite">
@@ -105,7 +108,7 @@ export function BootScreen({ visible, rubyMode, onFinish }: BootScreenProps) {
         </div>
 
         <div className="y2k-boot__foot">
-          <span>CLIQUE EM QUALQUER LUGAR OU APERTE ESC PARA PULAR</span>
+          <span>ESC OU CLIQUE PARA PULAR</span>
           <span>{progress}%</span>
         </div>
       </div>

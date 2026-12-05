@@ -124,6 +124,19 @@ class Y2KSoundEngine {
     this.tone(420, 0.075, "sine", 0.07, 0, 1480);
   }
 
+  /** Desmagnetização (Degauss) nostálgica de monitor CRT 2002. */
+  playDegauss(): void {
+    this.tone(110, 0.34, "sawtooth", 0.045, 0, 52);
+    this.tone(165, 0.28, "triangle", 0.04, 0.02, 74);
+    this.tone(880, 0.14, "sine", 0.03, 0.06, 440);
+  }
+
+  /** Giro brilhante de estrela cromada. */
+  playStarChime(): void {
+    this.tone(1318.5, 0.09, "sine", 0.04, 0, 1760);
+    this.tone(1760, 0.11, "triangle", 0.03, 0.04, 2093);
+  }
+
   /** Toque curto monofônico estilo celular 2002. */
   playNokiaPing(): void {
     const melody = [

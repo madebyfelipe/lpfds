@@ -45,15 +45,13 @@ export default function HomePage() {
         <section id="portfolio" className="y2k-section" aria-labelledby="portfolio-title">
           <div className="y2k-section__head">
             <div>
-              <p className="y2k-pixel y2k-section__kicker">
-                <span aria-hidden="true">✦</span> C:\MBF\PORTFOLIO · {fmt(PFL.pt.contador, { n: projects.length })}
-              </p>
               <h2 id="portfolio-title" className="y2k-chrome-h2">
                 {PFL.pt.titulo}
               </h2>
+              <p className="y2k-pixel y2k-section__meta">{fmt(PFL.pt.contador, { n: projects.length })}</p>
             </div>
             <Link href="/portfolio" className="y2k-bevel-pill y2k-bevel-pill--primary">
-              {PFL.pt.todos} ↗
+              {PFL.pt.todos}
             </Link>
           </div>
 
@@ -63,9 +61,6 @@ export default function HomePage() {
                 <Link href={`/portfolio/${project.slug}`} className="y2k-project-card">
                   <div className="y2k-project-card__bar">
                     <span className="y2k-pixel">{project.category}</span>
-                    <span className="y2k-project-card__dots" aria-hidden="true">
-                      ● ○
-                    </span>
                   </div>
                   <div className="y2k-project-card__media">
                     <Image
@@ -79,7 +74,7 @@ export default function HomePage() {
                   <div className="y2k-project-card__body">
                     <h3 className="y2k-project-card__title">{project.client}</h3>
                     <p className="y2k-project-card__tag">{project.tagline}</p>
-                    <span className="y2k-project-card__cta y2k-pixel">Abrir case →</span>
+                    <span className="y2k-project-card__cta y2k-pixel">Abrir case</span>
                   </div>
                 </Link>
               </li>
@@ -90,22 +85,16 @@ export default function HomePage() {
         {/* SERVIÇOS — disciplinas reais alinhadas às categorias do portfólio */}
         <section id="servicos" className="y2k-section" aria-labelledby="servicos-title">
           <div className="y2k-section__head">
-            <div>
-              <p className="y2k-pixel y2k-section__kicker">
-                <span aria-hidden="true">✦</span> C:\MBF\SERVICOS.SYS · CONSOLE &amp; GAME BOY
-              </p>
-              <h2 id="servicos-title" className="y2k-chrome-h2">
-                Serviços
-              </h2>
-            </div>
+            <h2 id="servicos-title" className="y2k-chrome-h2">
+              Serviços
+            </h2>
           </div>
 
           {/* TODO(copy): títulos e descrições provisórias de serviços aguardando aprovação do Felipe. */}
           <ul className="y2k-services-grid">
             {Y2K_SERVICES.map((srv) => (
-              <li key={srv.code} className="y2k-glass-card">
+              <li key={srv.id} className="y2k-glass-card">
                 <div className="y2k-glass-card__top">
-                  <span className="y2k-pixel y2k-code-chip">{srv.code}</span>
                   <span className="y2k-pixel y2k-cat-chip">{srv.category}</span>
                 </div>
                 <h3 className="y2k-glass-card__title">{srv.title}</h3>
@@ -118,21 +107,15 @@ export default function HomePage() {
         {/* SOBRE */}
         <section id="sobre" className="y2k-section" aria-labelledby="sobre-title">
           <div className="y2k-section__head">
-            <div>
-              <p className="y2k-pixel y2k-section__kicker">
-                <span aria-hidden="true">✦</span> C:\MBF\SOBRE.TXT · TORRE ICE BLUE
-              </p>
-              <h2 id="sobre-title" className="y2k-chrome-h2">
-                Sobre
-              </h2>
-            </div>
+            <h2 id="sobre-title" className="y2k-chrome-h2">
+              Sobre
+            </h2>
           </div>
 
           <div className="y2k-about-panel">
             <figure className="y2k-about-panel__photo">
               <div className="y2k-project-card__bar">
                 <span className="y2k-pixel">FELIPE.JPG</span>
-                <span aria-hidden="true">✦</span>
               </div>
               <Image
                 src="/eu.jpg"
@@ -152,10 +135,10 @@ export default function HomePage() {
                 Projetos de identidade visual, sites, conteúdo e produtos digitais construídos com rigor
                 estético, direção clara e foco no que faz cada marca ser reconhecida.
               </p>
-              <p className="y2k-pixel y2k-about-panel__place">SOROCABA (SP), BRASIL</p>
+              <p className="y2k-pixel y2k-about-panel__place">Sorocaba (SP), Brasil</p>
               <div className="y2k-about-panel__actions">
                 <Link href="/portfolio" className="y2k-bevel-pill y2k-bevel-pill--primary">
-                  Explorar portfólio ↗
+                  Explorar portfólio
                 </Link>
                 <a href={CAL_URL} target="_blank" rel="noopener noreferrer" className="y2k-bevel-pill">
                   {UI.pt.conversar15} ↗
@@ -169,28 +152,28 @@ export default function HomePage() {
         {/* CONTATO */}
         <section id="contato" className="y2k-section" aria-labelledby="contato-title">
           <div className="y2k-section__head">
-            <div>
-              <p className="y2k-pixel y2k-section__kicker">
-                <span aria-hidden="true">✦</span> C:\MBF\CONTATO.COM · CELULAR 2002
-              </p>
-              <h2 id="contato-title" className="y2k-chrome-h2">
-                Contato
-              </h2>
-            </div>
+            <h2 id="contato-title" className="y2k-chrome-h2">
+              Contato
+            </h2>
           </div>
 
           <ul className="y2k-contact-list">
             <li>
-              <a href={CAL_URL} target="_blank" rel="noopener noreferrer" className="y2k-contact-row y2k-contact-row--primary">
+              <a
+                href={CAL_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="y2k-contact-row y2k-contact-row--primary"
+              >
                 <span className="y2k-contact-row__title">{UI.pt.conversar15}</span>
-                <span className="y2k-pixel">CAL.COM ↗</span>
+                <span className="y2k-pixel">cal.com ↗</span>
                 <span className="sr-only">{novaAba}</span>
               </a>
             </li>
             <li>
               <a href={`mailto:${EMAIL}`} className="y2k-contact-row">
                 <span className="y2k-contact-row__title">{EMAIL}</span>
-                <span className="y2k-pixel">E-MAIL →</span>
+                <span className="y2k-pixel">E-mail</span>
               </a>
             </li>
             {SOCIAL.map((item) => (
@@ -223,7 +206,7 @@ export default function HomePage() {
               height={74}
               className="y2k-footer__logo y2k-footer__logo--ruby"
             />
-            <p className="y2k-pixel">MBF-OS 2002 · DESIGN &amp; DIREÇÃO DE ARTE</p>
+            <p className="y2k-pixel">Made by Felipe · Design e direção de arte</p>
           </div>
           <nav className="y2k-footer__nav" aria-label="Navegação do rodapé">
             <Link href="/portfolio">Portfólio</Link>
@@ -233,8 +216,8 @@ export default function HomePage() {
           </nav>
         </div>
         <div className="y2k-footer__bottom y2k-pixel">
-          <span>© {new Date().getFullYear()} MADE BY FELIPE</span>
-          <span>SOROCABA (SP), BRASIL · DICA: ↑↑↓↓←→←→BA</span>
+          <span>© {new Date().getFullYear()} Made by Felipe</span>
+          <span>Sorocaba (SP), Brasil</span>
         </div>
       </footer>
     </div>
