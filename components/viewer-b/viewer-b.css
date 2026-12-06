@@ -1,0 +1,375 @@
+/* ==========================================================================
+   /viewer-b — índice alternativo do portfólio (campo de capas explorável).
+   Só tokens do .inst (institucional.css); os poucos tokens novos abaixo
+   existem porque o institucional.css não tem raio, curva ou camada próprios.
+   ========================================================================== */
+
+.vb {
+  /* Raio do design system: duro, 2px, nunca pílula. */
+  --vb-radius: 2px;
+  /* Curva das transições (mesma família do clip-path de abertura no JS). */
+  --vb-ease: cubic-bezier(0.7, 0, 0.2, 1);
+  /* Acima do campo e da legenda, abaixo do <dialog> (top layer). */
+  --vb-z-bar: 20;
+  --vb-z-cursor: 30;
+  position: relative;
+  overflow: clip;
+}
+
+/* ---------- barra fixa ---------- */
+.vb-bar {
+  position: fixed;
+  inset: var(--inst-pad) var(--inst-pad) auto;
+  z-index: var(--vb-z-bar);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  pointer-events: none;
+}
+.vb-bar__chip {
+  pointer-events: auto;
+  margin: 0;
+  padding: 8px 12px;
+  border-radius: var(--vb-radius);
+  background: var(--cream);
+  color: var(--black);
+  font: 700 0.75rem/1.2 var(--inst-font);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+@media (max-width: 480px) {
+  .vb-bar {
+    gap: 4px;
+  }
+  .vb-bar__chip {
+    padding: 6px 8px;
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+  }
+}
+.vb-bar__title sup {
+  margin-left: 2px;
+  color: var(--red-ink);
+  font-size: 0.7em;
+}
+.vb-bar__toggle {
+  margin-left: auto;
+  border: 1px solid var(--black);
+  cursor: pointer;
+}
+.vb-bar__toggle:hover {
+  background: var(--black);
+  color: var(--cream);
+}
+
+/* ---------- legenda (nome + categoria) ---------- */
+.vb-cap {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-top: 8px;
+  text-align: left;
+}
+.vb-cap__client {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--black);
+}
+.vb-cap__cat {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--gray-500);
+}
+
+/* ---------- campo (modo com movimento) ---------- */
+.vb-stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.vb-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--vb-cw);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  will-change: transform;
+}
+.vb-card__img {
+  position: relative;
+  display: block;
+  height: var(--vb-ch);
+  overflow: hidden;
+  border-radius: var(--vb-radius);
+  background: var(--gray-100);
+}
+.vb-card__img img,
+.vb-grid__img img {
+  object-fit: cover;
+  transition: transform 600ms var(--vb-ease);
+  -webkit-user-drag: none;
+}
+.vb-card:hover .vb-card__img img,
+.vb-card:focus-visible .vb-card__img img,
+.vb-grid__link:hover .vb-grid__img img {
+  transform: scale(1.06);
+}
+
+.vb-hint {
+  position: fixed;
+  left: var(--inst-pad);
+  bottom: var(--inst-pad);
+  z-index: var(--vb-z-bar);
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
+  white-space: normal;
+}
+
+/* Cursor do campo: anel com rótulo. Só com mouse; esconde a seta global
+   do site enquanto ela está sobre o campo. */
+.vb-cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: var(--vb-z-cursor);
+  display: none;
+  pointer-events: none;
+}
+@media (hover: hover) and (pointer: fine) {
+  .vb-cursor[data-on] {
+    display: block;
+  }
+  body:has(.vb-stage:hover) .site-cursor {
+    display: none;
+  }
+}
+.vb-cursor span {
+  position: absolute;
+  display: none;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  margin: -42px 0 0 -42px;
+  border-radius: 50%;
+  font: 700 0.6875rem/1 var(--inst-font);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.vb-cursor span[data-for="drag"] {
+  border: 1px solid var(--black);
+  background: var(--cream);
+  color: var(--black);
+}
+.vb-cursor span[data-for="open"] {
+  background: var(--red);
+  color: var(--on-red);
+}
+.vb-cursor[data-label="drag"] span[data-for="drag"],
+.vb-cursor[data-label="open"] span[data-for="open"] {
+  display: grid;
+}
+.vb-cursor[data-label="dragging"] span[data-for="drag"] {
+  display: grid;
+  transform: scale(0.8);
+}
+
+/* ---------- grade (sem JS, movimento reduzido ou "Ver em lista") ---------- */
+.vb-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px var(--inst-pad);
+  max-width: var(--inst-max);
+  margin: 0 auto;
+  padding: 96px var(--inst-pad) 64px;
+  list-style: none;
+}
+.vb-grid__link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.vb-grid__img {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: var(--vb-radius);
+  background: var(--gray-100);
+}
+@media (max-width: 767px) {
+  .vb-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 12px;
+    padding-top: 80px;
+  }
+}
+
+/* ---------- viewer do projeto ---------- */
+.vb-viewer {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--inst-pad);
+  border: 0;
+  background: var(--black);
+  color: var(--cream);
+  font-family: var(--inst-font);
+  overflow: auto;
+}
+.vb-viewer::backdrop {
+  background: transparent;
+}
+.vb-viewer .vb-cap__cat {
+  color: var(--gray-300);
+  margin-bottom: 6px;
+}
+.vb-viewer__inner {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-height: 100%;
+  animation: vb-in 500ms var(--vb-ease) both;
+}
+@keyframes vb-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+.vb-viewer__top {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.vb-viewer__title {
+  margin: 0 auto 0 0;
+  font-size: clamp(2rem, 1.2rem + 3vw, 4.5rem);
+  font-weight: 700;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+}
+.vb-viewer__count {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  padding-top: 10px;
+  white-space: nowrap;
+}
+.vb-viewer__strip {
+  display: flex;
+  gap: 12px;
+  height: min(58vh, 640px);
+  margin: 0 calc(var(--inst-pad) * -1);
+  padding: 0 var(--inst-pad);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scroll-padding: 0 var(--inst-pad);
+  list-style: none;
+  overscroll-behavior-x: contain;
+}
+.vb-viewer__piece {
+  position: relative;
+  flex: none;
+  height: 100%;
+  max-width: 85vw;
+  overflow: hidden;
+  border-radius: var(--vb-radius);
+  background: var(--gray-700);
+  scroll-snap-align: start;
+}
+.vb-viewer__piece img {
+  object-fit: cover;
+}
+.vb-viewer__foot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 16px 32px;
+  align-items: end;
+  margin-top: auto;
+}
+.vb-viewer__tagline {
+  max-width: 56ch;
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+.vb-viewer__case {
+  grid-column: 1;
+  justify-self: start;
+  padding-bottom: 2px;
+  border-bottom: 2px solid var(--red-ink);
+  color: var(--cream);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+.vb-viewer__nav {
+  grid-column: 2;
+  grid-row: 1 / 3;
+  display: flex;
+  gap: 8px;
+}
+.vb-btn {
+  padding: 16px 32px;
+  border: 1px solid var(--cream);
+  border-radius: var(--vb-radius);
+  background: transparent;
+  color: var(--cream);
+  font: 700 0.875rem/1 var(--inst-font);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.vb-btn:hover {
+  background: var(--cream);
+  color: var(--black);
+}
+.vb-viewer :focus-visible {
+  outline: 2px solid var(--cream);
+  outline-offset: 3px;
+}
+@media (max-width: 767px) {
+  .vb-viewer__strip {
+    height: 52vh;
+  }
+  .vb-viewer__foot {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vb-viewer__nav {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .vb-viewer__nav .vb-btn {
+    flex: 1;
+    padding: 14px 12px;
+  }
+  .vb-viewer__top .vb-btn {
+    padding: 12px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vb-card__img img,
+  .vb-grid__img img,
+  .vb-viewer__inner {
+    transition: none;
+    animation: none;
+  }
+}
