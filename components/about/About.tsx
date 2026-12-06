@@ -1,17 +1,17 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { HubHeader } from "@/components/home/HubHeader";
 import { SECTIONS, objectsOf } from "@/components/home/hub-data";
 import { SceneBoundary, temWebGL } from "@/components/home/SceneBoundary";
-import { EXIT_DURATION } from "@/components/home/motion";
+import { ENTER_KEY, EXIT_DURATION, FADE_DURATION, magnet, RETURN_KEY, unmagnet } from "@/components/home/motion";
 import { EMAIL, CAL_URL } from "@/lib/site";
 import { STATIONS, dragRotation, type AboutId } from "./about-data";
 
 const AboutScene = dynamic(() => import("./AboutScene"), { ssr: false });
 
-export function About({ brand, avatarImage, hasModel }: { brand: ReactNode; avatarImage: string | null; hasModel: boolean }) {
+export function About({ brand, avatarImage }: { brand: ReactNode; avatarImage: string | null }) {
   const [mode, setMode] = useState<"html" | "3d" | "fallback">("html");
   const [ready, setReady] = useState(false);
   const [mobile, setMobile] = useState(false);
@@ -22,7 +22,7 @@ export function About({ brand, avatarImage, hasModel }: { brand: ReactNode; avat
   const [preview, setPreview] = useState<AboutId | null>(null);
   const [avatarHover, setAvatarHover] = useState(false);
   const [yaw, setYaw] = useState(0);
-  const [exiting, setExiting] = useState(false);
+  const [exiting, setExiting] = useState<false | "screen" | "fade">(false);
   const anchors = useRef<Partial<Record<AboutId, HTMLLIElement>>>({});
   const stage = useRef<HTMLDivElement>(null);
   const buttons = useRef<Partial<Record<AboutId, HTMLButtonElement>>>({});
@@ -68,12 +68,18 @@ export function About({ brand, avatarImage, hasModel }: { brand: ReactNode; avat
     return () => clearTimeout(timeout);
   }, [mode, ready, onFail]);
 
+  // Volta coerente com a entrada: a câmera recua daqui e a home começa dentro do rack e recua também.
   function goHome(event: MouseEvent<HTMLAnchorElement>) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey || reduced || !enhanced) return;
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     event.preventDefault();
     if (exiting) return;
-    setExiting(true);
-    timer.current = setTimeout(() => window.location.assign("/"), EXIT_DURATION);
+    const screen = enhanced && !reduced;
+    try {
+      sessionStorage.setItem(ENTER_KEY, "fade");
+      if (screen) sessionStorage.setItem(RETURN_KEY, "rack");
+    } catch { /* sem sessionStorage a home só entra normal. */ }
+    setExiting(screen ? "screen" : "fade");
+    timer.current = setTimeout(() => window.location.assign("/"), screen ? EXIT_DURATION : FADE_DURATION);
   }
 
   const select = useCallback((id: AboutId) => {
@@ -94,10 +100,10 @@ export function About({ brand, avatarImage, hasModel }: { brand: ReactNode; avat
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
       <HubHeader brand={brand} onHome={goHome} />
       <nav className="hub__menu about-menu" aria-label="Design e direção de arte">
-        <ul>{SECTIONS.map((section) => (
-          <li key={section.id}>{section.href ? (
+        <ul>{SECTIONS.map((section, index) => (
+          <li key={section.id} style={{ "--i": index } as CSSProperties}>{section.href ? (
             <a className="hub-item" href={section.href.startsWith("#") ? `/${section.href}` : section.href}
-              aria-current={section.id === "sobre" ? "page" : undefined}>
+              aria-current={section.id === "sobre" ? "page" : undefined} onPointerMove={magnet} onPointerLeave={unmagnet}>
               <span className="hub-item__word">{section.label}</span>
               <span className="hub-item__meta label">{[...new Set(objectsOf(section.id).map((item) => item.name))].join(" · ")}</span>
             </a>
@@ -119,7 +125,7 @@ export function About({ brand, avatarImage, hasModel }: { brand: ReactNode; avat
           </div> : null}
           {mode === "3d" ? <SceneBoundary onFail={onFail}>
             <AboutScene active={active} mobile={mobile} reduced={reduced} paused={paused || !visible}
-              exiting={exiting} yaw={yaw} avatarHover={avatarHover} avatarImage={avatarImage} hasModel={hasModel}
+              exiting={exiting === "screen"} yaw={yaw} avatarHover={avatarHover} avatarImage={avatarImage}
               anchors={anchors} eventSource={stage} onHover={showPreview} onSelect={select} onReady={onReady} onFail={onFail} />
           </SceneBoundary> : null}
           <div className="about-avatar-control" role="group" aria-label="Girar o avatar do Felipe"

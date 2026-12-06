@@ -2,10 +2,10 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { test } from "node:test";
 import * as THREE from "three";
-import { CABLES, OBJECTS, SECTIONS } from "../components/home/hub-data.ts";
+import { CABLES, ENTRY, OBJECTS, SECTIONS } from "../components/home/hub-data.ts";
 import { screenGeometry } from "../components/home/screen-geometry.ts";
 import { blackCasing, hardware, screenMaterial } from "../components/home/hardware.ts";
-import { activateTouch, dropOffset, MOBILE_CABLE_COUNT, STAGGER } from "../components/home/motion.ts";
+import { dropOffset, easeInOutCubic, ENTER_DOLLY, ENTER_NAVIGATE, MOBILE_CABLE_COUNT, spring, STAGGER } from "../components/home/motion.ts";
 
 test("entrada com stagger, quique leve e duração menor no mobile", () => {
   assert.equal(STAGGER, 0.08);
@@ -18,11 +18,27 @@ test("entrada com stagger, quique leve e duração menor no mobile", () => {
   assert(dropOffset(0.4, 6, true) < dropOffset(0.4, 6, false));
 });
 
-test("primeiro toque mostra o grupo; o segundo navega, outro grupo rearma", () => {
-  assert.equal(activateTouch(null, "portfolio"), "preview");
-  assert.equal(activateTouch("portfolio", "portfolio"), "navigate");
-  assert.equal(activateTouch("portfolio", "sobre"), "preview");
+test("toda seção com destino tem um aparelho de entrada da própria seção", () => {
   assert.equal(SECTIONS.find((section) => section.id === "portfolio").href, "/portfolio");
+  for (const section of SECTIONS.filter((item) => item.href)) {
+    const item = OBJECTS.find((object) => object.id === ENTRY[section.id]);
+    assert(item, `${section.id}: sem aparelho de entrada`);
+    assert.equal(item.section, section.id);
+  }
+  // A página só troca depois que a câmera chegou na tela.
+  assert(ENTER_NAVIGATE >= ENTER_DOLLY * 1000);
+});
+
+test("mola assenta no alvo com respiro e a curva de entrada vai de 0 a 1", () => {
+  const state = { x: 0, v: 0 };
+  let peak = 0;
+  for (let i = 0; i < 240; i++) peak = Math.max(peak, spring(state, 1, 1 / 60, 38, 9));
+  assert(peak > 1 && peak < 1.25, "pequeno overshoot");
+  assert(Math.abs(state.x - 1) < 1e-3);
+  assert(Number.isFinite(spring({ x: 0, v: 0 }, 1, 5)), "dt grande é limitado");
+  assert.equal(easeInOutCubic(-1), 0);
+  assert.equal(easeInOutCubic(0.5), 0.5);
+  assert.equal(easeInOutCubic(2), 1);
 });
 
 test("cabos ligados a aparelhos existentes, com 32 fios também no mobile", () => {

@@ -1,10 +1,9 @@
 "use client";
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Clone, ContactShadows, Outlines, PointMaterial, useGLTF, useTexture } from "@react-three/drei";
+import { Clone, ContactShadows, PointMaterial, useGLTF, useTexture } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
-import { clone as cloneSkeleton } from "three/examples/jsm/utils/SkeletonUtils.js";
 import { hardware, blackCasing } from "@/components/home/hardware";
 import { screenGeometry } from "@/components/home/screen-geometry";
 import { usePalette, useScreenTexture, type Palette } from "@/components/home/scene-textures";
@@ -12,7 +11,7 @@ import { STATIONS, cameraPose, type AboutId } from "./about-data";
 
 type Props = {
   active: AboutId | null; mobile: boolean; reduced: boolean; paused: boolean; exiting: boolean;
-  yaw: number; avatarHover: boolean; avatarImage: string | null; hasModel: boolean;
+  yaw: number; avatarHover: boolean; avatarImage: string | null;
   anchors: RefObject<Partial<Record<AboutId, HTMLLIElement>>>;
   eventSource: RefObject<HTMLDivElement | null>;
   onHover: (id: AboutId | null) => void; onSelect: (id: AboutId) => void;
@@ -54,48 +53,15 @@ function Hardware({ kind, texture }: { kind: "panel" | "rack"; texture: THREE.Te
   return <primitive object={prepared.object} dispose={null} />;
 }
 
-function ModelAvatar({ lit }: { lit: boolean }) {
-  const { scene } = useGLTF("/models/felipe.glb", false, true);
-  const object = useMemo(() => {
-    const clone = cloneSkeleton(scene);
-    const bounds = new THREE.Box3().setFromObject(clone);
-    const center = bounds.getCenter(new THREE.Vector3());
-    const size = bounds.getSize(new THREE.Vector3());
-    const wrapper = new THREE.Group();
-    clone.position.sub(center);
-    wrapper.scale.setScalar(2.5 / Math.max(size.x, size.y, size.z));
-    wrapper.add(clone);
-    return wrapper;
-  }, [scene]);
-  return <Clone object={object} dispose={null} inject={(child) =>
-    child instanceof THREE.Mesh ? <Outlines visible={lit} color="#bc0319" thickness={2} /> : null
-  } />;
-}
-
-function SpriteAvatar({ url, lit }: { url: string; lit: boolean }) {
+function SpriteAvatar({ url }: { url: string }) {
   const texture = useTexture(url);
   useEffect(() => { texture.colorSpace = THREE.SRGBColorSpace; texture.needsUpdate = true; }, [texture]);
   const image = texture.image as HTMLImageElement;
   const aspect = image.width / image.height;
   const height = Math.min(2.5, 2.3 / aspect);
-  const uniforms = useMemo(() => ({
-    image: { value: texture }, edge: { value: new THREE.Vector2(2 / image.width, 2 / image.height) },
-    lit: { value: lit ? 1 : 0 }, red: { value: new THREE.Color("#bc0319") }
-  }), [texture, image.width, image.height, lit]);
   return <mesh>
     <planeGeometry args={[height * aspect, height]} />
-    <shaderMaterial transparent side={THREE.DoubleSide} depthWrite={false} uniforms={uniforms}
-      vertexShader="varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }"
-      fragmentShader={`uniform sampler2D image; uniform vec2 edge; uniform float lit; uniform vec3 red; varying vec2 vUv;
-        void main() {
-          vec4 pixel = texture2D(image, vUv);
-          float outline = 0.0;
-          for(int x = -1; x <= 1; x++) for(int y = -1; y <= 1; y++)
-            outline = max(outline, texture2D(image, vUv + vec2(float(x), float(y)) * edge).a);
-          gl_FragColor = mix(vec4(red, outline * lit), pixel, step(0.1, pixel.a));
-          #include <tonemapping_fragment>
-          #include <colorspace_fragment>
-        }`} />
+    <meshBasicMaterial map={texture} transparent alphaTest={0.1} side={THREE.DoubleSide} depthWrite={false} toneMapped={false} />
   </mesh>;
 }
 
@@ -156,6 +122,7 @@ function Stage(props: Props & { palette: Palette }) {
   const avatar = useRef<THREE.Group>(null);
   const elapsed = useRef(0);
   const exit = useRef(0);
+  const hover = useRef(0);
   const projection = useMemo(() => new THREE.Vector3(), []);
   const texture = useScreenTexture();
   const logo = useTexture("/logo-red.png");
@@ -183,8 +150,10 @@ function Stage(props: Props & { palette: Palette }) {
       const target = props.yaw + (moving && !props.mobile ? pointer.x * 0.16 : 0);
       avatar.current.rotation.y = moving ? THREE.MathUtils.damp(avatar.current.rotation.y, target, 7, dt) : target;
       if (!props.paused || props.reduced) {
+        // Hover no avatar: cresce um pouco no lugar do antigo contorno vermelho.
+        hover.current = moving ? THREE.MathUtils.damp(hover.current, props.avatarHover ? 1 : 0, 10, dt) : 0;
         avatar.current.rotation.x = moving && !props.mobile ? -pointer.y * 0.045 : 0;
-        avatar.current.scale.setScalar(moving ? 1 + Math.sin(elapsed.current * 1.4) * 0.007 : 1);
+        avatar.current.scale.setScalar((moving ? 1 + Math.sin(elapsed.current * 1.4) * 0.007 : 1) * (1 + hover.current * 0.035));
       }
     }
     if (!props.mobile) for (const station of STATIONS) {
@@ -213,7 +182,7 @@ function Stage(props: Props & { palette: Palette }) {
       <mesh position={[0, 0.65, 0.606]}><planeGeometry args={[0.65, 0.65]} /><meshBasicMaterial map={logo} transparent toneMapped={false} /></mesh>
     </group>
     <group ref={avatar} position={[0, 2.45, 0]}>
-      {props.hasModel ? <ModelAvatar lit={props.avatarHover} /> : props.avatarImage ? <SpriteAvatar url={props.avatarImage} lit={props.avatarHover} /> : null}
+      {props.avatarImage ? <SpriteAvatar url={props.avatarImage} /> : null}
     </group>
     {[-1, 1].map((side) => <group key={side} position={[side * (props.mobile ? 2.3 : 3.4), 0, -2]} scale={3.7} rotation-y={side * -0.12}>
       <Hardware kind="rack" texture={texture} />

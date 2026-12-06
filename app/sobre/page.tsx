@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import Image from "next/image";
-import { existsSync } from "node:fs";
-import path from "node:path";
 import { About } from "@/components/about/About";
 import { getImageSize } from "@/lib/image-size";
 import "@/components/about/about.css";
@@ -16,9 +14,8 @@ export const metadata: Metadata = {
 
 export default function AboutPage() {
   const logo = getImageSize("/logo-red.png");
-  const hasModel = existsSync(path.join(process.cwd(), "public/models/felipe.glb"));
-  const hasImage = existsSync(path.join(process.cwd(), "public/avatar/avatar-1.png"));
-  return <About hasModel={hasModel} avatarImage={hasImage ? "/avatar/avatar-1.png" : null}
+  // Foto real do Felipe (recorte quadrado de public/eu.jpg); nada de avatar gerado por IA.
+  return <About avatarImage="/avatar-foto.jpg"
     brand={<Image src="/logo-red.png" alt="Made by Felipe" width={logo.width} height={logo.height}
       sizes="(max-width: 860px) 120px, 155px" priority />} />;
 }

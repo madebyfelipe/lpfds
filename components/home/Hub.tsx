@@ -1,12 +1,12 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
 import { HubHeader } from "./HubHeader";
 import { SceneBoundary, temWebGL } from "./SceneBoundary";
-import { SECTIONS, objectsOf, sectionOf, type SectionId } from "./hub-data";
+import { ENTRY, SECTIONS, objectsOf, sectionOf, type SectionId } from "./hub-data";
 import { SceneStill } from "./SceneStill";
-import { activateTouch, EXIT_DURATION } from "./motion";
+import { ENTER_KEY, ENTER_NAVIGATE, FADE_DURATION, magnet, RETURN_KEY, unmagnet } from "./motion";
 
 // A cena só entra no cliente e depois da primeira pintura: o menu em HTML
 // já está na tela e funciona sozinho; o 3D chega por cima.
@@ -19,8 +19,6 @@ export function Hub({ brand }: { brand: ReactNode }) {
   const [sceneActive, setSceneActive] = useState<SectionId | null>(null);
   const [menuActive, setMenuActive] = useState<SectionId | null>(null);
   const [focused, setFocused] = useState<SectionId | null>(null);
-  const active = menuActive ?? sceneActive ?? focused;
-  const links = useRef<Partial<Record<SectionId, HTMLAnchorElement>>>({});
   const [mode, setMode] = useState<"html" | "3d" | "fallback">("html");
   const [ready, setReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
@@ -28,19 +26,32 @@ export function Hub({ brand }: { brand: ReactNode }) {
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(true);
   const [visible, setVisible] = useState(true);
-  const [exiting, setExiting] = useState<SectionId | null>(null);
-  const armed = useRef<SectionId | null>(null);
+  // "screen": a câmera entra no aparelho `target`; "fade": fallback HTML/CSS.
+  const [exiting, setExiting] = useState<{ kind: "screen" | "fade"; section: SectionId; target: string } | null>(null);
+  const [returnFrom, setReturnFrom] = useState<string | null>(null);
+  const active = exiting?.section ?? menuActive ?? sceneActive ?? focused;
   const pending = useRef(false);
   const exitTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    // Voltando de uma seção: a cena começa dentro do aparelho e recua.
+    try {
+      const from = sessionStorage.getItem(RETURN_KEY);
+      sessionStorage.removeItem(RETURN_KEY);
+      setReturnFrom(from);
+    } catch { /* sessionStorage bloqueado: entra normal. */ }
     const viewport = matchMedia("(max-width: 860px)");
-    const sync = () => { setMobile(viewport.matches); armed.current = null; };
+    const sync = () => setMobile(viewport.matches);
     sync();
     viewport.addEventListener("change", sync);
     let inView = true;
     const update = () => setVisible(inView && !document.hidden);
-    const restore = () => { pending.current = false; setExiting(null); };
+    // bfcache: a página volta parada dentro da tela; soltar o estado faz a câmera recuar.
+    const restore = () => {
+      pending.current = false;
+      setExiting(null);
+      try { sessionStorage.removeItem(RETURN_KEY); sessionStorage.removeItem(ENTER_KEY); } catch { /* ignore */ }
+    };
     const observer = new IntersectionObserver(([entry]) => { inView = entry.isIntersecting; update(); });
     if (hubRef.current) observer.observe(hubRef.current);
     document.addEventListener("visibilitychange", update);
@@ -76,34 +87,42 @@ export function Hub({ brand }: { brand: ReactNode }) {
     };
   }, []);
 
-  const navigate = useCallback((event: MouseEvent<HTMLAnchorElement>, id: SectionId) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    if (mode !== "3d" || !ready || reducedMotion) return;
-    event.preventDefault();
-    if (pending.current) return;
+  /** Entra na seção: câmera até a tela com WebGL; fade curto sem WebGL ou com reduced-motion. */
+  const enter = useCallback((id: SectionId, objectId?: string) => {
+    const href = sectionOf(id).href;
+    if (!href || pending.current) return;
     pending.current = true;
-    setExiting(id);
-    const href = sectionOf(id).href!;
+    const screen = mode === "3d" && ready && !reducedMotion;
+    const target = objectId ?? ENTRY[id] ?? objectsOf(id)[0]?.id ?? "";
+    const hash = href.startsWith("#");
+    setExiting({ kind: screen ? "screen" : "fade", section: id, target });
+    try {
+      if (!hash) sessionStorage.setItem(ENTER_KEY, screen ? "screen" : "fade");
+      if (!hash && screen) sessionStorage.setItem(RETURN_KEY, target);
+    } catch { /* sem sessionStorage a página seguinte só não anima. */ }
     exitTimer.current = setTimeout(() => {
-      window.location.assign(href);
-      // Hash navigation keeps this component mounted.
-      if (href.startsWith("#")) {
-        setExiting(null);
-        pending.current = false;
-        document.querySelector<HTMLElement>(href)?.focus({ preventScroll: true });
-      }
-    }, EXIT_DURATION);
+      if (!hash) { window.location.assign(href); return; }
+      // Hash mantém o componente montado: pula sem rolagem suave e solta a cena (a câmera recua).
+      const section = document.querySelector<HTMLElement>(href);
+      section?.scrollIntoView({ behavior: "instant", block: "start" });
+      history.pushState(null, "", href);
+      section?.focus({ preventScroll: true });
+      setExiting(null);
+      pending.current = false;
+    }, screen ? ENTER_NAVIGATE : FADE_DURATION);
   }, [mode, ready, reducedMotion]);
 
-  const go = useCallback((id: SectionId, touch: boolean) => {
-    if (touch && activateTouch(armed.current, id) === "preview") {
-      armed.current = id;
-      setMenuActive(null);
-      setSceneActive(id);
-      return;
-    }
-    links.current[id]?.click();
-  }, []);
+  const navigate = useCallback((event: MouseEvent<HTMLAnchorElement>, id: SectionId) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    enter(id);
+  }, [enter]);
+
+  // Clique ou toque num aparelho entra direto nele; seção sem destino só acende.
+  const select = useCallback((id: SectionId, objectId: string) => {
+    if (sectionOf(id).href) enter(id, objectId);
+    else { setMenuActive(null); setSceneActive(id); }
+  }, [enter]);
 
   const onReady = useCallback(() => setReady(true), []);
   const onFail = useCallback(() => setMode("fallback"), []);
@@ -116,7 +135,7 @@ export function Hub({ brand }: { brand: ReactNode }) {
   }, [active]);
 
   return (
-    <section ref={hubRef} className="hub" data-active={active ?? undefined} data-exiting={exiting ? "true" : undefined}
+    <section ref={hubRef} className="hub" data-active={active ?? undefined} data-exiting={exiting?.kind}
       data-pointer={active && !DISABLED.has(active) && mode === "3d" ? "true" : "false"} aria-labelledby="hub-title">
       <div className="hub__scene" data-mode={mode} data-ready={ready ? "true" : "false"}
         onPointerLeave={(event) => { if (event.pointerType !== "touch") setSceneActive(null); }}>
@@ -129,10 +148,11 @@ export function Hub({ brand }: { brand: ReactNode }) {
               reducedMotion={reducedMotion}
               mobile={mobile}
               paused={paused || !visible}
-              exiting={exiting}
+              exiting={exiting?.kind === "screen" ? exiting.target : null}
+              returnFrom={returnFrom}
               eventSource={hubRef}
               onHover={onHover}
-              onSelect={go}
+              onSelect={select}
               onReady={onReady}
               onFail={onFail}
             />
@@ -152,14 +172,16 @@ export function Hub({ brand }: { brand: ReactNode }) {
 
         <nav className="hub__menu" aria-label="Design e direção de arte">
           <ul>
-            {SECTIONS.map((s) => {
+            {SECTIONS.map((s, index) => {
               const nomes = [...new Set(objectsOf(s.id).map((o) => o.name))].join(" · ");
               const lit = active === s.id;
+              const order = { "--i": index } as CSSProperties;
               if (!s.href) {
                 return (
-                  <li key={s.id}>
+                  <li key={s.id} style={order}>
                     <span className="hub-item hub-item--off" aria-disabled="true" data-lit={lit ? "true" : undefined}
-                      onPointerEnter={() => setMenuActive(s.id)} onPointerLeave={() => setMenuActive(null)}>
+                      onPointerEnter={() => setMenuActive(s.id)} onPointerLeave={(event) => { setMenuActive(null); unmagnet(event); }}
+                      onPointerMove={magnet}>
                       <span className="hub-item__word">{s.label}</span>
                       {/* TODO(copy): "em breve" provisório. */}
                       <span className="hub-item__meta label">Em breve</span>
@@ -168,15 +190,15 @@ export function Hub({ brand }: { brand: ReactNode }) {
                 );
               }
               return (
-                <li key={s.id}>
+                <li key={s.id} style={order}>
                   <a
                     className="hub-item"
-                    ref={(element) => { links.current[s.id] = element ?? undefined; }}
                     href={s.href}
                     onClick={(event) => navigate(event, s.id)}
                     data-lit={lit ? "true" : undefined}
                     onPointerEnter={() => { setSceneActive(null); setMenuActive(s.id); }}
-                    onPointerLeave={() => setMenuActive(null)}
+                    onPointerLeave={(event) => { setMenuActive(null); unmagnet(event); }}
+                    onPointerMove={magnet}
                     onFocus={() => setFocused(s.id)}
                     onBlur={() => setFocused(null)}
                   >
@@ -193,6 +215,9 @@ export function Hub({ brand }: { brand: ReactNode }) {
       <p className="hub__caption label" aria-hidden="true">
         {legenda}
       </p>
+      {/* A tela que acabou de encher o quadro: varredura de CRT antes da troca de página. */}
+      <div className="hub__crt" aria-hidden="true" />
+
       <div className="hub__player" role="group" aria-label="Controles da cena">
         <button type="button" aria-label={paused ? "Retomar animações" : "Pausar animações"}
           aria-pressed={paused} onClick={() => setPaused((value) => !value)}>

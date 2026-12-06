@@ -1,13 +1,13 @@
 "use client";
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from "@react-three/fiber";
-import { Clone, ContactShadows, Outlines, PointMaterial, useGLTF } from "@react-three/drei";
+import { Clone, ContactShadows, PointMaterial, useGLTF } from "@react-three/drei";
 import { createContext, Suspense, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { CABLES, OBJECTS, RUBBLE, type HubObject, type SectionId } from "./hub-data";
 import { screenGeometry } from "./screen-geometry";
 import { blackCasing, hardware, screenMaterial } from "./hardware";
-import { dropOffset, MOBILE_CABLE_COUNT } from "./motion";
+import { dropOffset, easeInOutCubic, ENTER_DOLLY, MOBILE_CABLE_COUNT, spring } from "./motion";
 import { usePalette, useScreenTexture, type Palette } from "./scene-textures";
 
 type SceneProps = {
@@ -16,19 +16,23 @@ type SceneProps = {
   reducedMotion: boolean;
   mobile: boolean;
   paused: boolean;
-  exiting: SectionId | null;
+  /** Id do aparelho em que a câmera está entrando. */
+  exiting: string | null;
+  /** Volta de uma seção: começa dentro deste aparelho e recua. */
+  returnFrom: string | null;
   eventSource: React.RefObject<HTMLElement | null>;
   onHover: (id: SectionId | null) => void;
-  onSelect: (id: SectionId, touch: boolean) => void;
+  onSelect: (id: SectionId, objectId: string) => void;
   onReady: () => void;
   onFail: () => void;
 };
 
-function createMotion() {
+function createMotion(returnFrom: string | null) {
   return {
-    time: { value: 0 }, elapsed: 0, reduced: false, paused: false, mobile: false,
+    // Na volta, a pilha já está assentada: pula a queda e parte de dentro da tela.
+    time: { value: 0 }, elapsed: returnFrom ? 3 : 0, reduced: false, paused: false, mobile: false,
     pieces: new Map<string, THREE.Group>(), orbit: new THREE.Vector2(), dragged: false,
-    touch: false, exit: null as SectionId | null, exitProgress: 0
+    touch: false, exit: null as string | null, focus: returnFrom, exitProgress: returnFrom ? 1 : 0
   };
 }
 const Motion = createContext<ReturnType<typeof createMotion>>(null!);
@@ -74,8 +78,13 @@ function Clock({ eventSource }: Pick<SceneProps, "eventSource">) {
     };
   }, [gl, motion, eventSource]);
   useFrame((_, delta) => {
-    if (motion.exit && !motion.reduced) motion.exitProgress = Math.min(1, motion.exitProgress + Math.min(delta, 0.05) / 0.52);
-    else motion.exitProgress = 0;
+    const dt = Math.min(delta, 0.05);
+    // Avança até a tela na entrada; recua sozinho na volta (bfcache ou retorno de seção).
+    if (motion.reduced) motion.exitProgress = 0;
+    else if (motion.exit) {
+      motion.focus = motion.exit;
+      motion.exitProgress = Math.min(1, motion.exitProgress + dt / ENTER_DOLLY);
+    } else motion.exitProgress = Math.max(0, motion.exitProgress - dt / 0.85);
     if (motion.reduced || motion.paused) return;
     motion.elapsed += Math.min(delta, 0.05);
     motion.time.value = motion.elapsed;
@@ -107,10 +116,9 @@ function neutralize(material: THREE.MeshStandardMaterial, gray: boolean, gain: n
   material.customProgramCacheKey = () => "mbf-neutral";
 }
 
-function Model({ model, texture, active, disabled, onHover, onSelect, outline }: {
+function Model({ model, texture, active, disabled, onHover, onSelect }: {
   model: string;
   texture: THREE.Texture;
-  outline: string;
 } & Pick<SceneProps, "active" | "disabled" | "onHover" | "onSelect">) {
   const motion = useContext(Motion);
   const { scene } = useGLTF(model, false, true);
@@ -169,36 +177,35 @@ function Model({ model, texture, active, disabled, onHover, onSelect, outline }:
   return items.map((item) => (
     <Piece key={item.id} item={item} object={prepared.object}
       lit={active === item.section} inert={disabled.has(item.section)}
-      outline={outline} onHover={onHover} onSelect={onSelect} />
+      onHover={onHover} onSelect={onSelect} />
   ));
 }
 
-function Hardware({ kind, texture, ...props }: { kind: "panel" | "rack"; texture: THREE.Texture } & Pick<SceneProps, "active" | "disabled" | "onHover" | "onSelect"> & { outline: string }) {
+function Hardware({ kind, texture, ...props }: { kind: "panel" | "rack"; texture: THREE.Texture } & Pick<SceneProps, "active" | "disabled" | "onHover" | "onSelect">) {
   const motion = useContext(Motion);
   const prepared = useMemo(() => hardware(kind, texture, motion.time), [kind, texture, motion]);
   useEffect(() => () => prepared.dispose(), [prepared]);
   return OBJECTS.filter((item) => item.model === kind).map((item) => (
     <Piece key={item.id} item={item} object={prepared.object} lit={props.active === item.section}
-      inert={props.disabled.has(item.section)} outline={props.outline} onHover={props.onHover} onSelect={props.onSelect} />
+      inert={props.disabled.has(item.section)} onHover={props.onHover} onSelect={props.onSelect} />
   ));
 }
 
-function Piece({ item, object, lit, inert, outline, onHover, onSelect }: {
+function Piece({ item, object, lit, inert, onHover, onSelect }: {
   item: HubObject;
   object: THREE.Group;
   lit: boolean;
   inert: boolean;
-  outline: string;
 } & Pick<SceneProps, "onHover" | "onSelect">) {
   const motion = useContext(Motion);
   const root = useRef<THREE.Group>(null);
-  const lift = useRef(0);
+  const springs = useMemo(() => ({ lift: { x: 0, v: 0 }, lean: { x: 0, v: 0 }, tilt: { x: 0, v: 0 } }), []);
   const index = OBJECTS.indexOf(item);
   useLayoutEffect(() => {
     if (root.current) motion.pieces.set(item.id, root.current);
     return () => { motion.pieces.delete(item.id); };
   }, [item.id, motion]);
-  useFrame((_, delta) => {
+  useFrame(({ pointer }, delta) => {
     if (!root.current) return;
     if (motion.reduced) {
       root.current.position.set(...item.position);
@@ -206,10 +213,19 @@ function Piece({ item, object, lit, inert, outline, onHover, onSelect }: {
       return;
     }
     if (motion.paused) return;
-    lift.current = THREE.MathUtils.damp(lift.current, lit ? 1 : 0, 8, Math.min(delta, 0.05));
-    root.current.position.y = item.position[1] + dropOffset(motion.elapsed, index, motion.mobile) + lift.current * 0.13;
-    root.current.rotation.y = lift.current * 0.045;
-    root.current.rotation.z = lift.current * -0.018;
+    // Aceso: sobe com um leve quique e se inclina para o cursor.
+    const lift = spring(springs.lift, lit ? 1 : 0, delta, 160, 15);
+    const follow = lit && !motion.mobile;
+    const lean = spring(springs.lean, follow ? pointer.x : 0, delta, 50, 11);
+    const tilt = spring(springs.tilt, follow ? pointer.y : 0, delta, 50, 11);
+    // Respiração depois da queda; amplitude de ~1% da peça para não descolar a pilha.
+    const settle = THREE.MathUtils.clamp(motion.elapsed - 1.4 - index * 0.08, 0, 1);
+    const phase = motion.elapsed * 0.9 + index * 1.7;
+    root.current.position.y = item.position[1] + dropOffset(motion.elapsed, index, motion.mobile)
+      + lift * 0.13 + Math.sin(phase) * 0.011 * settle;
+    root.current.rotation.x = -tilt * 0.035;
+    root.current.rotation.y = lift * 0.045 + lean * 0.09;
+    root.current.rotation.z = lift * -0.018 + Math.sin(phase * 0.8) * 0.005 * settle;
     root.current.updateMatrixWorld(true);
   }, -2);
   const support = useMemo(() => {
@@ -223,16 +239,14 @@ function Piece({ item, object, lit, inert, outline, onHover, onSelect }: {
   const handlers = {
     onPointerOver: (event: ThreeEvent<PointerEvent>) => { event.stopPropagation(); if (event.pointerType === "mouse") onHover(item.section); },
     onPointerOut: (event: ThreeEvent<PointerEvent>) => { event.stopPropagation(); if (event.pointerType === "mouse") onHover(null); },
-    onClick: (event: ThreeEvent<MouseEvent>) => { event.stopPropagation(); if (!motion.dragged && (motion.touch || !inert)) onSelect(item.section, motion.touch); }
+    onClick: (event: ThreeEvent<MouseEvent>) => { event.stopPropagation(); if (!motion.dragged && (motion.touch || !inert)) onSelect(item.section, item.id); }
   };
 
   return (
     <group ref={root} position={item.position} {...handlers}>
       <group position-y={support}>
         <group rotation={item.rotation} scale={(item.stretch ?? [1, 1, 1]).map((n) => n * item.size) as [number, number, number]}>
-          <Clone object={object} dispose={null} inject={(child) =>
-            child instanceof THREE.Mesh ? <Outlines visible={lit} color={outline} thickness={2.5} /> : null
-          } />
+          <Clone object={object} dispose={null} />
         </group>
       </group>
     </group>
@@ -245,7 +259,8 @@ function Cables({ palette }: { palette: Palette }) {
     const geometry = new THREE.TubeGeometry(
       new THREE.CatmullRomCurve3(cable.points.map((point) => new THREE.Vector3(...point)), false, "centripetal"),
       motion.mobile ? 48 : 80, cable.radius, 4, false);
-    const material = new THREE.MeshStandardMaterial({ color: palette[cable.tone], roughness: 0.72 });
+    // Transparente só para sumir na entrada no monitor (os fios passariam na frente da tela).
+    const material = new THREE.MeshStandardMaterial({ color: palette[cable.tone], roughness: 0.72, transparent: true });
     const item = OBJECTS.find((object) => object.id === cable.objectId)!;
     const end = new THREE.Vector3(...cable.points[cable.points.length - 1]);
     const local = end.clone().sub(new THREE.Vector3(...item.position));
@@ -270,8 +285,11 @@ function Cables({ palette }: { palette: Palette }) {
   }), [motion, motion.mobile, palette]);
   useEffect(() => () => cables.forEach(({ geometry, material }) => { geometry.dispose(); material.dispose(); }), [cables]);
   useFrame(() => {
+    const fade = 1 - THREE.MathUtils.clamp((motion.exitProgress - 0.3) / 0.35, 0, 1);
     for (let i = 0; i < cables.length; i++) {
       const cable = cables[i];
+      cable.material.opacity = fade;
+      cable.material.visible = fade > 0;
       const piece = motion.pieces.get(cable.cable.objectId);
       if (piece) cable.shift.value.copy(cable.local).applyMatrix4(piece.matrixWorld).sub(cable.end);
       cable.intro.value = motion.reduced ? 1 : 1 - Math.pow(1 - Math.min(1, Math.max(0, (motion.elapsed - i * 0.012) / (motion.mobile ? 0.6 : 1.15))), 3);
@@ -324,7 +342,38 @@ function Rig({ stack, reducedMotion, fog }: {
   const aim = useRef(new THREE.Vector3());
   const destination = useRef(new THREE.Vector3());
   const bounds = useRef<THREE.Box3 | null>(null);
+  const offset = useRef({ x: 0, y: 0, applied: -1 });
+  const springs = useMemo(() => ({ x: { x: 0, v: 0 }, y: { x: 0, v: 0 } }), []);
+  const entry = useMemo(() => ({ id: null as string | null, position: new THREE.Vector3(), aim: new THREE.Vector3() }), []);
   const motion = useContext(Motion);
+
+  /** Posição a uma distância em que a tela do aparelho cobre o quadro inteiro. */
+  function entryPose(id: string) {
+    const piece = motion.pieces.get(id);
+    const item = OBJECTS.find((object) => object.id === id);
+    const inner = piece?.children[0]?.children[0];
+    if (!piece || !item || !inner) return false;
+    piece.updateWorldMatrix(true, true);
+    const box = new THREE.Box3().setFromObject(piece);
+    const dims = box.getSize(new THREE.Vector3());
+    const normal = new THREE.Vector3(0, 0, 1).applyQuaternion(inner.getWorldQuaternion(new THREE.Quaternion()));
+    // Peças baixas (teclado, console) são vistas de cima.
+    if (dims.y < dims.x * 0.45) normal.y += 1.1;
+    normal.y = Math.max(normal.y, 0.05);
+    normal.normalize();
+    const center = box.getCenter(new THREE.Vector3());
+    if (dims.y >= dims.x * 0.45) center.y = box.min.y + dims.y * (item.model === "rack" ? 0.62 : 0.56);
+    // Fração da largura ocupada pela tela (vidro do CRT, painel plano, frente do rack).
+    const screenW = item.size * (item.model === "panel" ? 0.85 : item.model === "rack" ? 0.3 : 0.6);
+    const screenH = screenW * 0.72;
+    const half = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
+    const fill = Math.min(screenH / 2 / half, screenW / 2 / (half * camera.aspect)) * 0.76;
+    const depth = Math.abs(normal.x) * dims.x / 2 + Math.abs(normal.y) * dims.y / 2 + Math.abs(normal.z) * dims.z / 2;
+    entry.position.copy(center).addScaledVector(normal, Math.max(0.25, depth + fill));
+    entry.aim.copy(center);
+    entry.id = id;
+    return true;
+  }
   useLayoutEffect(() => {
     if (!stack.current) return;
     stack.current.updateWorldMatrix(true, true);
@@ -360,43 +409,78 @@ function Rig({ stack, reducedMotion, fog }: {
     aim.current.copy(look.current);
     aim.current.y -= intro * 1.3;
     camera.lookAt(aim.current);
-    camera.setViewOffset(size.width, size.height, wide ? -size.width * 0.16 : size.width * 0.1, -size.height * 0.09, size.width, size.height);
+    offset.current = { x: wide ? -size.width * 0.16 : size.width * 0.1, y: -size.height * 0.09, applied: 0 };
+    camera.setViewOffset(size.width, size.height, offset.current.x, offset.current.y, size.width, size.height);
     camera.updateProjectionMatrix();
     scene.fog = new THREE.Fog(fog, distance * 1.12, distance * 2.8);
+    entry.id = null;
     invalidate();
     return () => { scene.fog = null; };
-  }, [camera, size.width, size.height, stack, scene, fog, invalidate, reducedMotion, motion, motion.mobile]);
+  }, [camera, size.width, size.height, stack, scene, fog, invalidate, reducedMotion, motion, motion.mobile, entry]);
   useFrame((_, delta) => {
-    if (reducedMotion || (motion.paused && !motion.exit)) return;
-    const dt = Math.min(delta, 0.05);
+    const transit = motion.exitProgress > 0;
+    if (reducedMotion || (motion.paused && !motion.exit && !transit)) return;
     const intro = Math.pow(1 - Math.min(1, motion.elapsed / (motion.mobile ? 0.85 : 1.6)), 3);
-    const horizontal = motion.mobile ? motion.orbit.x : pointer.x * 0.35;
-    const vertical = motion.mobile ? motion.orbit.y : pointer.y * 0.16;
+    // Mola levemente subamortecida: a câmera acompanha o cursor e assenta com um respiro.
+    const x = spring(springs.x, motion.mobile ? motion.orbit.x : pointer.x * 0.42, delta, 38, 9);
+    const y = spring(springs.y, motion.mobile ? motion.orbit.y : pointer.y * 0.2, delta, 38, 9);
     destination.current.copy(base.current);
-    destination.current.x += horizontal + Math.sin(motion.elapsed * 0.27) * 0.045;
-    destination.current.y += vertical + Math.sin(motion.elapsed * 0.38) * 0.035 - intro * 2.2;
+    destination.current.x += x + Math.sin(motion.elapsed * 0.27) * 0.045;
+    destination.current.y += y + Math.sin(motion.elapsed * 0.38) * 0.035 - intro * 2.2;
     aim.current.copy(look.current);
     aim.current.y -= intro * 1.3;
-    if (motion.exit) {
-      let count = 0;
-      aim.current.set(0, 0, 0);
-      for (const item of OBJECTS) {
-        if (item.section !== motion.exit) continue;
-        const piece = motion.pieces.get(item.id);
-        if (!piece) continue;
-        aim.current.add(piece.position);
-        aim.current.y += item.size * 0.45;
-        count++;
-      }
-      if (count) aim.current.multiplyScalar(1 / count);
-      else aim.current.copy(look.current);
-      const progress = 1 - Math.pow(1 - motion.exitProgress, 3);
-      destination.current.lerp(aim.current, progress * 0.72);
+    const p = transit && motion.focus && (entry.id === motion.focus || entryPose(motion.focus)) ? easeInOutCubic(motion.exitProgress) : 0;
+    if (p > 0) {
+      // Distância interpolada em escala log: a tela cresce em ritmo constante em vez de saltar no fim.
+      const from = destination.current.distanceTo(entry.aim);
+      const to = entry.position.distanceTo(entry.aim);
+      const k = from > to ? (from - from * Math.pow(to / from, p)) / (from - to) : p;
+      destination.current.lerp(entry.position, k);
+      aim.current.lerp(entry.aim, p);
     }
-    camera.position.lerp(destination.current, 1 - Math.exp(-4 * dt));
+    camera.position.copy(destination.current);
     camera.lookAt(aim.current);
+    // Inclinação lateral pequena, some quando a câmera entra na tela.
+    camera.rotateZ(-x * 0.04 * (1 - p));
+    // O enquadramento deslocado para a direita volta ao centro: a tela termina no meio do quadro.
+    const keep = 1 - p;
+    if (Math.abs(keep - offset.current.applied) > 1e-4) {
+      offset.current.applied = keep;
+      camera.setViewOffset(size.width, size.height, offset.current.x * keep, offset.current.y * keep, size.width, size.height);
+    }
   });
   return null;
+}
+
+/** Luz branca que segue o grupo aceso e o cursor: brilho no lugar de contorno. */
+function HoverLight({ active, color }: { active: SectionId | null; color: string }) {
+  const motion = useContext(Motion);
+  const light = useRef<THREE.PointLight>(null);
+  const target = useMemo(() => new THREE.Vector3(), []);
+  const glow = useMemo(() => ({ x: 0, v: 0 }), []);
+  useFrame(({ pointer }, delta) => {
+    if (!light.current) return;
+    const on = active && !motion.reduced && !motion.mobile && !motion.exit;
+    let count = 0;
+    target.set(0, 0, 0);
+    if (on) for (const item of OBJECTS) {
+      if (item.section !== active) continue;
+      const piece = motion.pieces.get(item.id);
+      if (!piece) continue;
+      target.add(piece.position);
+      target.y += item.size * 0.5;
+      count++;
+    }
+    if (count) {
+      target.multiplyScalar(1 / count);
+      target.x += pointer.x * 1.1;
+      target.y += pointer.y * 0.7;
+      target.z += 1.6;
+      light.current.position.lerp(target, 1 - Math.exp(-8 * Math.min(delta, 0.05)));
+    }
+    light.current.intensity = Math.max(0, spring(glow, count ? 16 : 0, delta, 60, 13));
+  });
+  return <pointLight ref={light} color={color} intensity={0} distance={7} decay={2} />;
 }
 
 function Stage(props: SceneProps & { palette: Palette }) {
@@ -408,10 +492,11 @@ function Stage(props: SceneProps & { palette: Palette }) {
       <Clock eventSource={props.eventSource} />
       <group ref={stack}>
         {(["panel", "rack"] as const).map((kind) => <Hardware key={kind} kind={kind} texture={texture}
-          outline={props.palette.red} active={props.active} disabled={props.disabled} onHover={props.onHover} onSelect={props.onSelect} />)}
-        {MODELS.map((model) => <Model key={model} model={model} texture={texture} outline={props.palette.red}
+          active={props.active} disabled={props.disabled} onHover={props.onHover} onSelect={props.onSelect} />)}
+        {MODELS.map((model) => <Model key={model} model={model} texture={texture}
           active={props.active} disabled={props.disabled} onHover={props.onHover} onSelect={props.onSelect} />)}
       </group>
+      <HoverLight active={props.active} color={props.palette.screen} />
       <Cables palette={props.palette} />
       {RUBBLE.map((rock, i) => (
         <mesh key={i} position={rock.position} rotation={rock.rotation} raycast={() => null}>
@@ -429,7 +514,7 @@ function Stage(props: SceneProps & { palette: Palette }) {
 
 export default function Scene(props: SceneProps) {
   const palette = usePalette();
-  const [motion] = useState(createMotion);
+  const [motion] = useState(() => createMotion(props.reducedMotion ? null : props.returnFrom));
   motion.reduced = props.reducedMotion;
   motion.paused = props.paused;
   motion.mobile = props.mobile;

@@ -43,8 +43,9 @@ export const viewport: Viewport = {
 };
 
 // Tema aplicado antes da pintura (sem piscar no claro). Escolha salva vence;
-// sem escolha, segue o sistema.
-const temaAntesDaPintura = `try{var t=localStorage.getItem("mbf-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}`;
+// sem escolha, segue o sistema. Também lê a transição de entrada deixada pela
+// home ("screen" ou "fade", ver components/home/motion.ts) e a consome.
+const temaAntesDaPintura = `try{var t=localStorage.getItem("mbf-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}try{var e=sessionStorage.getItem("mbf-enter");if(e==="screen"||e==="fade"){document.documentElement.dataset.enter=e}sessionStorage.removeItem("mbf-enter")}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (

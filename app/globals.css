@@ -55,8 +55,17 @@
   --section-space: clamp(88px, 60px + 7vw, 176px);
   --nav-h: 64px;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Volta com um pequeno respiro, como uma mola amortecida. */
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
   --dur: 420ms;
   --dur-fast: 200ms;
+  --dur-fade: 180ms;
+  /* Linhas de varredura da tela (claras nos dois temas, como as telas da cena). */
+  --scanlines: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    color-mix(in srgb, var(--scene-ink) 7%, transparent) 2px 3px
+  );
 }
 
 :root[data-theme="dark"] {
@@ -458,17 +467,49 @@ html {
 
 .hub[data-pointer="true"] { cursor: pointer; }
 
+/* Fallback sem WebGL ou com reduced-motion: fade curto e só ele (vale também com reduced-motion). */
 .hub::after {
   content: "";
-  position: absolute;
+  position: fixed;
   inset: 0;
-  z-index: 10;
+  z-index: 60;
   pointer-events: none;
   background: var(--cream);
   opacity: 0;
-  transition: opacity 520ms ease-in;
+  transition: opacity var(--dur-fade) ease-out !important;
 }
-.hub[data-exiting="true"]::after { opacity: 1; }
+.hub[data-exiting="fade"]::after { opacity: 1; }
+
+/* Entrada no monitor: quando a tela já enche o quadro, a varredura acende e a página troca. */
+.hub__crt {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--scanlines), var(--scene-screen);
+  opacity: 0;
+  transition: opacity 520ms var(--ease-out);
+}
+.hub__crt::after {
+  content: "";
+  position: absolute;
+  inset: -20% 0 auto;
+  height: 20%;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--scene-ink) 6%, transparent), transparent);
+}
+/* Durante a entrada, o texto sai da frente e a câmera fica sozinha com a tela. */
+.hub > :not(.hub__scene, .hub__crt) { transition: opacity 360ms var(--ease-out); }
+.hub[data-exiting="screen"] > :not(.hub__scene, .hub__crt) { opacity: 0; }
+.hub[data-exiting="screen"] .hub__scene::after { opacity: 0; transition: opacity 360ms var(--ease-out); }
+
+.hub[data-exiting="screen"] .hub__crt {
+  opacity: 1;
+  transition: opacity 180ms ease-in 780ms;
+}
+.hub[data-exiting="screen"] .hub__crt::after { animation: crt-sweep 420ms linear 780ms infinite; }
+
+@keyframes crt-sweep { to { transform: translateY(700%); } }
 
 .hub__scene {
   position: absolute;
@@ -531,24 +572,30 @@ html {
   gap: 10px;
   color: var(--gray-700);
   font-weight: 500;
+  animation: rise 700ms var(--ease-out) 60ms backwards;
 }
 
 .hub__menu ul { display: grid; gap: 10px; }
 
+/* Entrada escalonada do menu, a partir de um estado já visível sem JS. */
+.hub__menu li { animation: rise 900ms var(--ease-out) backwards; animation-delay: calc(160ms + var(--i, 0) * 70ms); }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(0.6em); }
+}
+
+/* Título do menu: tipo sólido; o vermelho entra só como sublinhado do item aceso. */
 .hub-item {
   display: grid;
   gap: 5px;
   width: fit-content;
   max-width: 100%;
   min-height: 44px;
-  margin-left: -6px;
-  padding: 5px 6px;
-  border-radius: var(--radius);
-  outline: 1px solid transparent;
-  outline-offset: 2px;
+  padding: 5px 0;
   color: var(--black);
-  transition: outline-color var(--dur-fast) var(--ease-out);
 }
+
+.hub-item:focus-visible { outline: none; }
 
 .hub-item__word {
   font-size: clamp(40px, 4.05vw, 78px);
@@ -556,19 +603,43 @@ html {
   line-height: 1;
   letter-spacing: 0.025em;
   text-transform: uppercase;
+  padding-bottom: 0.08em;
+  background: linear-gradient(var(--red-ink), var(--red-ink)) 0 100% / 0 3px no-repeat;
+  /* Magnético: segue o cursor alguns pixels e volta com mola. */
+  transform: translate(calc(var(--mx, 0) * 16px), calc(var(--my, 0) * 8px));
+  transition:
+    background-size var(--dur) var(--ease-out),
+    transform 650ms var(--ease-spring);
 }
 
-.hub-item__meta { color: var(--gray-500); }
+.hub-item__meta {
+  color: var(--gray-500);
+  transition: color var(--dur-fast) var(--ease-out), transform var(--dur) var(--ease-out);
+}
 
-.hub-item[data-lit="true"],
-.hub-item[href]:hover,
-.hub-item:focus-visible {
-  outline-color: var(--red-ink);
+.hub-item[data-lit="true"] .hub-item__word,
+.hub-item:focus-visible .hub-item__word,
+.hub-item[aria-current="page"] .hub-item__word {
+  background-size: 100% 3px;
+}
+
+.hub-item[data-lit="true"] .hub-item__meta,
+.hub-item:focus-visible .hub-item__meta,
+.hub-item[aria-current="page"] .hub-item__meta {
+  color: var(--black);
+}
+
+@media (hover: hover) {
+  .hub-item[href]:hover .hub-item__word { background-size: 100% 3px; }
+  .hub-item[href]:hover .hub-item__meta { color: var(--black); transform: translateX(4px); }
 }
 
 .hub-item--off { color: var(--gray-500); }
-.hub-item--off .hub-item__word { font-size: clamp(28px, 2.6vw, 48px); }
-.hub-item--off[data-lit="true"] { outline-color: var(--red-ink); }
+.hub-item--off .hub-item__word {
+  font-size: clamp(28px, 2.6vw, 48px);
+  background-image: linear-gradient(var(--gray-300), var(--gray-300));
+}
+.hub-item--off[data-lit="true"] .hub-item__meta { color: var(--gray-700); }
 
 .hub__player {
   position: absolute;
@@ -681,8 +752,37 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hub::after, .hub-canvas { transition: none; }
+  .hub-canvas { transition: none; }
+  .hub-item__word { transform: none; }
 }
+
+/* --------------------------------------------------------------------------
+   Página que abre depois da entrada no monitor: sai da tela de varredura.
+   O script do layout grava data-enter antes da primeira pintura.
+   -------------------------------------------------------------------------- */
+
+html[data-enter="screen"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  pointer-events: none;
+  background: var(--scanlines), var(--scene-screen);
+  animation: screen-out 700ms var(--ease-out) 60ms forwards;
+}
+
+html[data-enter="screen"] body > :not(script) {
+  animation: screen-in 900ms var(--ease-out) backwards;
+}
+
+@keyframes screen-out { to { opacity: 0; visibility: hidden; } }
+@keyframes screen-in { from { opacity: 0; transform: scale(1.04); } }
+
+html[data-enter="fade"] body > :not(script) {
+  animation: page-fade var(--dur-fade) ease-out backwards !important;
+}
+
+@keyframes page-fade { from { opacity: 0; } }
 
 /* --------------------------------------------------------------------------
    Seções da home
@@ -865,6 +965,12 @@ main:has(.home-section) + .site-footer {
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
   }
+
+  /* O único movimento mantido é o fade curto de troca de página. */
+  html[data-enter="fade"] body > :not(script) { animation-duration: var(--dur-fade) !important; }
+  .hub::after { transition-duration: var(--dur-fade) !important; }
 }

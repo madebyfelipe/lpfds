@@ -44,7 +44,12 @@ export const OBJECTS: ReadonlyArray<HubObject> = [
   { id: "console", name: "Console", section: "servicos", model: "/models/console.glb", size: 0.72, position: [3.05, 0, 0.92], rotation: [0, -0.32, 0], gray: true, gain: 0.72 }
 ];
 
-export type Cable = { objectId: string; tone: "ink" | "gray" | "red"; radius: number; points: Vec3[] };
+/** Aparelho em que a câmera entra quando a seção é escolhida pelo menu. */
+export const ENTRY: Partial<Record<SectionId, string>> = {
+  portfolio: "middle-left", sobre: "rack", contato: "keyboard", servicos: "console"
+};
+
+export type Cable ={ objectId: string; tone: "ink" | "gray" | "red"; radius: number; points: Vec3[] };
 const ports: Vec3[] = [
   [-2.6, 0.75, -0.65], [-1.1, 0.45, 0.1], [-0.1, 0.55, 0.1], [1.02, 0.55, 0.18],
   [2.03, 0.4, 0.05], [-0.73, 1.75, -0.95], [0.72, 1.6, -0.6], [-0.72, 3.05, -0.9],
