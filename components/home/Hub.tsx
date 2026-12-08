@@ -6,7 +6,8 @@ import { HubHeader } from "./HubHeader";
 import { SceneBoundary, temWebGL } from "./SceneBoundary";
 import { ENTRY, SECTIONS, objectsOf, sectionOf, type SectionId } from "./hub-data";
 import { SceneStill } from "./SceneStill";
-import { ENTER_KEY, ENTER_NAVIGATE, FADE_DURATION, magnet, RETURN_KEY, unmagnet } from "./motion";
+import { ENTER_KEY, ENTER_NAVIGATE, FADE_DURATION, IDLE_PAUSE_MS, magnet, RETURN_KEY, unmagnet } from "./motion";
+import { playTvOn } from "@/components/site/Tv";
 
 // A cena só entra no cliente e depois da primeira pintura: o menu em HTML
 // já está na tela e funciona sozinho; o 3D chega por cima.
@@ -26,6 +27,7 @@ export function Hub({ brand }: { brand: ReactNode }) {
   const [paused, setPaused] = useState(false);
   const [muted, setMuted] = useState(true);
   const [visible, setVisible] = useState(true);
+  const [idle, setIdle] = useState(false);
   // "screen": a câmera entra no aparelho `target`; "fade": fallback HTML/CSS.
   const [exiting, setExiting] = useState<{ kind: "screen" | "fade"; section: SectionId; target: string } | null>(null);
   const [returnFrom, setReturnFrom] = useState<string | null>(null);
@@ -56,11 +58,24 @@ export function Hub({ brand }: { brand: ReactNode }) {
     if (hubRef.current) observer.observe(hubRef.current);
     document.addEventListener("visibilitychange", update);
     window.addEventListener("pageshow", restore);
+    // Sem gesto por um tempo, o loop dorme (bateria); qualquer gesto acorda na hora.
+    let idleTimer = 0;
+    let sleeping = false;
+    const wake = () => {
+      if (sleeping) { sleeping = false; setIdle(false); }
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => { sleeping = true; setIdle(true); }, IDLE_PAUSE_MS);
+    };
+    const gestures = ["pointermove", "pointerdown", "keydown", "wheel", "scroll", "touchstart"] as const;
+    gestures.forEach((name) => window.addEventListener(name, wake, { passive: true }));
+    wake();
     return () => {
       viewport.removeEventListener("change", sync);
       observer.disconnect();
       document.removeEventListener("visibilitychange", update);
       window.removeEventListener("pageshow", restore);
+      gestures.forEach((name) => window.removeEventListener(name, wake));
+      window.clearTimeout(idleTimer);
       if (exitTimer.current) clearTimeout(exitTimer.current);
     };
   }, []);
@@ -87,7 +102,11 @@ export function Hub({ brand }: { brand: ReactNode }) {
     };
   }, []);
 
-  /** Entra na seção: câmera até a tela com WebGL; fade curto sem WebGL ou com reduced-motion. */
+  /**
+   * Entra na seção. Com WebGL: a câmera avança até a tela, a sala escurece e tudo vai
+   * para o preto; a página seguinte abre com a TV ligando. Sem WebGL ou com
+   * reduced-motion: fade curto.
+   */
   const enter = useCallback((id: SectionId, objectId?: string) => {
     const href = sectionOf(id).href;
     if (!href || pending.current) return;
@@ -95,18 +114,20 @@ export function Hub({ brand }: { brand: ReactNode }) {
     const screen = mode === "3d" && ready && !reducedMotion;
     const target = objectId ?? ENTRY[id] ?? objectsOf(id)[0]?.id ?? "";
     const hash = href.startsWith("#");
+    setIdle(false);
     setExiting({ kind: screen ? "screen" : "fade", section: id, target });
     try {
-      if (!hash) sessionStorage.setItem(ENTER_KEY, screen ? "screen" : "fade");
+      if (!hash) sessionStorage.setItem(ENTER_KEY, screen ? "tv" : "fade");
       if (!hash && screen) sessionStorage.setItem(RETURN_KEY, target);
     } catch { /* sem sessionStorage a página seguinte só não anima. */ }
     exitTimer.current = setTimeout(() => {
       if (!hash) { window.location.assign(href); return; }
-      // Hash mantém o componente montado: pula sem rolagem suave e solta a cena (a câmera recua).
+      // Hash mantém o componente montado: pula sem rolagem suave, liga a TV na seção e solta a cena (a câmera recua).
       const section = document.querySelector<HTMLElement>(href);
       section?.scrollIntoView({ behavior: "instant", block: "start" });
       history.pushState(null, "", href);
       section?.focus({ preventScroll: true });
+      if (screen) playTvOn();
       setExiting(null);
       pending.current = false;
     }, screen ? ENTER_NAVIGATE : FADE_DURATION);
@@ -147,7 +168,7 @@ export function Hub({ brand }: { brand: ReactNode }) {
               disabled={DISABLED}
               reducedMotion={reducedMotion}
               mobile={mobile}
-              paused={paused || !visible}
+              paused={paused || !visible || (idle && !exiting)}
               exiting={exiting?.kind === "screen" ? exiting.target : null}
               returnFrom={returnFrom}
               eventSource={hubRef}
@@ -215,8 +236,8 @@ export function Hub({ brand }: { brand: ReactNode }) {
       <p className="hub__caption label" aria-hidden="true">
         {legenda}
       </p>
-      {/* A tela que acabou de encher o quadro: varredura de CRT antes da troca de página. */}
-      <div className="hub__crt" aria-hidden="true" />
+      {/* A câmera entra na tela e a sala apaga: fade para o preto antes da troca de página. */}
+      <div className="hub__fade" aria-hidden="true" />
 
       <div className="hub__player" role="group" aria-label="Controles da cena">
         <button type="button" aria-label={paused ? "Retomar animações" : "Pausar animações"}

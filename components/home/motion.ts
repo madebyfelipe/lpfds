@@ -1,11 +1,16 @@
 export const STAGGER = 0.08;
-export const EXIT_DURATION = 520;
 export const MOBILE_CABLE_COUNT = 32;
-/** Entrada no monitor: a câmera avança, a tela pisca e a página troca. */
+/** Entrada no monitor: a câmera avança, a sala escurece, fade para preto e a página troca. */
 export const ENTER_DOLLY = 0.95;
 export const ENTER_NAVIGATE = 1000;
 /** Fallback sem WebGL ou com reduced-motion: só um fade curto. */
 export const FADE_DURATION = 180;
+/** TV desligando (linha → ponto) antes de sair de uma seção para a home. */
+export const TV_OFF_DURATION = 620;
+/** Quadros da sombra de contato: cobre a queda da pilha (~2,5 s a 60 fps) e congela. */
+export const SHADOW_FRAMES = 150;
+/** Sem interação por este tempo, o loop da cena dorme até o próximo gesto. */
+export const IDLE_PAUSE_MS = 12000;
 /** Chaves de sessionStorage lidas pela página seguinte. */
 export const ENTER_KEY = "mbf-enter";
 export const RETURN_KEY = "mbf-return";

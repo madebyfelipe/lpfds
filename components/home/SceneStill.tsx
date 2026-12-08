@@ -57,7 +57,7 @@ export function SceneStill() {
             <path d={`M${-front / 2} ${-h} L${front / 2 + depth} ${-h * .88} V-12 L${front / 2} 0Z`} fill="#2b2b2b" />
             <rect x={-front / 2} y={-h} width={front} height={h * .93} rx="2" fill="#202020" stroke="#1a1a1a" strokeWidth="2" />
             <rect x={-front * .41} y={-h * .88} width={front * .82} height={h * .62} rx="2" fill="url(#still-screen-grid)" stroke="#1a1a1a" strokeWidth="3" />
-            <image href="/logo-mbf-oval.png" x={-front * .1} y={-h * .67} width={front * .2} height={h * .2} preserveAspectRatio="xMidYMid meet" />
+            <image href="/logo-black.png" x={-front * .22} y={-h * .64} width={front * .44} height={h * .14} preserveAspectRatio="xMidYMid meet" />
             {item.model !== "panel" && <path d={`M${-front * .25} -5 H${front * .25}`} stroke="#2b2b2b" strokeWidth="6" />}
           </g>
         );

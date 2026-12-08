@@ -480,36 +480,24 @@ html {
 }
 .hub[data-exiting="fade"]::after { opacity: 1; }
 
-/* Entrada no monitor: quando a tela já enche o quadro, a varredura acende e a página troca. */
-.hub__crt {
+/* Entrada no monitor: a câmera avança, a sala apaga e tudo vai para o preto (0,75 s). */
+.hub__fade {
   position: fixed;
   inset: 0;
   z-index: 60;
-  overflow: hidden;
   pointer-events: none;
-  background: var(--scanlines), var(--scene-screen);
+  background: var(--scene-ink);
   opacity: 0;
-  transition: opacity 520ms var(--ease-out);
-}
-.hub__crt::after {
-  content: "";
-  position: absolute;
-  inset: -20% 0 auto;
-  height: 20%;
-  background: linear-gradient(transparent, color-mix(in srgb, var(--scene-ink) 6%, transparent), transparent);
+  transition: opacity 360ms var(--ease-out);
 }
 /* Durante a entrada, o texto sai da frente e a câmera fica sozinha com a tela. */
-.hub > :not(.hub__scene, .hub__crt) { transition: opacity 360ms var(--ease-out); }
-.hub[data-exiting="screen"] > :not(.hub__scene, .hub__crt) { opacity: 0; }
+.hub > :not(.hub__scene, .hub__fade) { transition: opacity 360ms var(--ease-out); }
+.hub[data-exiting="screen"] > :not(.hub__scene, .hub__fade) { opacity: 0; }
 .hub[data-exiting="screen"] .hub__scene::after { opacity: 0; transition: opacity 360ms var(--ease-out); }
-
-.hub[data-exiting="screen"] .hub__crt {
+.hub[data-exiting="screen"] .hub__fade {
   opacity: 1;
-  transition: opacity 180ms ease-in 780ms;
+  transition: opacity 750ms ease-in-out 220ms;
 }
-.hub[data-exiting="screen"] .hub__crt::after { animation: crt-sweep 420ms linear 780ms infinite; }
-
-@keyframes crt-sweep { to { transform: translateY(700%); } }
 
 .hub__scene {
   position: absolute;
@@ -757,28 +745,125 @@ html {
 }
 
 /* --------------------------------------------------------------------------
-   Página que abre depois da entrada no monitor: sai da tela de varredura.
-   O script do layout grava data-enter antes da primeira pintura.
+   TV (components/site/Tv.tsx). O script do layout grava data-enter antes da
+   primeira pintura: "tv" liga a TV (ponto → linha → abertura vertical com
+   brilho, scanlines e flicker decaindo), "return" sai do preto na home.
+   Ao sair de uma seção, data-leave="tv" desliga (fecha na linha → ponto).
    -------------------------------------------------------------------------- */
 
-html[data-enter="screen"] body::after {
-  content: "";
+.tv {
   position: fixed;
   inset: 0;
-  z-index: 1000;
+  z-index: 2000;
+  overflow: hidden;
   pointer-events: none;
-  background: var(--scanlines), var(--scene-screen);
-  animation: screen-out 700ms var(--ease-out) 60ms forwards;
+  visibility: hidden;
+}
+html[data-enter="tv"] .tv,
+html[data-enter="return"] .tv,
+html[data-leave="tv"] .tv { visibility: visible; }
+
+.tv > i { position: absolute; display: block; }
+.tv__half {
+  z-index: 1;
+  left: 0;
+  right: 0;
+  height: 50.5%;
+  background: var(--scene-ink);
+}
+.tv__half--top { top: 0; transform-origin: top; }
+.tv__half--bottom { bottom: 0; transform-origin: bottom; }
+.tv__beam {
+  z-index: 2;
+  left: 0;
+  right: 0;
+  top: calc(50% - 1px);
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--scene-screen) 14% 86%, transparent);
+  box-shadow: 0 0 14px 2px color-mix(in srgb, var(--scene-screen) 55%, transparent);
+  opacity: 0;
+}
+.tv__dot {
+  z-index: 2;
+  left: calc(50% - 16px);
+  top: calc(50% - 16px);
+  width: 32px;
+  height: 32px;
+  background: radial-gradient(closest-side, var(--scene-screen) 22%, color-mix(in srgb, var(--scene-screen) 35%, transparent) 50%, transparent);
+  opacity: 0;
+}
+.tv__scan {
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 2px, color-mix(in srgb, var(--scene-ink) 24%, transparent) 2px 3px);
+  mix-blend-mode: multiply;
+  opacity: 0;
+}
+.tv__bloom {
+  inset: 0;
+  background: radial-gradient(ellipse at center, var(--scene-screen) 20%, color-mix(in srgb, var(--scene-screen) 45%, transparent));
+  mix-blend-mode: screen;
+  opacity: 0;
 }
 
-html[data-enter="screen"] body > :not(script) {
-  animation: screen-in 900ms var(--ease-out) backwards;
+/* Liga (1,8 s). */
+html[data-enter="tv"] .tv__half { animation: tv-open 520ms cubic-bezier(0.23, 1, 0.32, 1) 620ms both; }
+html[data-enter="tv"] .tv__dot { animation: tv-dot-on 420ms ease-out 80ms both; }
+html[data-enter="tv"] .tv__beam { animation: tv-beam-on 900ms linear 180ms both; }
+html[data-enter="tv"] .tv__bloom { animation: tv-bloom 1180ms ease-out 620ms both; }
+html[data-enter="tv"] .tv__scan { animation: tv-scan 1180ms ease-out 620ms both, tv-jitter 80ms steps(2) 620ms 14; }
+
+@keyframes tv-open { from { transform: scaleY(1); } to { transform: scaleY(0); } }
+@keyframes tv-dot-on {
+  0% { opacity: 0; transform: scale(0); }
+  40% { opacity: 1; transform: scale(1); }
+  70% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.6); }
+}
+@keyframes tv-beam-on {
+  0% { opacity: 0; transform: scaleX(0); }
+  10% { opacity: 1; transform: scaleX(0.01); }
+  50% { opacity: 1; transform: scaleX(1); }
+  62% { opacity: 1; transform: scaleX(1); }
+  100% { opacity: 0; transform: scaleX(1); }
+}
+@keyframes tv-bloom {
+  0% { opacity: 0.8; }
+  6% { opacity: 0.5; }
+  11% { opacity: 0.72; }
+  18% { opacity: 0.42; }
+  26% { opacity: 0.5; }
+  100% { opacity: 0; }
+}
+@keyframes tv-scan { 0% { opacity: 1; } 55% { opacity: 0.7; } 100% { opacity: 0; } }
+@keyframes tv-jitter { to { transform: translateY(1px); } }
+
+/* Volta para a home: sai do preto enquanto a câmera recua da tela. */
+html[data-enter="return"] .tv { animation: tv-clear 750ms ease-in-out 120ms both; }
+@keyframes tv-clear { from { opacity: 1; } to { opacity: 0; } }
+
+/* Desliga (0,62 s): fecha até a linha, a linha encolhe num ponto e o ponto apaga. */
+html[data-leave="tv"] .tv__half { animation: tv-close 240ms cubic-bezier(0.55, 0, 0.85, 0.35) both; }
+html[data-leave="tv"] .tv__bloom { animation: tv-bloom-off 260ms ease-in both; }
+html[data-leave="tv"] .tv__beam { animation: tv-beam-off 620ms linear both; }
+html[data-leave="tv"] .tv__dot { animation: tv-dot-off 620ms linear both; }
+
+@keyframes tv-close { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes tv-bloom-off { from { opacity: 0; } to { opacity: 0.85; } }
+@keyframes tv-beam-off {
+  0%, 36% { opacity: 0; transform: scaleX(1); }
+  40% { opacity: 1; transform: scaleX(1); }
+  72% { opacity: 1; transform: scaleX(0.008); }
+  76%, 100% { opacity: 0; transform: scaleX(0.008); }
+}
+@keyframes tv-dot-off {
+  0%, 68% { opacity: 0; transform: scale(1); }
+  74% { opacity: 1; transform: scale(1); }
+  100% { opacity: 0; transform: scale(0.15); }
 }
 
-@keyframes screen-out { to { opacity: 0; visibility: hidden; } }
-@keyframes screen-in { from { opacity: 0; transform: scale(1.04); } }
+html[data-leave="fade"] body > :not(script, .tv) { opacity: 0; transition: opacity var(--dur-fade) ease-out; }
 
-html[data-enter="fade"] body > :not(script) {
+html[data-enter="fade"] body > :not(script, .tv) {
   animation: page-fade var(--dur-fade) ease-out backwards !important;
 }
 
@@ -971,6 +1056,7 @@ main:has(.home-section) + .site-footer {
   }
 
   /* O único movimento mantido é o fade curto de troca de página. */
-  html[data-enter="fade"] body > :not(script) { animation-duration: var(--dur-fade) !important; }
+  html[data-enter="fade"] body > :not(script, .tv) { animation-duration: var(--dur-fade) !important; }
+  html[data-leave="fade"] body > :not(script, .tv) { transition-duration: var(--dur-fade) !important; }
   .hub::after { transition-duration: var(--dur-fade) !important; }
 }

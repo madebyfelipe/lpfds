@@ -25,9 +25,9 @@ export function usePalette() {
   return palette;
 }
 
-/** A mesma textura clara em todas as telas, inclusive no tema escuro. */
+/** A mesma textura clara em todas as telas, inclusive no tema escuro, com o logo original (Made by Felipe). */
 export function useScreenTexture() {
-  const logo = useTexture("/logo-mbf-oval.png");
+  const logo = useTexture("/logo-black.png");
   const texture = useMemo(() => {
     const canvas = document.createElement("canvas");
     canvas.width = 1024;
@@ -43,7 +43,8 @@ export function useScreenTexture() {
     for (let y = 0; y <= 768; y += 64) { ctx.moveTo(0, y); ctx.lineTo(1024, y); }
     ctx.stroke();
     const img = logo.image as HTMLImageElement;
-    const scale = Math.min(240 / img.width, 180 / img.height);
+    // Assinatura horizontal: ocupa ~44% da largura da tela, legível mesmo nos monitores pequenos.
+    const scale = Math.min(450 / img.width, 160 / img.height);
     const width = img.width * scale;
     const height = img.height * scale;
     ctx.drawImage(img, (1024 - width) / 2, (768 - height) / 2, width, height);

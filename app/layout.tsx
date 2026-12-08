@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { Tv } from "@/components/site/Tv";
 import { SITE_URL } from "@/lib/site";
 import "./globals.css";
 
@@ -43,9 +44,10 @@ export const viewport: Viewport = {
 };
 
 // Tema aplicado antes da pintura (sem piscar no claro). Escolha salva vence;
-// sem escolha, segue o sistema. Também lê a transição de entrada deixada pela
-// home ("screen" ou "fade", ver components/home/motion.ts) e a consome.
-const temaAntesDaPintura = `try{var t=localStorage.getItem("mbf-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}try{var e=sessionStorage.getItem("mbf-enter");if(e==="screen"||e==="fade"){document.documentElement.dataset.enter=e}sessionStorage.removeItem("mbf-enter")}catch(e){}`;
+// sem escolha, segue o sistema. Também lê a transição deixada pela página
+// anterior ("tv" liga a TV, "return" sai do preto, "fade" com reduced-motion;
+// ver components/home/motion.ts e components/site/Tv.tsx) e a consome.
+const temaAntesDaPintura = `try{var t=localStorage.getItem("mbf-theme");if(t!=="light"&&t!=="dark"){t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}document.documentElement.dataset.theme=t}catch(e){}try{var e=sessionStorage.getItem("mbf-enter");if(e==="tv"||e==="return"||e==="fade"){document.documentElement.dataset.enter=e}sessionStorage.removeItem("mbf-enter")}catch(e){}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
@@ -53,7 +55,10 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script dangerouslySetInnerHTML={{ __html: temaAntesDaPintura }} />
       </head>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Tv />
+      </body>
     </html>
   );
 }

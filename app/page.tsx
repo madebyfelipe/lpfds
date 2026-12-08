@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Hub } from "@/components/home/Hub";
+import { Logo } from "@/components/site/Logo";
 import { Arrow } from "@/components/site/MButton";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { PFL, UI, fmt } from "@/lib/i18n";
@@ -15,7 +16,6 @@ import { CAL_URL, EMAIL, SOCIAL, projectCover } from "@/lib/site";
  */
 export default function HomePage() {
   const foto = getImageSize("/eu.jpg");
-  const logo = getImageSize("/logo-mbf-oval.png");
   const novaAba = UI.pt.novaAba;
 
   return (
@@ -23,7 +23,7 @@ export default function HomePage() {
       <a className="skip-link" href="#conteudo">
         {UI.pt.pular}
       </a>
-      <Hub brand={<Image src="/logo-mbf-oval.png" alt="Made by Felipe" width={logo.width} height={logo.height} sizes="44px" priority />} />
+      <Hub brand={<Logo height={44} />} />
 
       <main id="conteudo">
         <section id="portfolio" tabIndex={-1} className="home-section" aria-labelledby="portfolio-title">

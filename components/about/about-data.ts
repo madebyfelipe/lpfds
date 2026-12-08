@@ -1,32 +1,40 @@
-export type AboutId = "quem" | "processo" | "ferramentas" | "contato";
-type Vec3 = [number, number, number];
+/**
+ * /sobre — dados e contas puras (testadas em tests/about.test.mjs).
+ * Mecânica do "about me" do lula.gg: o objeto 3D segue o cursor da janela
+ * inteira, flutua sozinho e gira com arrasto; no celular, gira devagar.
+ */
 
-// TODO(copy): textos provisórios sobre design e direção de arte, aguardando revisão do Felipe.
-export const STATIONS: ReadonlyArray<{
-  id: AboutId; label: string; body: string; device: string; model: string;
-  position: Vec3; rotation: Vec3; size: number;
-}> = [
-  { id: "quem", label: "Quem sou", device: "CRT", model: "/models/gato-crt.glb",
-    body: "Sou Felipe. Design e direção de arte são meu jeito de dar forma às ideias. Procuro clareza, personalidade e intenção em cada escolha.",
-    position: [-2.15, 1.05, 0.25], rotation: [0, 0.22, -0.06], size: 1.35 },
-  { id: "processo", label: "Como trabalho", device: "Teclado", model: "/models/gato-keyboard.glb",
-    body: "Começo pela conversa e pela pesquisa. Exploro caminhos visuais, construo uma direção e refino os detalhes junto com quem participa do projeto.",
-    position: [-1.7, 0.12, 1.65], rotation: [0.3, 0.15, 0], size: 1.65 },
-  { id: "ferramentas", label: "Ferramentas", device: "Console", model: "/models/console.glb",
-    body: "Referências, esboços e experimentação ajudam a encontrar uma linguagem. A ferramenta acompanha a ideia: composição, tipografia, imagem e movimento.",
-    position: [1.75, 0.38, 1.2], rotation: [0.18, -0.3, 0], size: 1.05 },
-  { id: "contato", label: "Contato", device: "Painel plano", model: "panel",
-    body: "Vamos conversar sobre design e direção de arte. Me conte o que você quer criar e o que essa ideia precisa comunicar.",
-    position: [2.05, 1.75, -0.35], rotation: [0, -0.2, 0.08], size: 1.55 }
-];
+/** Giro máximo pelo cursor (lula: 0,3π e 0,2π; um pouco menos para a foto não sumir de lado). */
+export const FOLLOW = { yaw: 0.24 * Math.PI, pitch: 0.12 * Math.PI } as const;
+/** Giro automático no celular, em rad/s (uma volta a cada ~2 min). */
+export const AUTO_SPIN = 0.052;
 
-/** Uma entrada vindo de baixo e uma saída recuando para o rack da home. */
-export function cameraPose(elapsed: number, exit: number, mobile: boolean, reduced: boolean) {
-  const intro = reduced ? 0 : Math.pow(1 - Math.min(1, Math.max(0, elapsed) / 1.6), 3);
-  const retreat = reduced ? 0 : 1 - Math.pow(1 - Math.min(1, Math.max(0, exit)), 3);
-  return { y: (mobile ? 2.35 : 3.1) - intro * 1.7, z: (mobile ? 7.5 : 12.5) + intro * 2.5 + retreat * 7 };
+/** Cursor em NDC (-1..1, y para cima) → rotação do objeto. */
+export function followRotation(x: number, y: number) {
+  const clamp = (n: number) => Math.max(-1, Math.min(1, n));
+  return { y: clamp(x) * FOLLOW.yaw, x: -clamp(y) * FOLLOW.pitch };
 }
 
-export function dragRotation(current: number, deltaX: number) {
-  return Math.max(-0.8, Math.min(0.8, current + deltaX * 0.008));
+/** Recorte "cover" de uma imagem num plano: repeat/offset da textura, centralizado. */
+export function coverCrop(imageAspect: number, planeAspect: number) {
+  if (imageAspect > planeAspect) {
+    const repeat = planeAspect / imageAspect;
+    return { repeat: [repeat, 1] as const, offset: [(1 - repeat) / 2, 0] as const };
+  }
+  const repeat = imageAspect / planeAspect;
+  return { repeat: [1, repeat] as const, offset: [0, (1 - repeat) / 2] as const };
+}
+
+/**
+ * Texto da página. Só o que já existe no site: a frase do "Sobre" da home, a
+ * cidade e as categorias reais do portfólio. TODO(copy): o Felipe escreve/aprova
+ * o texto definitivo; o terceiro parágrafo é neutro até lá.
+ */
+export function aboutCopy(categories: readonly string[]) {
+  const list = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" }).format(categories.map((c) => c.toLowerCase()));
+  return [
+    "Made by Felipe é o estúdio de design e direção de arte de Felipe, em Sorocaba (SP), Brasil.",
+    `No portfólio: ${list}.`,
+    "Mais sobre o Felipe em breve."
+  ];
 }

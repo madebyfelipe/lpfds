@@ -1,189 +1,119 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type MouseEvent, type ReactNode } from "react";
-import { HubHeader } from "@/components/home/HubHeader";
-import { SECTIONS, objectsOf } from "@/components/home/hub-data";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { SceneBoundary, temWebGL } from "@/components/home/SceneBoundary";
-import { ENTER_KEY, EXIT_DURATION, FADE_DURATION, magnet, RETURN_KEY, unmagnet } from "@/components/home/motion";
-import { EMAIL, CAL_URL } from "@/lib/site";
-import { STATIONS, dragRotation, type AboutId } from "./about-data";
+import { IDLE_PAUSE_MS } from "@/components/home/motion";
+import { UI } from "@/lib/i18n";
+import { CAL_URL, EMAIL, SOCIAL } from "@/lib/site";
 
 const AboutScene = dynamic(() => import("./AboutScene"), { ssr: false });
 
-export function About({ brand, avatarImage }: { brand: ReactNode; avatarImage: string | null }) {
-  const [mode, setMode] = useState<"html" | "3d" | "fallback">("html");
+const ICONS: Record<(typeof SOCIAL)[number]["label"], ReactNode> = {
+  Instagram: <><rect x="3.5" y="3.5" width="17" height="17" rx="4.5" /><circle cx="12" cy="12" r="4" /><path d="M17.2 6.8h.01" /></>,
+  LinkedIn: <><rect x="3.5" y="3.5" width="17" height="17" rx="2" /><path d="M8 10.5V16M8 7.8v.01M11.5 16v-5.5M11.5 13a2.5 2.5 0 0 1 5 0v3" /></>,
+  Behance: <path d="M3 7h4.5a2.5 2.5 0 0 1 0 5H3zM3 12h5a2.5 2.5 0 0 1 0 5H3zM14.5 8h5M14 14h7a3.5 3.5 0 1 0-1 2.6" />,
+  TikTok: <path d="M14 3.5v11a3.5 3.5 0 1 1-3.5-3.5M14 3.5c.4 2.4 2.3 4.3 5 4.6" />
+};
+
+/**
+ * /sobre na mecânica do "about me" do lula.gg: grade em perspectiva ao fundo,
+ * painel de vidro, voltar no canto (a TV desliga, components/site/Tv.tsx),
+ * objeto 3D à esquerda (foto real do Felipe num CRT), título, texto, contato
+ * com ícones e duas ações. A foto estática aparece na hora; o 3D entra por cima
+ * depois da primeira pintura e não entra com reduced-motion ou sem WebGL.
+ */
+export function About({ photo, photoSize, copy }: { photo: string; photoSize: { width: number; height: number }; copy: string[] }) {
+  const [mode, setMode] = useState<"still" | "3d">("still");
   const [ready, setReady] = useState(false);
   const [mobile, setMobile] = useState(false);
-  const [reduced, setReduced] = useState(true);
-  const [paused, setPaused] = useState(false);
-  const [visible, setVisible] = useState(true);
-  const [open, setOpen] = useState<AboutId | null>(null);
-  const [preview, setPreview] = useState<AboutId | null>(null);
-  const [avatarHover, setAvatarHover] = useState(false);
-  const [yaw, setYaw] = useState(0);
-  const [exiting, setExiting] = useState<false | "screen" | "fade">(false);
-  const anchors = useRef<Partial<Record<AboutId, HTMLLIElement>>>({});
-  const stage = useRef<HTMLDivElement>(null);
-  const buttons = useRef<Partial<Record<AboutId, HTMLButtonElement>>>({});
-  const drag = useRef<{ id: number; x: number } | null>(null);
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const enhanced = mode === "3d" && ready;
-  const active = preview ?? open;
-  const onFail = useCallback(() => { setMode("fallback"); setReady(false); }, []);
+  const [awake, setAwake] = useState(true);
   const onReady = useCallback(() => setReady(true), []);
-  const showPreview = useCallback((id: AboutId | null) => {
-    if (hoverTimer.current) clearTimeout(hoverTimer.current);
-    if (id) setPreview(id);
-    else hoverTimer.current = setTimeout(() => setPreview(null), 180);
-  }, []);
+  const onFail = useCallback(() => { setMode("still"); setReady(false); }, []);
 
   useEffect(() => {
-    const viewport = matchMedia("(max-width: 860px)");
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => { setMobile(viewport.matches); setReduced(motion.matches); };
-    const visibility = () => setVisible(!document.hidden);
-    const restore = () => setExiting(false);
-    sync(); visibility();
-    viewport.addEventListener("change", sync);
-    motion.addEventListener("change", sync);
-    document.addEventListener("visibilitychange", visibility);
-    window.addEventListener("pageshow", restore);
-    const start = window.setTimeout(() => setMode(temWebGL() ? "3d" : "fallback"), 0);
+    const touch = matchMedia("(hover: none), (max-width: 768px)");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      setMobile(touch.matches);
+      if (reduced.matches) { setMode("still"); setReady(false); }
+    };
+    sync();
+    touch.addEventListener("change", sync);
+    reduced.addEventListener("change", sync);
+    // Depois da primeira pintura: a foto já está na tela, o 3D chega por cima.
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => { if (!reduced.matches && temWebGL()) setMode("3d"); });
+    });
+    // Loop dorme com a aba oculta ou sem gesto por um tempo; qualquer gesto acorda.
+    let timer = 0;
+    const wake = () => {
+      setAwake(!document.hidden);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => setAwake(false), IDLE_PAUSE_MS);
+    };
+    const gestures = ["pointermove", "pointerdown", "keydown", "wheel", "scroll", "touchstart", "visibilitychange"] as const;
+    gestures.forEach((name) => (name === "visibilitychange" ? document : window).addEventListener(name, wake, { passive: true }));
+    wake();
     return () => {
-      clearTimeout(start);
-      if (timer.current) clearTimeout(timer.current);
-      if (hoverTimer.current) clearTimeout(hoverTimer.current);
-      viewport.removeEventListener("change", sync);
-      motion.removeEventListener("change", sync);
-      document.removeEventListener("visibilitychange", visibility);
-      window.removeEventListener("pageshow", restore);
+      cancelAnimationFrame(frame);
+      window.clearTimeout(timer);
+      touch.removeEventListener("change", sync);
+      reduced.removeEventListener("change", sync);
+      gestures.forEach((name) => (name === "visibilitychange" ? document : window).removeEventListener(name, wake));
     };
   }, []);
 
-  useEffect(() => {
-    if (mode !== "3d" || ready) return;
-    const timeout = setTimeout(onFail, 15000);
-    return () => clearTimeout(timeout);
-  }, [mode, ready, onFail]);
-
-  // Volta coerente com a entrada: a câmera recua daqui e a home começa dentro do rack e recua também.
-  function goHome(event: MouseEvent<HTMLAnchorElement>) {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    event.preventDefault();
-    if (exiting) return;
-    const screen = enhanced && !reduced;
-    try {
-      sessionStorage.setItem(ENTER_KEY, "fade");
-      if (screen) sessionStorage.setItem(RETURN_KEY, "rack");
-    } catch { /* sem sessionStorage a home só entra normal. */ }
-    setExiting(screen ? "screen" : "fade");
-    timer.current = setTimeout(() => window.location.assign("/"), screen ? EXIT_DURATION : FADE_DURATION);
-  }
-
-  const select = useCallback((id: AboutId) => {
-    if (hoverTimer.current) clearTimeout(hoverTimer.current);
-    setPreview(null);
-    setOpen((current) => current === id ? null : id);
-  }, []);
-
   return (
-    <div className="about" data-scene={enhanced} data-exiting={exiting} data-reduced={reduced} data-avatar-hover={avatarHover}
-      onKeyDown={(event) => {
-        if (event.key === "Escape") {
-          setOpen(null); setPreview(null);
-          if (active && event.target instanceof Element && event.target.closest(".about-panel")) buttons.current[active]?.focus();
-          setPreview(null);
-        }
-      }}>
+    <div className="sobre">
       <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
-      <HubHeader brand={brand} onHome={goHome} />
-      <nav className="hub__menu about-menu" aria-label="Design e direção de arte">
-        <ul>{SECTIONS.map((section, index) => (
-          <li key={section.id} style={{ "--i": index } as CSSProperties}>{section.href ? (
-            <a className="hub-item" href={section.href.startsWith("#") ? `/${section.href}` : section.href}
-              aria-current={section.id === "sobre" ? "page" : undefined} onPointerMove={magnet} onPointerLeave={unmagnet}>
-              <span className="hub-item__word">{section.label}</span>
-              <span className="hub-item__meta label">{[...new Set(objectsOf(section.id).map((item) => item.name))].join(" · ")}</span>
+      <div className="sobre__floor" aria-hidden="true" />
+
+      <main id="conteudo" tabIndex={-1} className="sobre__panel">
+        <a href="/" className="sobre__back label" aria-label="Voltar para a home">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+          Voltar
+        </a>
+
+        <div className="sobre__model" data-ready={ready}>
+          <div className="sobre__still">
+            <img src={photo} alt="Foto de Felipe"width={photoSize.width} height={photoSize.height} fetchPriority="high" />
+          </div>
+          {mode === "3d" ? (
+            <SceneBoundary onFail={onFail}>
+              <AboutScene photo={photo} mobile={mobile} paused={!awake} onReady={onReady} onFail={onFail} />
+            </SceneBoundary>
+          ) : null}
+        </div>
+
+        <h1 className="sobre__title">Sobre</h1>
+
+        <div className="sobre__body">
+          {copy.map((paragraph) => <p key={paragraph}>{paragraph}</p>)}
+
+          <h2 className="sobre__contact label">Contato</h2>
+          <ul className="sobre__social">
+            {SOCIAL.map((item) => (
+              <li key={item.href}>
+                <a href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`${item.label} (abre em nova aba)`}>
+                  <svg viewBox="0 0 24 24" aria-hidden="true">{ICONS[item.label]}</svg>
+                </a>
+              </li>
+            ))}
+          </ul>
+
+          <div className="sobre__actions">
+            <a className="sobre__action sobre__action--primary label" href={CAL_URL} target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2.5" y="3.5" width="11" height="10" rx="1" /><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3" /></svg>
+              {UI.pt.conversar15}<span className="sr-only">{UI.pt.novaAba}</span>
             </a>
-          ) : (
-            <span className="hub-item hub-item--off" aria-disabled="true">
-              <span className="hub-item__word">{section.label}</span>
-              <span className="hub-item__meta label">Em breve</span>
-            </span>
-          )}</li>
-        ))}</ul>
-      </nav>
-      <main id="conteudo" tabIndex={-1} className="about-main">
-        <h1 className="about-title label">Sobre Felipe</h1>
-        <div className="about-stage" ref={stage}>
-          {!enhanced ? <div className="about-still" aria-hidden="true">
-            {avatarImage ? <img src={avatarImage} alt="" className="about-still__avatar" style={{ transform: `rotateY(${yaw}rad)` }} />
-              : <span className="about-still__missing">Avatar do Felipe</span>}
-            <div className="about-still__pedestal"><img src="/logo-red.png" alt="" /></div>
-          </div> : null}
-          {mode === "3d" ? <SceneBoundary onFail={onFail}>
-            <AboutScene active={active} mobile={mobile} reduced={reduced} paused={paused || !visible}
-              exiting={exiting === "screen"} yaw={yaw} avatarHover={avatarHover} avatarImage={avatarImage}
-              anchors={anchors} eventSource={stage} onHover={showPreview} onSelect={select} onReady={onReady} onFail={onFail} />
-          </SceneBoundary> : null}
-          <div className="about-avatar-control" role="group" aria-label="Girar o avatar do Felipe"
-            onPointerEnter={() => setAvatarHover(true)} onPointerLeave={() => setAvatarHover(false)}
-            onPointerDown={(event) => {
-              if (event.target instanceof HTMLInputElement) return;
-              drag.current = { id: event.pointerId, x: event.clientX };
-              event.currentTarget.setPointerCapture(event.pointerId);
-            }}
-            onPointerMove={(event) => {
-              if (!drag.current || drag.current.id !== event.pointerId) return;
-              const dx = event.clientX - drag.current.x;
-              setYaw((current) => dragRotation(current, dx));
-              drag.current.x = event.clientX;
-            }}
-            onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}
-            onLostPointerCapture={() => { drag.current = null; }}>
-            <label className="about-rotation label">Girar avatar
-              <input type="range" min={-80} max={80} value={Math.round(yaw * 100)}
-                aria-label="Rotação do avatar" aria-valuetext={`${Math.round(yaw * 180 / Math.PI)} graus`}
-                onChange={(event) => setYaw(Number(event.target.value) / 100)} />
-            </label>
+            <a className="sobre__action label" href={`mailto:${EMAIL}`}>
+              <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1" /><path d="m2.5 4.5 5.5 4 5.5-4" /></svg>
+              E-mail
+            </a>
           </div>
         </div>
-        <ul className="about-stations" aria-label="Explore os aparelhos">
-          {STATIONS.map((station) => {
-            const expanded = !enhanced || active === station.id;
-            return <li key={station.id} ref={(node) => { anchors.current[station.id] = node ?? undefined; }}
-              className="about-station" data-open={expanded}
-              onPointerEnter={(event) => { if (event.pointerType === "mouse") showPreview(station.id); }}
-              onPointerLeave={() => showPreview(null)}
-              onFocus={(event) => { if (event.target instanceof HTMLElement && event.target.matches(":focus-visible")) showPreview(station.id); }}
-              onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setPreview(null); }}>
-              <h2><button type="button" className="about-station__button" ref={(node) => { buttons.current[station.id] = node ?? undefined; }}
-                aria-expanded={expanded} aria-controls={`panel-${station.id}`} id={`control-${station.id}`}
-                onClick={() => select(station.id)}>
-                <span>{station.label}</span><span className="label">{station.device}</span>
-              </button></h2>
-              <section className="about-panel" id={`panel-${station.id}`} aria-labelledby={`control-${station.id}`} hidden={!expanded}>
-                <div className="about-panel__bar"><span className="label">{station.label}</span>
-                  {enhanced ? <button type="button" aria-label={`Fechar ${station.label}`} onClick={() => {
-                    buttons.current[station.id]?.focus(); setOpen(null); setPreview(null);
-                  }}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" /></svg></button> : null}
-                </div>
-                <p>{station.body}</p>
-                {station.id === "contato" ? <div className="about-panel__links">
-                  <a href={`mailto:${EMAIL}`}>{EMAIL}</a><a href={CAL_URL} target="_blank" rel="noopener noreferrer">Marcar uma conversa<span className="sr-only"> (abre em nova aba)</span></a>
-                </div> : null}
-              </section>
-            </li>;
-          })}
-        </ul>
       </main>
-      <footer className="about-bottom">
-        <a href="/" className="about-back label" onClick={goHome}>Voltar para a home</a>
-        <button type="button" className="about-pause label" aria-pressed={paused} disabled={reduced || !enhanced}
-          onClick={() => setPaused((current) => !current)}>{paused ? "Retomar animações" : "Pausar animações"}</button>
-      </footer>
     </div>
   );
 }

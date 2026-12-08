@@ -59,14 +59,13 @@ test("telas e LEDs usam o mesmo relógio pausável sem alterar a textura origina
   assert(shader.fragmentShader.includes("vMapUv.y * 768.0"));
   assert.equal(screen.map, texture);
   const rack = hardware("rack", texture, time);
-  const leds = rack.object.children.filter((item) => item.name === "rack-led");
-  const shaders = leds.map((led) => {
-    const source = { uniforms: {}, fragmentShader: "void main() {\n#include <opaque_fragment>\n}" };
-    led.material.onBeforeCompile(source, null);
-    assert.equal(source.uniforms.uTime, time);
-    return source.fragmentShader;
-  });
-  assert.equal(new Set(shaders).size, 12);
+  // Os 12 LEDs são uma malha só; o ritmo de cada um viaja no atributo aBlink.
+  const leds = rack.object.getObjectByName("rack-leds");
+  const source = { uniforms: {}, vertexShader: "void main() {", fragmentShader: "void main() {\n#include <opaque_fragment>\n}" };
+  leds.material.onBeforeCompile(source, null);
+  assert.equal(source.uniforms.uTime, time);
+  const blink = leds.geometry.getAttribute("aBlink");
+  assert.equal(new Set(Array.from({ length: blink.count }, (_, i) => blink.getX(i))).size, 12);
   rack.dispose(); screen.dispose(); texture.dispose();
 });
 
@@ -111,10 +110,14 @@ test("carcaças pretas sem atlas, painel fino e rack com fendas e LEDs pequenos"
   assert.equal(screen.material.toneMapped, false);
   assert.equal(OBJECTS.find((item) => item.id === "wide").model, "panel");
   assert.equal(OBJECTS.find((item) => item.id === "rack").model, "rack");
-  assert.equal(rack.object.children.filter((child) => child.name === "rack-vent").length, 36);
-  const leds = rack.object.children.filter((child) => child.name === "rack-led");
-  assert.equal(leds.length, 12);
-  assert(leds.every((led) => led.material.isMeshBasicMaterial && led.geometry.parameters.width <= 0.005));
+  // Rack fundido por material: carcaça, gavetas, fendas e LEDs = 4 chamadas de desenho.
+  assert.equal(rack.object.children.length, 4);
+  const vents = rack.object.getObjectByName("rack-vents").geometry;
+  assert.equal(vents.getAttribute("position").count, (36 + 2) * 24);
+  const leds = rack.object.getObjectByName("rack-leds");
+  assert(leds.material.isMeshBasicMaterial);
+  const ledSize = new THREE.Box3().setFromBufferAttribute(leds.geometry.getAttribute("position")).getSize(new THREE.Vector3());
+  assert(ledSize.x <= 0.005 + 1e-6, `LED com ${ledSize.x}`);
   panel.dispose();
   rack.dispose();
   texture.dispose();
