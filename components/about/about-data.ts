@@ -25,16 +25,11 @@ export function coverCrop(imageAspect: number, planeAspect: number) {
   return { repeat: [1, repeat] as const, offset: [0, (1 - repeat) / 2] as const };
 }
 
-/**
- * Texto da página. Só o que já existe no site: a frase do "Sobre" da home, a
- * cidade e as categorias reais do portfólio. TODO(copy): o Felipe escreve/aprova
- * o texto definitivo; o terceiro parágrafo é neutro até lá.
- */
-export function aboutCopy(categories: readonly string[]) {
-  const list = new Intl.ListFormat("pt-BR", { style: "long", type: "conjunction" }).format(categories.map((c) => c.toLowerCase()));
+/** Texto da página: Felipe como profissional, a partir do currículo. Sem empresa, cliente ou número de resultado. */
+export function aboutCopy() {
   return [
-    "Made by Felipe é o estúdio de design e direção de arte de Felipe, em Sorocaba (SP), Brasil.",
-    `No portfólio: ${list}.`,
-    "Mais sobre o Felipe em breve."
+    "Sou o Felipe Silva, designer digital e diretor de arte, de Sorocaba (SP). Há mais de sete anos trabalho com marca, campanhas, sites e landing pages.",
+    "Gosto de cuidar do caminho inteiro, da ideia à tela: direção visual, identidade, motion e web design. Também mexo com formulários, integrações e automações, porque um bom layout precisa funcionar de verdade.",
+    "Resolvo problema, prefiro autonomia e construo minhas próprias ferramentas. Fora do trabalho, faço jogos. Este site eu mesmo desenhei e montei."
   ];
 }

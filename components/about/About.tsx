@@ -111,6 +111,10 @@ export function About({ photo, photoSize, copy }: { photo: string; photoSize: { 
               <svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3.5" width="12" height="9" rx="1" /><path d="m2.5 4.5 5.5 4 5.5-4" /></svg>
               E-mail
             </a>
+            <a className="sobre__action label" href="/curriculo-felipe-silva.pdf" download="Curriculo-Felipe-Silva.pdf">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2.5v8M4.8 7.6 8 10.8l3.2-3.2M3 13.5h10" /></svg>
+              Baixar currículo
+            </a>
           </div>
         </div>
       </main>

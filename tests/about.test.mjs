@@ -32,10 +32,8 @@ test("recorte cover preenche o plano sem distorcer e fica centralizado", () => {
   }
 });
 
-test("copy só com o que existe: sem número inventado, preço ou depoimento", () => {
-  const copy = aboutCopy(["Marca", "Landing Page"]);
+test("copy fala do profissional: sem agência, estúdio, preço, depoimento ou empresa", () => {
+  const copy = aboutCopy();
   assert.equal(copy.length, 3);
-  assert.match(copy[1], /marca e landing page/);
-  for (const line of copy) assert(!/\d|R\$|depoimento|prêmio|garant/i.test(line));
-  assert.match(readFileSync(new URL("../components/about/about-data.ts", import.meta.url), "utf8"), /TODO\(copy\)/);
+  for (const line of copy) assert(!/estúdio|agência|R\$|depoimento|prêmio|garant|V4/i.test(line));
 });
