@@ -32,4 +32,3 @@ https://najjar320.itch.io/pixel-palace-psx-arcade-console-props
 Licença: uso e modificação em projetos finais pessoais ou comerciais, sem atribuição obrigatória. Proibido redistribuir como assets avulsos, pacote ou biblioteca. Conferir essa cláusula antes de publicar; este modelo não é CC0.
 
 Originais em .glb-src/ ou novo-site-assets/itch, fora do commit.
-- pp018.glb: PP018 (CRT PC), extraido do pixel_palace.glb, usado no Sobre. Mesma clausula de licenca do rack.
