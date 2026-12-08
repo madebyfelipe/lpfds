@@ -32,6 +32,37 @@ test("recorte cover preenche o plano sem distorcer e fica centralizado", () => {
   }
 });
 
+test("CRT do Sobre mantém Screen separada, UV, frente +Z e escala em metros", () => {
+  const glb = readFileSync(new URL("../public/models/crt-about.glb", import.meta.url));
+  const model = JSON.parse(glb.toString("utf8", 20, 20 + glb.readUInt32LE(12)));
+  assert.equal(model.scenes.length, 1);
+  assert.equal(model.nodes.length, 2);
+  const bounds = {};
+  for (const name of ["Casing", "Screen"]) {
+    const node = model.nodes.find((node) => node.name === name);
+    assert(node, name);
+    const primitive = model.meshes[node.mesh].primitives[0];
+    assert(model.accessors[primitive.attributes.TEXCOORD_0].count > 0);
+    const position = model.accessors[primitive.attributes.POSITION];
+    assert.equal(position.componentType, 5122);
+    assert.equal(position.normalized, true);
+    bounds[name] = [position.min, position.max].map((point) => point.map((value, axis) =>
+      value / 32767 * node.scale[axis] + node.translation[axis]));
+  }
+  const [bodyMin, bodyMax] = bounds.Casing;
+  const [screenMin, screenMax] = bounds.Screen;
+  assert(Math.abs(bodyMin[1]) < 1e-5);
+  assert(Math.abs(bodyMax[1] - .45) < 1e-5);
+  for (const axis of [0, 1]) {
+    assert(screenMin[axis] > bodyMin[axis] && screenMax[axis] < bodyMax[axis]);
+  }
+  assert(screenMin[2] > 0, "tela voltada para +Z");
+  assert(screenMax[2] - screenMin[2] < .04, "curvatura rasa do tubo");
+  assert(model.extensionsUsed.includes("EXT_meshopt_compression"));
+  assert(model.images.every((image) => image.mimeType === "image/webp"));
+  assert.equal(model.samplers[0].magFilter, 9728, "textura sem suavização");
+});
+
 test("copy fala do profissional: sem agência, estúdio, preço, depoimento ou empresa", () => {
   const copy = aboutCopy();
   assert.equal(copy.length, 3);

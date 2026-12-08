@@ -4,15 +4,15 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, OrbitControls, useGLTF, useTexture } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { blackCasing, screenMaterial } from "@/components/home/hardware";
+import { screenMaterial } from "@/components/home/hardware";
 import { usePalette } from "@/components/home/scene-textures";
 import { AUTO_SPIN, coverCrop, followRotation } from "./about-data";
 
-const MODEL = "/models/crt.glb";
+const MODEL = "/models/crt-about.glb";
 
 type Props = { photo: string; mobile: boolean; paused: boolean; onReady: () => void; onFail: () => void };
 
-/** O CRT da home com a foto do Felipe na tela (mesmo shader de tela da cena). */
+/** CRT com a foto aplicada ao vidro modelado (mesmo shader de tela da home). */
 function Monitor({ photo, mobile, paused, onReady }: Omit<Props, "onFail">) {
   const { scene } = useGLTF(MODEL, false, true);
   const texture = useTexture(photo);
@@ -21,29 +21,29 @@ function Monitor({ photo, mobile, paused, onReady }: Omit<Props, "onFail">) {
   const pointer = useRef({ x: 0, y: 0 });
   const prepared = useMemo(() => {
     const source = scene.clone(true);
-    const casing = blackCasing();
-    source.traverse((child) => { if (child instanceof THREE.Mesh) child.material = casing; });
     source.updateMatrixWorld(true);
+    const display = source.getObjectByName("Screen");
+    if (!(display instanceof THREE.Mesh)) throw new Error("CRT sem a malha Screen");
+    const size = new THREE.Box3().setFromObject(display).getSize(new THREE.Vector3());
     const box = new THREE.Box3().setFromObject(source);
     const center = box.getCenter(new THREE.Vector3());
     const dims = box.getSize(new THREE.Vector3());
-    // Mesmo recorte de tela usado na home (components/home/Scene.tsx).
-    const w = dims.x * 0.67, h = dims.y * 0.49;
     const image = texture.image as HTMLImageElement;
-    const crop = coverCrop(image.width / image.height, w / h);
-    texture.colorSpace = THREE.SRGBColorSpace;
-    texture.repeat.set(crop.repeat[0], crop.repeat[1]);
-    texture.offset.set(crop.offset[0], crop.offset[1]);
-    const screen = screenMaterial(texture, time);
-    const display = new THREE.Mesh(new THREE.PlaneGeometry(w, h), screen);
-    display.position.set(center.x, box.min.y + dims.y * 0.57, box.max.z + 0.002);
+    const crop = coverCrop(image.width / image.height, size.x / size.y);
+    const photoTexture = texture.clone();
+    photoTexture.colorSpace = THREE.SRGBColorSpace;
+    photoTexture.flipY = false;
+    photoTexture.repeat.set(crop.repeat[0], crop.repeat[1]);
+    photoTexture.offset.set(crop.offset[0], crop.offset[1]);
+    const screen = screenMaterial(photoTexture, time);
+    display.material = screen;
     const offset = new THREE.Group();
     offset.position.set(-center.x, -center.y, -center.z);
-    offset.add(source, display);
+    offset.add(source);
     const root = new THREE.Group();
     root.scale.setScalar(1.7 / Math.max(dims.x, dims.y, dims.z));
     root.add(offset);
-    return { root, dispose: () => { casing.dispose(); screen.dispose(); display.geometry.dispose(); } };
+    return { root, dispose: () => { screen.dispose(); photoTexture.dispose(); } };
   }, [scene, texture, time]);
   useEffect(() => () => prepared.dispose(), [prepared]);
   useEffect(() => { onReady(); }, [onReady]);
