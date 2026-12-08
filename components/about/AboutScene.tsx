@@ -4,15 +4,17 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Float, OrbitControls, useGLTF, useTexture } from "@react-three/drei";
 import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { blackCasing, screenMaterial } from "@/components/home/hardware";
+import { screenMaterial } from "@/components/home/hardware";
 import { usePalette } from "@/components/home/scene-textures";
 import { AUTO_SPIN, coverCrop, followRotation } from "./about-data";
 
-const MODEL = "/models/crt.glb";
+const MODEL = "/models/pp018.glb";
+/** Vidro da tela do PP018 (Pixel Palace) em unidades do modelo: largura, altura e altura do centro. */
+const SCREEN = { w: 0.58, h: 0.4, y: 0.33 } as const;
 
 type Props = { photo: string; mobile: boolean; paused: boolean; onReady: () => void; onFail: () => void };
 
-/** O CRT da home com a foto do Felipe na tela (mesmo shader de tela da cena). */
+/** CRT PSX (PP018, Pixel Palace) com a foto do Felipe na tela. */
 function Monitor({ photo, mobile, paused, onReady }: Omit<Props, "onFail">) {
   const { scene } = useGLTF(MODEL, false, true);
   const texture = useTexture(photo);
@@ -21,14 +23,17 @@ function Monitor({ photo, mobile, paused, onReady }: Omit<Props, "onFail">) {
   const pointer = useRef({ x: 0, y: 0 });
   const prepared = useMemo(() => {
     const source = scene.clone(true);
-    const casing = blackCasing();
-    source.traverse((child) => { if (child instanceof THREE.Mesh) child.material = casing; });
+    // Estilo PSX: textura sem suavização, material original do pack.
+    source.traverse((child) => {
+      if (!(child instanceof THREE.Mesh)) return;
+      const map = (child.material as THREE.MeshStandardMaterial).map;
+      if (map) { map.magFilter = THREE.NearestFilter; map.minFilter = THREE.NearestFilter; map.generateMipmaps = false; map.needsUpdate = true; }
+    });
     source.updateMatrixWorld(true);
     const box = new THREE.Box3().setFromObject(source);
     const center = box.getCenter(new THREE.Vector3());
     const dims = box.getSize(new THREE.Vector3());
-    // Mesmo recorte de tela usado na home (components/home/Scene.tsx).
-    const w = dims.x * 0.67, h = dims.y * 0.49;
+    const w = SCREEN.w, h = SCREEN.h;
     const image = texture.image as HTMLImageElement;
     const crop = coverCrop(image.width / image.height, w / h);
     texture.colorSpace = THREE.SRGBColorSpace;
@@ -36,14 +41,14 @@ function Monitor({ photo, mobile, paused, onReady }: Omit<Props, "onFail">) {
     texture.offset.set(crop.offset[0], crop.offset[1]);
     const screen = screenMaterial(texture, time);
     const display = new THREE.Mesh(new THREE.PlaneGeometry(w, h), screen);
-    display.position.set(center.x, box.min.y + dims.y * 0.57, box.max.z + 0.002);
+    display.position.set(center.x, box.min.y + SCREEN.y, box.max.z + 0.003);
     const offset = new THREE.Group();
     offset.position.set(-center.x, -center.y, -center.z);
     offset.add(source, display);
     const root = new THREE.Group();
     root.scale.setScalar(1.7 / Math.max(dims.x, dims.y, dims.z));
     root.add(offset);
-    return { root, dispose: () => { casing.dispose(); screen.dispose(); display.geometry.dispose(); } };
+    return { root, dispose: () => { screen.dispose(); display.geometry.dispose(); } };
   }, [scene, texture, time]);
   useEffect(() => () => prepared.dispose(), [prepared]);
   useEffect(() => { onReady(); }, [onReady]);
