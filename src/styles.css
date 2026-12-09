@@ -199,8 +199,9 @@ html, body, #root { background: var(--bg); height: 100%; color: var(--fg); font-
   transition: opacity 0.5s;
 }
 .strip__track { position: relative; display: flex; align-items: center; gap: 12px; width: max-content; height: 100%; padding: 5px 50vw; }
-.strip__item { scroll-snap-align: center; flex: none; min-width: 44px; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; opacity: 0.68; transition: opacity 0.2s, transform 0.2s; }
-.strip__item:is(:hover, :focus-visible, [aria-current='true']) { opacity: 1; }
+.strip__item { scroll-snap-align: center; scroll-snap-stop: always; flex: none; min-width: 44px; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; opacity: 0.68; transition: opacity 0.2s, transform 0.2s; }
+.strip__item:is(:hover, :focus-visible, [aria-current='true'], [data-detent-current]) { opacity: 1; }
+.strip__item[data-detent-current] { transform: scale(1.04); }
 .strip__item:hover { transform: translateY(-2px); }
 .strip__item[aria-current='true'] { outline: 1px solid var(--ui-accent); outline-offset: 1px; }
 .strip__item:focus-visible { outline: 2px solid var(--fg); outline-offset: 1px; }
@@ -590,20 +591,21 @@ button.log-entry__head:is(:hover, :focus-visible) .log-entry__text > :first-chil
   position: absolute; inset: var(--header-end, 64px) 0 var(--footer-height, 84px) 0;
   overflow: hidden auto; overscroll-behavior-y: contain; -webkit-overflow-scrolling: touch; touch-action: pan-y;
   display: flex; flex-direction: column; align-items: center;
-  padding: 16px var(--right) 28px var(--left); scroll-padding-block: 16px; scroll-snap-type: y proximity;
-  scrollbar-width: none;
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  padding: 0 var(--right) 0 var(--left); scroll-snap-type: y proximity;
+  scrollbar-width: none; container-type: size;
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 16%, #000 84%, transparent);
 }
-.planets__list { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 28px; }
+.planets__list { width: 100%; max-width: 420px; display: flex; flex-direction: column; align-items: center; gap: 28px; padding-block: max(16px, calc(50cqh - 7.25rem)); }
 .planet-card {
-  scroll-snap-align: start;
+  scroll-snap-align: center; scroll-snap-stop: always; opacity: 0.5;
   width: min(100%, 260px); min-height: 56px; padding: 10px 16px 12px;
   display: flex; flex-direction: column; align-items: center; gap: 10px;
   color: var(--fg); text-decoration: none; outline: none; border-radius: 12px;
   -webkit-tap-highlight-color: color-mix(in srgb, var(--accent) 16%, transparent);
-  transition: color 0.18s var(--ease-out);
+  transition: color 0.18s var(--ease-out), opacity 0.18s var(--ease-out);
 }
+.planet-card[data-detent-current] { opacity: 1; color: var(--accent); }
 .planet-card__canvas { display: block; pointer-events: none; }
 .planet-card__label {
   font: 400 18px/1.25 var(--sans); text-transform: uppercase; letter-spacing: 0.06em; text-align: center;
@@ -720,14 +722,20 @@ button.log-entry__head:is(:hover, :focus-visible) .log-entry__text > :first-chil
 @keyframes world-reveal { from { opacity: 0; transform: scale(1.04); } }
 @media (prefers-reduced-motion: reduce) { .home[data-zoom] * { animation: none !important; } }
 
-/* Encaixe visual curto, sem som nem bloqueio do gesto nativo. */
+/* Resistência e clique: no toque cada item trava no centro; mouse e trackpad usam encaixe por proximidade. */
+@media (pointer: coarse) {
+  .strip { scroll-snap-type: x mandatory; }
+  .planets--stack .planets__scroll { scroll-snap-type: y mandatory; }
+}
 .strip[data-manual-scroll] { scroll-snap-type: none; }
-[data-detent-click] { animation: detent-click 220ms var(--ease-out); }
+[data-detent-click] { animation: detent-click 240ms var(--ease-out); }
 @keyframes detent-click {
-  from { box-shadow: inset 0 0 0 1px var(--ui-accent, var(--accent)); scale: 0.97; }
+  from { box-shadow: inset 0 0 0 1px var(--ui-accent, var(--accent)); scale: 0.95; }
+  60% { scale: 1.03; }
   to { box-shadow: inset 0 0 0 1px transparent; scale: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .strip, .planets--stack .planets__scroll { scroll-snap-type: none; }
+  .strip, .planets--stack .planets__scroll { scroll-snap-type: none !important; }
   [data-detent-click] { animation: none; }
+  .strip__item[data-detent-current] { transform: none; }
 }

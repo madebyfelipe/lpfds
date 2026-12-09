@@ -1,36 +1,54 @@
-// Deixa o navegador encaixar por proximidade. Só marca o novo encaixe após o gesto parar.
+// Encaixe com "clique": em cada gesto só um item fica no centro. Ele recebe o destaque fixo
+// (data-detent-current) e um pulso curto (data-detent-click) toda vez que troca, ainda durante a rolagem.
 export function attachDetents(scroller, selector, axis) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
-  let settled, marked, idle, clearMark
+  const vertical = axis === 'y'
+  let current, frame, clearPulse, scrolledOnce = false
+  const centerOf = (rect) => (vertical ? rect.top + rect.height / 2 : rect.left + rect.width / 2)
   const measure = () => {
+    frame = 0
     const box = scroller.getBoundingClientRect()
-    if (!box.width || !box.height || scroller.closest('[inert]')) return
-    const x = axis === 'x'
-    const edge = x ? box.left + box.width / 2 : box.top + (parseFloat(getComputedStyle(scroller).scrollPaddingTop) || 0)
+    if (!box.width || !box.height) return
+    const middle = centerOf(box)
     let nearest, distance = Infinity
     for (const item of scroller.querySelectorAll(selector)) {
-      const rect = item.getBoundingClientRect()
-      const d = Math.abs((x ? rect.left + rect.width / 2 : rect.top) - edge)
+      const d = Math.abs(centerOf(item.getBoundingClientRect()) - middle)
       if (d < distance) { distance = d; nearest = item }
     }
-    if (!nearest || distance > 14 || nearest === settled) return
-    settled = nearest
-    if (motion.matches) return
-    marked?.removeAttribute('data-detent-click')
-    marked = nearest
-    marked.dataset.detentClick = ''
-    clearTimeout(clearMark)
-    clearMark = setTimeout(() => marked?.removeAttribute('data-detent-click'), 235)
+    if (!nearest || nearest === current) return
+    // histerese: o vizinho só assume depois de passar do meio do caminho entre os dois
+    if (current?.isConnected) {
+      const keep = Math.abs(centerOf(current.getBoundingClientRect()) - middle)
+      if (keep - distance < 10) return
+    }
+    current?.removeAttribute('data-detent-current')
+    current = nearest
+    current.dataset.detentCurrent = ''
+    if (!scrolledOnce || motion.matches) return
+    current.removeAttribute('data-detent-click')
+    void current.offsetWidth
+    current.dataset.detentClick = ''
+    clearTimeout(clearPulse)
+    const pulsed = current
+    clearPulse = setTimeout(() => pulsed.removeAttribute('data-detent-click'), 240)
+    navigator.vibrate?.(6)
   }
   const onScroll = () => {
-    clearTimeout(idle)
-    idle = setTimeout(measure, 135)
+    scrolledOnce = true
+    if (!frame) frame = requestAnimationFrame(measure)
   }
+  const observer = new ResizeObserver(() => { if (!frame) frame = requestAnimationFrame(measure) })
+  observer.observe(scroller)
   scroller.addEventListener('scroll', onScroll, { passive: true })
+  frame = requestAnimationFrame(measure)
   return () => {
-    clearTimeout(idle)
-    clearTimeout(clearMark)
-    marked?.removeAttribute('data-detent-click')
+    cancelAnimationFrame(frame)
+    clearTimeout(clearPulse)
+    observer.disconnect()
     scroller.removeEventListener('scroll', onScroll)
+    for (const item of scroller.querySelectorAll('[data-detent-current], [data-detent-click]')) {
+      item.removeAttribute('data-detent-current')
+      item.removeAttribute('data-detent-click')
+    }
   }
 }
