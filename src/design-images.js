@@ -16,3 +16,9 @@ function responsive(src, width, candidates, sizes) {
 export const coverSource = (item, sizes) => responsive(item.image, item.project.w, COVER_WIDTHS, sizes)
 export const ringSource = (item) => webp(item.image, Math.min(256, item.project.w))
 export const gallerySource = (image) => responsive(image.src, image.w, GALLERY_WIDTHS, FRAME_SIZES)
+
+// Imagem grande do case (hero, foto do "Sobre", grid da Apresentação): WebP da galeria até 768 px e o JPG original acima disso.
+export function largeSource(image, sizes) {
+  const { srcSet, src } = responsive(image.src, image.w, [384, 768], sizes)
+  return { src, sizes, srcSet: image.w > 768 ? `${srcSet}, ${image.src} ${image.w}w` : srcSet }
+}

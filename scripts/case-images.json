@@ -1,0 +1,50 @@
+[
+ {
+  "from": "/portfolio/v4-oliveira/pagina-inicio.jpg",
+  "to": "/assets/design/v4-oliveira/site-01.webp"
+ },
+ {
+  "from": "/portfolio/grupo-carnevali/pagina-inicio.jpg",
+  "to": "/assets/design/grupo-carnevali/site-01.webp"
+ },
+ {
+  "from": "/portfolio/sdr-de-ia/pagina-inicio.jpg",
+  "to": "/assets/design/sdr-de-ia/site-01.webp"
+ },
+ {
+  "from": "/portfolio/estruturart/pagina-inicio.jpg",
+  "to": "/assets/design/estruturart/site-01.webp"
+ },
+ {
+  "from": "/portfolio/arflam-engenharia/pagina-inicio.jpg",
+  "to": "/assets/design/arflam-engenharia/site-01.webp"
+ },
+ {
+  "from": "/portfolio/prismapay/pagina-inicio.jpg",
+  "to": "/assets/design/prismapay/site-01.webp"
+ },
+ {
+  "from": "/portfolio/alves-nabuco/pagina-inicio.png",
+  "to": "/assets/design/alves-nabuco/site-01.webp"
+ },
+ {
+  "from": "/portfolio/alves-nabuco/pagina-sobre.png",
+  "to": "/assets/design/alves-nabuco/site-02.webp"
+ },
+ {
+  "from": "/portfolio/alves-nabuco/pagina-advogados.png",
+  "to": "/assets/design/alves-nabuco/site-03.webp"
+ },
+ {
+  "from": "/portfolio/alves-nabuco/pagina-blog.png",
+  "to": "/assets/design/alves-nabuco/site-04.webp"
+ },
+ {
+  "from": "/portfolio/doce-afeto/apresentacao.jpg",
+  "to": "/assets/design/doce-afeto/board.webp"
+ },
+ {
+  "from": "/portfolio/liz-helena/apresentacao.jpg",
+  "to": "/assets/design/liz-helena/board.webp"
+ }
+]

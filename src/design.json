@@ -55,7 +55,24 @@
   ],
   "image": "/assets/design/v4-oliveira/cover.jpg",
   "w": 1100,
-  "h": 685
+  "h": 685,
+  "displayName": "V4 DE\nSOROCABA",
+  "aboutImage": "/assets/design/v4-oliveira/02.jpg",
+  "aboutImageFit": "contain",
+  "website": {
+   "url": "v4oliveira.com.br",
+   "intro": "The branch website in full: positioning, the network's numbers, the V4 Method in an interactive panel, solutions, blog and FAQ. Scroll inside the window to go through the page.",
+   "pages": [
+    {
+     "label": "Home",
+     "path": "/",
+     "description": "Opening, who we are, network numbers, the V4 Method in an interactive panel, solutions, blog, FAQ and contact.",
+     "src": "/assets/design/v4-oliveira/site-01.webp",
+     "w": 1200,
+     "h": 8436
+    }
+   ]
+  }
  },
  {
   "slug": "grupo-carnevali",
@@ -108,7 +125,24 @@
   ],
   "image": "/assets/design/grupo-carnevali/cover.jpg",
   "w": 1100,
-  "h": 688
+  "h": 688,
+  "displayName": "GRUPO\nCARNEVALI",
+  "aboutImage": "/assets/design/grupo-carnevali/02.jpg",
+  "aboutImageFit": "contain",
+  "website": {
+   "url": "carnevali.vercel.app",
+   "intro": "The group's website in full: service lines, projects with photo galleries, boilerwork services, differentiators, sectors and the quote form. Scroll inside the window to go through the page.",
+   "pages": [
+    {
+     "label": "Home",
+     "path": "/",
+     "description": "Opening, solutions by service line, project portfolio, boilerwork, differentiators, sectors, how it works, FAQ and quote.",
+     "src": "/assets/design/grupo-carnevali/site-01.webp",
+     "w": 1200,
+     "h": 8157
+    }
+   ]
+  }
  },
  {
   "slug": "sdr-de-ia",
@@ -161,7 +195,24 @@
   ],
   "image": "/assets/design/sdr-de-ia/cover.jpg",
   "w": 1100,
-  "h": 688
+  "h": 688,
+  "displayName": "SDR\nDE IA",
+  "aboutImage": "/assets/design/sdr-de-ia/02.jpg",
+  "aboutImageFit": "contain",
+  "website": {
+   "url": "ai.v4oliveira.com.br",
+   "intro": "The product landing page in full: promise, numbers, the AI SDR components, rollout, comparison, plans and demo. Scroll inside the window to go through the page.",
+   "pages": [
+    {
+     "label": "Home",
+     "path": "/",
+     "description": "Opening with the product on screen, operation numbers, AI SDR components, rollout, testimonial, comparison, plans, FAQ and demo.",
+     "src": "/assets/design/sdr-de-ia/site-01.webp",
+     "w": 1200,
+     "h": 10265
+    }
+   ]
+  }
  },
  {
   "slug": "estruturart",
@@ -207,7 +258,33 @@
   ],
   "image": "/assets/design/estruturart/cover.jpg",
   "w": 1100,
-  "h": 619
+  "h": 619,
+  "displayName": "ESTRUTURART\nCAPITAL",
+  "hero": "/assets/design/estruturart/01.jpg",
+  "aboutImage": "/assets/design/estruturart/02.jpg",
+  "aboutImageFit": "contain",
+  "presentation": {
+   "layout": "grid-4",
+   "images": [
+    "/assets/design/estruturart/03.jpg",
+    "/assets/design/estruturart/02.jpg",
+    "/assets/design/estruturart/04.jpg"
+   ]
+  },
+  "website": {
+   "url": "estruturart.com.br",
+   "intro": "The institutional page presents the group's solutions, its history and the contact channels in one complete experience. Scroll inside the window to go through the site from top to bottom.",
+   "pages": [
+    {
+     "label": "Home",
+     "path": "/",
+     "description": "Group introduction, financial products, history, contact form and FAQ.",
+     "src": "/assets/design/estruturart/site-01.webp",
+     "w": 1200,
+     "h": 4960
+    }
+   ]
+  }
  },
  {
   "slug": "arflam-engenharia",
@@ -239,7 +316,24 @@
   ],
   "image": "/assets/design/arflam-engenharia/cover.jpg",
   "w": 960,
-  "h": 750
+  "h": 750,
+  "displayName": "ARFLAM\nENGENHARIA",
+  "aboutImage": "/assets/design/arflam-engenharia/01.jpg",
+  "aboutImageFit": "contain",
+  "website": {
+   "url": "lp-arflam-engenharia.vercel.app",
+   "intro": "A landing page built to turn an engineering service into a simple decision: understand the process, clear the doubts and request a quote. Scroll inside the window to see the whole page.",
+   "pages": [
+    {
+     "label": "Home",
+     "path": "/",
+     "description": "Value proposition, 3D structure, process, deliverables, FAQ and quote form.",
+     "src": "/assets/design/arflam-engenharia/site-01.webp",
+     "w": 960,
+     "h": 5800
+    }
+   ]
+  }
  },
  {
   "slug": "prismapay",
@@ -300,7 +394,36 @@
   ],
   "image": "/assets/design/prismapay/cover.jpg",
   "w": 880,
-  "h": 1100
+  "h": 1100,
+  "displayName": "PRISMAPAY",
+  "hero": "/assets/design/prismapay/01.jpg",
+  "aboutImage": "/assets/design/prismapay/02.jpg",
+  "aboutImageFit": "contain",
+  "presentation": {
+   "layout": "grid-4",
+   "images": [
+    "/assets/design/prismapay/03.jpg",
+    "/assets/design/prismapay/04.jpg",
+    "/assets/design/prismapay/05.jpg",
+    "/assets/design/prismapay/06.jpg",
+    "/assets/design/prismapay/02.jpg",
+    "/assets/design/prismapay/07.jpg"
+   ]
+  },
+  "website": {
+   "url": "lp.prismapay.com.br",
+   "intro": "The page brings together the product explanation, an interactive simulator, the services and calls to the exchange desk. Scroll inside the window to go through the whole experience.",
+   "pages": [
+    {
+     "label": "Home",
+     "path": "/",
+     "description": "B2B currency exchange, how the platform works, savings simulator, financial services and sales contact.",
+     "src": "/assets/design/prismapay/site-01.webp",
+     "w": 1200,
+     "h": 4466
+    }
+   ]
+  }
  },
  {
   "slug": "rei-das-barras",
@@ -358,7 +481,22 @@
   ],
   "image": "/assets/design/rei-das-barras/cover.jpg",
   "w": 1100,
-  "h": 619
+  "h": 619,
+  "displayName": "REI DAS\nBARRAS",
+  "aboutImage": "/assets/design/rei-das-barras/02.jpg",
+  "aboutImageFit": "contain",
+  "presentation": {
+   "layout": "grid-4",
+   "images": [
+    "/assets/design/rei-das-barras/03.jpg",
+    "/assets/design/rei-das-barras/04.jpg",
+    "/assets/design/rei-das-barras/05.jpg",
+    "/assets/design/rei-das-barras/06.jpg",
+    "/assets/design/rei-das-barras/02.jpg",
+    "/assets/design/rei-das-barras/07.jpg",
+    "/assets/design/rei-das-barras/01.jpg"
+   ]
+  }
  },
  {
   "slug": "alves-nabuco",
@@ -592,7 +730,84 @@
   ],
   "image": "/assets/design/alves-nabuco/cover.jpg",
   "w": 1024,
-  "h": 572
+  "h": 572,
+  "displayName": "ALVES\n& NABUCO",
+  "aboutImage": "/assets/design/alves-nabuco/02.jpg",
+  "presentation": {
+   "layout": "grid-4",
+   "images": [
+    "/assets/design/alves-nabuco/07.jpg",
+    "/assets/design/alves-nabuco/08.jpg",
+    "/assets/design/alves-nabuco/09.jpg",
+    "/assets/design/alves-nabuco/10.jpg",
+    "/assets/design/alves-nabuco/11.jpg",
+    "/assets/design/alves-nabuco/12.jpg",
+    "/assets/design/alves-nabuco/13.jpg",
+    "/assets/design/alves-nabuco/14.jpg",
+    "/assets/design/alves-nabuco/15.jpg",
+    "/assets/design/alves-nabuco/16.jpg",
+    "/assets/design/alves-nabuco/17.jpg",
+    "/assets/design/alves-nabuco/18.jpg",
+    "/assets/design/alves-nabuco/19.jpg",
+    "/assets/design/alves-nabuco/20.jpg",
+    "/assets/design/alves-nabuco/21.jpg",
+    "/assets/design/alves-nabuco/22.jpg",
+    "/assets/design/alves-nabuco/23.jpg",
+    "/assets/design/alves-nabuco/24.jpg",
+    "/assets/design/alves-nabuco/25.jpg",
+    "/assets/design/alves-nabuco/26.jpg",
+    "/assets/design/alves-nabuco/27.jpg",
+    "/assets/design/alves-nabuco/28.jpg",
+    "/assets/design/alves-nabuco/29.jpg",
+    "/assets/design/alves-nabuco/30.jpg",
+    "/assets/design/alves-nabuco/31.jpg",
+    "/assets/design/alves-nabuco/32.jpg",
+    "/assets/design/alves-nabuco/33.jpg",
+    "/assets/design/alves-nabuco/34.jpg",
+    "/assets/design/alves-nabuco/35.jpg",
+    "/assets/design/alves-nabuco/36.jpg",
+    "/assets/design/alves-nabuco/37.jpg",
+    "/assets/design/alves-nabuco/38.jpg"
+   ]
+  },
+  "website": {
+   "url": "advocaciaalvesnabuco.com.br",
+   "intro": "The firm's new website in full: a preventive positioning right at the opening, individual partner pages, practice areas and a legal news channel that reinforces authority on every visit. Switch pages in the tabs and scroll inside the window to go through each screen.",
+   "pages": [
+    {
+     "label": "Home",
+     "path": "/",
+     "description": "Preventive positioning, practice areas and a three-step method — the firm's front door.",
+     "src": "/assets/design/alves-nabuco/site-01.webp",
+     "w": 1200,
+     "h": 3109
+    },
+    {
+     "label": "About",
+     "path": "/sobre-nos",
+     "description": "Mission, vision, values and the founding partners who lead every case.",
+     "src": "/assets/design/alves-nabuco/site-02.webp",
+     "w": 1200,
+     "h": 2791
+    },
+    {
+     "label": "Lawyers",
+     "path": "/advogados",
+     "description": "Individual profile for each partner, with practice areas and direct contact channels.",
+     "src": "/assets/design/alves-nabuco/site-03.webp",
+     "w": 1200,
+     "h": 869
+    },
+    {
+     "label": "Blog",
+     "path": "/blog",
+     "description": "Legal news channel: articles signed by the partners sustain the brand's authority.",
+     "src": "/assets/design/alves-nabuco/site-04.webp",
+     "w": 1200,
+     "h": 1162
+    }
+   ]
+  }
  },
  {
   "slug": "doce-afeto",
@@ -699,7 +914,14 @@
   ],
   "image": "/assets/design/doce-afeto/cover.jpg",
   "w": 880,
-  "h": 1100
+  "h": 1100,
+  "displayName": "DOCE\n& AFETO",
+  "aboutImage": "/assets/design/doce-afeto/02.jpg",
+  "presentation": {
+   "src": "/assets/design/doce-afeto/board.webp",
+   "w": 1200,
+   "h": 13875
+  }
  },
  {
   "slug": "liz-helena",
@@ -795,7 +1017,14 @@
   ],
   "image": "/assets/design/liz-helena/cover.jpg",
   "w": 808,
-  "h": 632
+  "h": 632,
+  "displayName": "LIZ\nHELENA",
+  "aboutImage": "/assets/design/liz-helena/02.jpg",
+  "presentation": {
+   "src": "/assets/design/liz-helena/board.webp",
+   "w": 1200,
+   "h": 7857
+  }
  },
  {
   "slug": "know-how-experience",
@@ -872,7 +1101,23 @@
   ],
   "image": "/assets/design/know-how-experience/cover.jpg",
   "w": 1100,
-  "h": 1100
+  "h": 1100,
+  "displayName": "KNOW HOW\nEXPERIENCE",
+  "aboutImage": "/assets/design/know-how-experience/02.jpg",
+  "presentation": {
+   "layout": "grid-4",
+   "images": [
+    "/assets/design/know-how-experience/03.jpg",
+    "/assets/design/know-how-experience/07.jpg",
+    "/assets/design/know-how-experience/08.jpg",
+    "/assets/design/know-how-experience/09.jpg",
+    "/assets/design/know-how-experience/10.jpg",
+    "/assets/design/know-how-experience/11.jpg",
+    "/assets/design/know-how-experience/04.jpg",
+    "/assets/design/know-how-experience/05.jpg",
+    "/assets/design/know-how-experience/06.jpg"
+   ]
+  }
  },
  {
   "slug": "fila-zero",
@@ -1058,7 +1303,41 @@
   ],
   "image": "/assets/design/fila-zero/cover.jpg",
   "w": 1080,
-  "h": 1092
+  "h": 1092,
+  "displayName": "FILA\nZERO",
+  "presentation": {
+   "layout": "grid-4",
+   "images": [
+    "/assets/design/fila-zero/06.jpg",
+    "/assets/design/fila-zero/07.jpg",
+    "/assets/design/fila-zero/08.jpg",
+    "/assets/design/fila-zero/09.jpg",
+    "/assets/design/fila-zero/10.jpg",
+    "/assets/design/fila-zero/11.jpg",
+    "/assets/design/fila-zero/12.jpg",
+    "/assets/design/fila-zero/13.jpg",
+    "/assets/design/fila-zero/14.jpg",
+    "/assets/design/fila-zero/15.jpg",
+    "/assets/design/fila-zero/16.jpg",
+    "/assets/design/fila-zero/17.jpg",
+    "/assets/design/fila-zero/18.jpg",
+    "/assets/design/fila-zero/19.jpg",
+    "/assets/design/fila-zero/20.jpg",
+    "/assets/design/fila-zero/21.jpg",
+    "/assets/design/fila-zero/22.jpg",
+    "/assets/design/fila-zero/23.jpg",
+    "/assets/design/fila-zero/24.jpg",
+    "/assets/design/fila-zero/25.jpg",
+    "/assets/design/fila-zero/26.jpg",
+    "/assets/design/fila-zero/27.jpg",
+    "/assets/design/fila-zero/28.jpg",
+    "/assets/design/fila-zero/29.jpg",
+    "/assets/design/fila-zero/30.jpg",
+    "/assets/design/fila-zero/31.jpg",
+    "/assets/design/fila-zero/32.jpg",
+    "/assets/design/fila-zero/33.jpg"
+   ]
+  }
  },
  {
   "slug": "ivoei",
@@ -1210,7 +1489,31 @@
   ],
   "image": "/assets/design/ivoei/cover.jpg",
   "w": 760,
-  "h": 1080
+  "h": 1080,
+  "displayName": "IVOEI",
+  "aboutImage": "/assets/design/ivoei/02.jpg",
+  "presentation": {
+   "layout": "grid-1",
+   "images": [
+    "/assets/design/ivoei/03.jpg",
+    "/assets/design/ivoei/04.jpg",
+    "/assets/design/ivoei/05.jpg",
+    "/assets/design/ivoei/06.jpg",
+    "/assets/design/ivoei/07.jpg",
+    "/assets/design/ivoei/08.jpg",
+    "/assets/design/ivoei/09.jpg",
+    "/assets/design/ivoei/10.jpg",
+    "/assets/design/ivoei/11.jpg",
+    "/assets/design/ivoei/12.jpg",
+    "/assets/design/ivoei/13.jpg",
+    "/assets/design/ivoei/14.jpg",
+    "/assets/design/ivoei/15.jpg",
+    "/assets/design/ivoei/16.jpg",
+    "/assets/design/ivoei/17.jpg",
+    "/assets/design/ivoei/18.jpg",
+    "/assets/design/ivoei/19.jpg"
+   ]
+  }
  },
  {
   "slug": "dazz",
@@ -1338,6 +1641,23 @@
   ],
   "image": "/assets/design/dazz/cover.jpg",
   "w": 873,
-  "h": 1100
+  "h": 1100,
+  "displayName": "DAZZ",
+  "hero": "/assets/design/dazz/01.jpg",
+  "aboutImage": "/assets/design/dazz/02.jpg",
+  "presentation": {
+   "layout": "grid-1",
+   "images": [
+    "/assets/design/dazz/03.jpg",
+    "/assets/design/dazz/04.jpg",
+    "/assets/design/dazz/05.jpg",
+    "/assets/design/dazz/06.jpg",
+    "/assets/design/dazz/07.jpg",
+    "/assets/design/dazz/08.jpg",
+    "/assets/design/dazz/09.jpg",
+    "/assets/design/dazz/10.jpg",
+    "/assets/design/dazz/11.jpg"
+   ]
+  }
  }
 ]
