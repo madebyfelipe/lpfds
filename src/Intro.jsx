@@ -28,12 +28,12 @@ const T_QUOTE_START = 1.80
 const T_QUOTE_DECODE_END = 2.50
 const T_ATTR_DECODE_START = 2.25
 const T_ATTR_DECODE_END = 2.60
-const T_QUOTE_HOLD_END = 4.60
-const T_DISSOLVE_END = 4.98
+const T_QUOTE_HOLD_END = 7.40
+const T_DISSOLVE_END = 7.78
 
 // Marcos no modo de movimento reduzido (sem glitch/varredura; saída em até ~3 s).
-const T_REDUCED_FADE_OUT = 2.35
-const T_REDUCED_END = 2.65
+const T_REDUCED_FADE_OUT = 4.70
+const T_REDUCED_END = 5.00
 
 const QUOTES = {
   pt: {
@@ -756,7 +756,7 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
         drawHud(r, dt)
       }
 
-      // 3) 1,8 a 4,65 s: tela limpa com ruído leve e frase de Nietzsche decodificada
+      // 3) 1,8 a 7,4 s: tela limpa com ruído leve e frase de Nietzsche decodificada
       if (r >= T_QUOTE_START) {
         if (!seq.quoteActivated) {
           seq.quoteActivated = true
@@ -777,7 +777,7 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
         updateQuoteText(r)
       }
 
-      // 4) 4,65 a 4,98 s: corrupção/dissolução em poeira ASCII e corte para a home
+      // 4) 7,4 a 7,78 s: corrupção/dissolução em poeira ASCII e corte para a home
       if (r >= T_QUOTE_HOLD_END) {
         if (!seq.dissolvingStarted) {
           seq.dissolvingStarted = true
