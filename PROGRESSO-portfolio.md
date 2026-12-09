@@ -1,6 +1,0 @@
-# Progresso — página de projeto do portfólio (restauração do lpfds-bk)
-
-- 2026-12-09 — Diagnóstico: git limpo. CaseBody/Lightbox/SiteFrame/PresentationBoard/ProjectDrawer e as rotas [slug] PT/EN já são cópias do lpfds-bk (conteúdo, galeria, lightbox, PT/EN intactos); faltavam o scroll reveal (ScrollRevealInit/gsap removido) e a pele ainda é a do site antigo (superfície escura invertida, brilhos radiais, pílulas, círculos, sombras pesadas).
-- 2026-12-09 — Restaurado o scroll reveal do original (.sr/.sr-left/.sr-right) com components/portfolio/CaseReveal.tsx (IntersectionObserver, sem gsap; respeita reduced-motion); PresentationBoard deixou de importar gsap/ScrollTrigger.
-- 2026-12-09 — app/portfolio/portfolio.css: bloco do case reescrito na pele do site novo (cream/black, filetes, rótulos caixa alta, raio 2px, hero/próximo como telas CRT com scanlines, statement em faixa invertida, ponto vermelho do /sobre no título); carrossel/gaveta do /portfolio intocados.
-- 2026-12-09 — Verificado: npm run build ok, npm test 15/15; next start :3547 (parado em seguida); /portfolio/alves-nabuco, /en/portfolio/alves-nabuco e /portfolio = 200 em 1440x900 e 390x844, sem erro de console; reveal dispara em todas as dobras; lightbox abre por Enter e fecha com Esc. Capturas em novo-site-assets/portfolio-shots.

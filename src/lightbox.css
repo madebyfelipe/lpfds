@@ -1,0 +1,118 @@
+.project-page__thumbnail { padding: 0; cursor: zoom-in; }
+.project-page__thumbnail:hover { border-color: var(--ui-accent); }
+.project-page__thumbnail:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: -2px; }
+[data-lightbox-origin] img { opacity: 0; }
+
+html:has(.lightbox[open]), html:has(.lightbox[open]) body { overflow: hidden; overscroll-behavior: none; }
+
+@property --lightbox-chrome-opacity { syntax: '<number>'; inherits: true; initial-value: 1; }
+
+.lightbox {
+  --lightbox-accent: var(--accent);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(12px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right))
+    max(12px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+  border: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: transparent;
+  color: #f5f2ed;
+  font: 400 15px/1.3 var(--sans);
+  grid-template: 'tools tools tools' auto 'prev stage next' minmax(0, 1fr) 'caption caption caption' auto / auto minmax(0, 1fr) auto;
+  gap: 8px clamp(8px, 1.4vw, 20px);
+}
+.lightbox[open] { display: grid; }
+.lightbox::backdrop { background: transparent; }
+[data-theme='light'] .lightbox { --lightbox-accent: #ff6779; }
+.lightbox__veil {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: rgb(15 14 13 / 90%);
+  backdrop-filter: blur(5px);
+}
+.lightbox :is(.lightbox__veil, .lightbox__tools, .lightbox__prev, .lightbox__next, .lightbox__caption) {
+  opacity: var(--lightbox-chrome-opacity, 1);
+}
+
+.lightbox__tools { grid-area: tools; display: flex; flex-direction: row-reverse; justify-self: end; gap: 8px; }
+.lightbox__control {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  color: inherit;
+  border: 1px solid #eae1d861;
+  border-radius: 4px;
+  background: #161412;
+  cursor: pointer;
+}
+.lightbox__control svg { width: 24px; height: 24px; }
+.lightbox__control:is(:hover, :focus-visible, :active) { color: var(--lightbox-accent); border-color: currentColor; }
+.lightbox__control:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.lightbox__prev { grid-area: prev; align-self: center; }
+.lightbox__next { grid-area: next; align-self: center; }
+
+.lightbox__stage {
+  grid-area: stage;
+  display: grid;
+  place-items: center;
+  container-type: size;
+  min-width: 0;
+  min-height: 0;
+  overflow: clip;
+  overflow-clip-margin: 8px;
+  touch-action: none;
+  user-select: none;
+}
+.lightbox__photo {
+  display: grid;
+  place-items: center;
+  width: min(100cqw, calc(100cqh * var(--image-ratio)));
+  aspect-ratio: var(--image-ratio);
+  cursor: zoom-in;
+}
+.lightbox__stage:has([data-zoomed='true']) { overflow-clip-margin: 0; }
+.lightbox__photo[data-zoomed='true'] { cursor: grab; }
+.lightbox__photo[data-panning] { cursor: grabbing; }
+.lightbox__pan { width: 100%; height: 100%; }
+.lightbox__pan img { display: block; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.lightbox__caption {
+  grid-area: caption;
+  justify-self: center;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 4px 14px;
+  padding-block: 6px;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.lightbox__count { flex: none; color: var(--lightbox-accent); font: 400 13px/1.3 var(--mono); }
+
+.lightbox__pan img:is([data-direction='1'], [data-direction='-1']) { animation: lightbox-slide 180ms ease-out both; }
+@keyframes lightbox-slide { from { opacity: 0; transform: translateX(var(--slide-offset, 0)); } }
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox__pan { transition: transform 180ms var(--ease-out); }
+  .lightbox__photo[data-panning] .lightbox__pan { transition: none; }
+  .lightbox__pan img[data-direction='1'] { --slide-offset: 8px; }
+  .lightbox__pan img[data-direction='-1'] { --slide-offset: -8px; }
+}
+
+@media (max-width: 640px) and (orientation: portrait) {
+  .lightbox {
+    padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+    grid-template: 'tools tools tools' auto 'stage stage stage' minmax(0, 1fr) 'prev caption next' auto / auto minmax(0, 1fr) auto;
+  }
+  .lightbox__control { width: 46px; height: 46px; }
+  .lightbox__caption { align-self: center; }
+}
