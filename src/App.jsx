@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import Intro from './Intro.jsx'
-import Stars from './Stars.jsx'
 import Glitch from './Glitch.jsx'
 import Player from './Player.jsx'
 import SectionIcon from './SectionIcon.jsx'
@@ -253,7 +252,6 @@ export default function App() {
         </nav>
         <div inert={showMenu}>
           <h1 className="sr-only" id="page-title" tabIndex={-1}>{title}</h1>
-          {!project && <Stars light={light} />}
           {(hasScene || !project) && <Suspense fallback={null}>
             {HOME_B
               ? <Planets open={sectionOpen || white} route={route} onGo={go} onIntent={prefetchSection} light={light} />
