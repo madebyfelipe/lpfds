@@ -23,16 +23,12 @@ export function PresentationBoard(props: Props) {
   const toggle = () => {
     const next = !expanded;
     setExpanded(next);
-    requestAnimationFrame(() => {
-      if (!next) {
-        // ao recolher, devolve o usuário ao topo da prancha
-        rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-      }
-      // a altura da página muda — recalcula os gatilhos do ScrollTrigger
-      import("gsap/ScrollTrigger").then(({ ScrollTrigger }) =>
-        ScrollTrigger.refresh()
+    // ao recolher, devolve o usuário ao topo da prancha
+    if (!next) {
+      requestAnimationFrame(() =>
+        rootRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })
       );
-    });
+    }
   };
 
   return (

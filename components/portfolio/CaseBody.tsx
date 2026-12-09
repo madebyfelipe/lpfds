@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CASO, fmt, type Locale } from "@/lib/i18n";
 import { getImageSize } from "@/lib/image-size";
+import { CaseReveal } from "./CaseReveal";
 import { Lightbox } from "./Lightbox";
 import { PresentationBoard } from "./PresentationBoard";
 import { SiteFrame } from "./SiteFrame";
@@ -62,6 +63,7 @@ export function CaseBody({
 
   return (
     <>
+      <CaseReveal />
       <main id="conteudo" className="case">
         {/* 1 — Hero */}
         <header className="case-hero">
