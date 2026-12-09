@@ -1,0 +1,79 @@
+{
+ "regras": "Substitui DJ Mixes. Título na tela: 'Albums I've been listening to' (sem ranking, sem numeração de posição). Mesma mecânica visual do original. Textos na voz do Felipe, sem slop.",
+ "albums": [
+  {
+   "artista": "Metallica",
+   "album": "Kill 'Em All",
+   "ano": 1983,
+   "nota": "Cru e agressivo. Vocais rasgados, solos frenéticos e acelerados. Tem muita composição do Dave Mustaine, que depois criou o Megadeth, então tem uma pinta de Megadeth."
+  },
+  {
+   "artista": "Metallica",
+   "album": "...And Justice for All",
+   "ano": 1988,
+   "nota": "Muito complexo: vários tons e vários ritmos. Músicas icônicas como One, o primeiro videoclipe da banda, e Blackened, com o solo invertido. Mais político.",
+   "faixas": [
+    "One",
+    "Blackened"
+   ]
+  },
+  {
+   "artista": "Metallica",
+   "album": "Metallica (Black Album)",
+   "ano": 1991,
+   "nota": "Produção polida e encorpada, peso com clareza em cada instrumento. Vocais mais melódicos e mais graves. Impacto comercial enorme. Enter Sandman é uma das melhores músicas de todos os tempos.",
+   "faixas": [
+    "Enter Sandman"
+   ]
+  },
+  {
+   "artista": "Nirvana",
+   "album": "Nevermind",
+   "ano": 1991,
+   "nota": "Dinâmica ótima entre silêncio e barulho: versos calmos seguidos de explosão. Virou assinatura da banda. Smells Like Teen Spirit está no mesmo nível de Enter Sandman entre as melhores do rock pesado.",
+   "faixas": [
+    "Smells Like Teen Spirit"
+   ]
+  },
+  {
+   "artista": "Nirvana",
+   "album": "In Utero",
+   "ano": 1993,
+   "nota": "Mais claustrofóbico, menos filtro no disco, letras muito intensas. Heart-Shaped Box está entre as mais tocadas do meu Spotify. Rape Me também uso bastante.",
+   "faixas": [
+    "Heart-Shaped Box",
+    "Rape Me"
+   ]
+  },
+  {
+   "artista": "Eminem",
+   "album": "The Eminem Show",
+   "ano": 2002,
+   "nota": "Mais maturidade artística e uma sonoridade parecida com rock, então me sinto em casa. Flow fluido absurdo. Without Me e Till I Collapse são absurdas.",
+   "faixas": [
+    "Without Me",
+    "Till I Collapse"
+   ]
+  },
+  {
+   "artista": "Eminem",
+   "album": "The Slim Shady LP",
+   "ano": 1999,
+   "nota": "O alter ego Slim Shady: personagem mais sádico, cartunesco e sem limites.",
+   "citacao": "TODO: Felipe quer citar o trecho de 'The Slim Shady' em que ele diz ser uma dor de cabeça de ouvir, que só dá ideia de piada pra contar com os amigos e que não tem medo de falar sem açúcar. Conferir a letra oficial; não parafrasear como se fosse citação."
+  },
+  {
+   "artista": "2Pac",
+   "album": "All Eyez on Me",
+   "ano": 1996,
+   "nota": "Agressivo, com produção pesada do Dr. Dre. Can't C Me tem baixo pulsante que cresce, e a participação do George Clinton dá um efeito histórico.",
+   "faixas": [
+    "Can't C Me"
+   ],
+   "relacionada": {
+    "faixa": "Hit 'Em Up",
+    "texto": "Não faz parte do álbum: saiu como lado B do single How Do U Want It, na mesma época. Ouço muito. É direcionada ao Biggie e à Bad Boy Records, dentro da rivalidade entre as costas Leste e Oeste."
+   }
+  }
+ ]
+}
