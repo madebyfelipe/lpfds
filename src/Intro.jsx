@@ -273,25 +273,41 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
       return h < 550 ? NOISE[(h * 7) % NOISE.length] : ' '
     }
 
+    // HUD e interferência são compostos só de caracteres. O canvas só preenche a cor de fundo.
+    const glyphLine = (x, y, x2, y2, glyph = '-', size = 10) => {
+      const dx = x2 - x, dy = y2 - y
+      const step = Math.abs(dx) >= Math.abs(dy) ? size * 0.62 : size * 0.88
+      const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / step))
+      ctx.save()
+      ctx.font = `${size}px ${MONO}`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      if (Math.abs(dy) < 0.1 && n > 1) {
+        ctx.fillText(glyph.repeat(n), (x + x2) / 2, y)
+      } else {
+        for (let i = 0; i <= n; i++) ctx.fillText(glyph, x + dx * i / n, y + dy * i / n)
+      }
+      ctx.restore()
+    }
+
     const drawScanlines = (alpha) => {
-      ctx.fillStyle = light ? `rgba(33, 27, 27, ${alpha})` : `rgba(255, 255, 255, ${alpha})`
-      const step = W <= 640 ? 4 : 3
-      for (let y = 0; y < H; y += step) ctx.fillRect(0, y, W, 1)
+      ctx.save()
+      ctx.globalAlpha *= alpha
+      ctx.fillStyle = ink
+      for (let y = 8; y < H; y += 14) glyphLine(0, y, W, y, '.', 9)
+      ctx.restore()
     }
 
     const drawBrackets = (x, y, w, h, len, color, lw = 2) => {
-      ctx.strokeStyle = color
-      ctx.lineWidth = lw
-      ctx.beginPath()
-      // top-left
-      ctx.moveTo(x, y + len); ctx.lineTo(x, y); ctx.lineTo(x + len, y)
-      // top-right
-      ctx.moveTo(x + w - len, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w, y + len)
-      // bottom-right
-      ctx.moveTo(x + w, y + h - len); ctx.lineTo(x + w, y + h); ctx.lineTo(x + w - len, y + h)
-      // bottom-left
-      ctx.moveTo(x + len, y + h); ctx.lineTo(x, y + h); ctx.lineTo(x, y + h - len)
-      ctx.stroke()
+      ctx.save()
+      ctx.fillStyle = color
+      const size = lw > 1 ? 12 : 10
+      for (const [cx, cy, dx, dy] of [[x, y, 1, 1], [x+w, y, -1, 1], [x, y+h, 1, -1], [x+w, y+h, -1, -1]]) {
+        glyphLine(cx + dx * 6, cy, cx + dx * len, cy, '-', size)
+        glyphLine(cx, cy + dy * 6, cx, cy + dy * len, '|', size)
+        glyphLine(cx, cy, cx, cy, '+', size)
+      }
+      ctx.restore()
     }
 
     const drawInvasionName = (r, nameAlpha, intensity) => {
@@ -339,7 +355,7 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
           if (sh <= 1) continue
           ctx.globalAlpha = 1
           ctx.fillStyle = paper
-          ctx.fillRect(-16, sy, W + 32, sh)
+          glyphLine(0, sy + sh / 2, W, sy + sh / 2, ':', Math.min(20, Math.max(8, sh)))
           const srcY = sy * dpr
           const srcH = sh * dpr
           ctx.globalCompositeOperation = light ? 'multiply' : 'screen'
@@ -359,7 +375,7 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
           const bx = hash(tick * 223 + b * 59) * (W - bw)
           ctx.globalAlpha = (0.28 + 0.45 * intensity) * nameAlpha
           ctx.fillStyle = b === 0 ? accent : b % 2 ? glitchRed : glitchCyan
-          ctx.fillRect(bx, by, bw, b === 0 ? 2 : 1.5)
+          glyphLine(bx, by, bx + bw, by, b === 0 ? '=' : '-', 9)
         }
       }
       ctx.restore()
@@ -414,20 +430,18 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
       // 2) Linha de varredura horizontal + vertical
       const sweepY = ((hudT * 0.92) % 1) * H
       const trail = mobile ? 40 : 64
-      const grad = ctx.createLinearGradient(0, sweepY - trail, 0, sweepY)
-      grad.addColorStop(0, 'transparent')
-      grad.addColorStop(1, light ? 'rgba(188, 3, 25, 0.16)' : 'rgba(46, 233, 138, 0.18)')
       ctx.save()
-      ctx.globalAlpha = alpha
-      ctx.fillStyle = grad
-      ctx.fillRect(0, sweepY - trail, W, trail)
       ctx.fillStyle = accent
+      for (let j = 3; j > 0; j--) {
+        ctx.globalAlpha = alpha * (0.32 - j * 0.07)
+        glyphLine(0, sweepY - j * trail / 4, W, sweepY - j * trail / 4, '.', 11)
+      }
       ctx.globalAlpha = alpha * 0.72
-      ctx.fillRect(0, sweepY, W, 1.5)
-
+      glyphLine(0, sweepY, W, sweepY, '=', 11)
       const sweepX = nameBox.x + ((hudT * 1.1) % 1) * nameBox.w
+      const top = Math.max(20, nameBox.y - 24)
       ctx.globalAlpha = alpha * 0.26
-      ctx.fillRect(sweepX, Math.max(20, nameBox.y - 24), 1, Math.min(H - 40, nameBox.h + 48))
+      glyphLine(sweepX, top, sweepX, top + Math.min(H - 40, nameBox.h + 48), '|', 10)
       ctx.restore()
 
       // 3) Cantos de registro nas extremidades da tela
@@ -454,11 +468,11 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
 
       ctx.save()
       ctx.globalAlpha = alpha * 0.24
-      ctx.strokeStyle = accent
-      ctx.lineWidth = 1
-      ctx.setLineDash([4, 6])
-      ctx.strokeRect(rx, ry, rw, rh)
-      ctx.setLineDash([])
+      ctx.fillStyle = accent
+      glyphLine(rx, ry, rx + rw, ry, '.', 10)
+      glyphLine(rx, ry + rh, rx + rw, ry + rh, '.', 10)
+      glyphLine(rx, ry, rx, ry + rh, ':', 10)
+      glyphLine(rx + rw, ry, rx + rw, ry + rh, ':', 10)
 
       // Cantos em L principais
       ctx.globalAlpha = alpha * 0.95
@@ -468,12 +482,8 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
       const cx = rx + rw / 2
       const cy = ry + rh / 2
       ctx.globalAlpha = alpha * 0.55
-      ctx.strokeStyle = accent
-      ctx.lineWidth = 1
-      ctx.beginPath()
-      ctx.moveTo(cx - 8, cy); ctx.lineTo(cx + 8, cy)
-      ctx.moveTo(cx, cy - 8); ctx.lineTo(cx, cy + 8)
-      ctx.stroke()
+      ctx.fillStyle = accent
+      glyphLine(cx, cy, cx, cy, '+', 18)
 
       // Rótulo técnico neutro junto ao canto superior esquerdo (sem cruzar o traço em L)
       const statusText = r < 0.88 ? 'SCANNING' : r < 1.48 ? 'DECRYPTING' : 'ACCESS'
@@ -481,17 +491,13 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
       ctx.font = `600 ${tagFont}px ${MONO}`
       ctx.textBaseline = 'middle'
       ctx.textAlign = 'left'
-      const tagPadX = 7
-      const tagW = ctx.measureText(statusText).width + tagPadX * 2
       const tagH = tagFont + 8
       const aboveFits = ry - tagH - 8 >= edge + 22
-      const tagX = aboveFits ? rx : rx + 12
+      const tagX = Math.max(edge, aboveFits ? rx : rx + 12)
       const tagY = aboveFits ? ry - tagH - 8 : ry + 10
       ctx.globalAlpha = alpha * 0.92
       ctx.fillStyle = accent
-      ctx.fillRect(tagX, tagY, tagW, tagH)
-      ctx.fillStyle = paper
-      ctx.fillText(statusText, tagX + tagPadX, tagY + tagH / 2 + 0.5)
+      ctx.fillText(`[ ${statusText} ]`, tagX, tagY + tagH / 2 + 0.5)
 
       // Barra de progresso 0% a 100% alinhada à esquerda da mira principal (longe do botão SKIP/PULAR)
       const prog = clamp01((r - 0.55) / 1.12)
@@ -500,17 +506,14 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
       const barH = 4
       const barX = Math.max(edge + 12, rx + 2)
       const barY = Math.min(H - edge - 68, ry + rh + 12)
-      ctx.globalAlpha = alpha * 0.38
-      ctx.fillStyle = muted
-      ctx.fillRect(barX, barY, barW, barH)
+      const units = mobile ? 10 : 16
+      const loaded = Math.floor(prog * units)
       ctx.globalAlpha = alpha * 0.95
-      ctx.fillStyle = accent
-      ctx.fillRect(barX, barY, barW * prog, barH)
       ctx.font = `500 ${mobile ? 10 : 11}px ${MONO}`
       ctx.textAlign = 'left'
       ctx.textBaseline = 'middle'
-      ctx.fillStyle = ink
-      ctx.fillText(`${String(pct).padStart(3, '0')}%`, barX + barW + 8, barY + barH / 2 + 0.5)
+      ctx.fillStyle = accent
+      ctx.fillText(`[${'#'.repeat(loaded)}${'.'.repeat(units - loaded)}] ${String(pct).padStart(3, '0')}%`, barX, barY + barH / 2)
       ctx.restore()
 
       // 5) Miras secundárias + linhas de ligação ctOS
@@ -525,20 +528,14 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
 
         // Linha angular estilo Watch Dogs ligando à mira principal
         ctx.globalAlpha = ta * 0.42
-        ctx.strokeStyle = accent
-        ctx.lineWidth = 1
-        ctx.beginPath()
-        const midX = (tg.x + tg.ax) / 2
-        ctx.moveTo(tg.x, tg.y)
-        ctx.lineTo(midX, tg.y)
-        ctx.lineTo(tg.ax, tg.ay)
-        ctx.stroke()
-
-        // Nós quadrados
-        ctx.globalAlpha = ta * 0.85
         ctx.fillStyle = accent
-        ctx.fillRect(tg.x - 2, tg.y - 2, 4, 4)
-        ctx.fillRect(tg.ax - 2, tg.ay - 2, 4, 4)
+        const midX = (tg.x + tg.ax) / 2
+        glyphLine(tg.x, tg.y, midX, tg.y, '-', 9)
+        glyphLine(midX, tg.y, tg.ax, tg.ay, '.', 10)
+
+        ctx.globalAlpha = ta * 0.85
+        glyphLine(tg.x, tg.y, tg.x, tg.y, '#', 10)
+        glyphLine(tg.ax, tg.ay, tg.ax, tg.ay, '#', 10)
 
         // Cantos em L da mira secundária
         drawBrackets(tx, ty, curS, curS, mobile ? 8 : 11, accent, 1.5)
@@ -771,9 +768,9 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
           ctx.save()
           ctx.globalAlpha = (1 - (r - T_QUOTE_START) / 0.09) * 0.65
           ctx.fillStyle = accent
-          ctx.fillRect(0, H * 0.49, W, 2)
+          glyphLine(0, H * 0.49, W, H * 0.49, '=', 12)
           ctx.fillStyle = glitchCyan
-          ctx.fillRect(W * 0.1, H * 0.51, W * 0.8, 1)
+          glyphLine(W * 0.1, H * 0.51, W * 0.9, H * 0.51, '-', 10)
           ctx.restore()
         }
         drawAmbientNoise(r, r < T_QUOTE_HOLD_END ? 1 : 1.4)
@@ -803,9 +800,9 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
         if (dp > 0.65) {
           ctx.globalAlpha = (dp - 0.65) * 1.4
           ctx.fillStyle = glitchRed
-          ctx.fillRect(0, H * 0.46, W, 2)
+          glyphLine(0, H * 0.46, W, H * 0.46, '#', 12)
           ctx.fillStyle = glitchCyan
-          ctx.fillRect(0, H * 0.54, W, 2)
+          glyphLine(0, H * 0.54, W, H * 0.54, ':', 12)
         }
         ctx.restore()
       }
@@ -1022,7 +1019,7 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
       onKeyDown={handleKeyDown}
     >
       <canvas ref={cv} className="name-intro__canvas" />
-      {stage === 'idle' && <span ref={go} className="name-intro__go">{enterLabel}</span>}
+      {stage === 'idle' && <span ref={go} className="name-intro__go">[ {enterLabel} ]</span>}
 
       <div className="name-intro__stage">
         <figure ref={quoteBoxRef} className={quoteClasses} aria-live="polite" aria-atomic="true" lang={quote.lang}>
@@ -1034,7 +1031,7 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
                   <span className="name-intro__quote-visual" aria-hidden="true">
                     <span ref={qDoneRef} />
                     <span ref={qScrambleRef} className="name-intro__scramble" />
-                    <span className="name-intro__cursor" />
+                    <span className="name-intro__cursor">_</span>
                   </span>
                 )}
               </blockquote>
@@ -1060,7 +1057,7 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
           tabIndex={showSkip ? 0 : -1}
           onClick={handleSkipClick}
         >
-          {quote.skip}
+          [ {quote.skip} ]
         </button>
       )}
     </div>
