@@ -131,7 +131,7 @@ function Board({ rows, item, onSelect }) {
 }
 
 // imagem real quando existe; senão a arte gerada (ASCII) em canvas
-const Art = memo(function Art({ item, size, light }) {
+export const Art = memo(function Art({ item, size, light }) {
   const ref = useRef(null)
   useLayoutEffect(() => {
     if (item.image) return

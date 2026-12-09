@@ -47,6 +47,12 @@ export function planetTexture(model, lon, y) {
     case 'ice': return Math.abs(y) > 0.68 + wave * 0.12 ? 0.98 : 0.45 + 0.20 * wave + 0.15 * grain
     case 'continents': return clouds + wave * 0.72 > 0.15 ? 0.86 + grain * 0.17 : 0.36
     case 'clouds': return 0.5 + 0.34 * Math.abs(Math.sin(9 * y + clouds * 1.5)) + grain * 0.12
+    // usados só na Design view (um relevo por projeto)
+    case 'grid': return Math.abs(Math.sin(lon * 6)) < 0.18 || Math.abs(Math.sin(y * 9)) < 0.2 ? 0.98 : 0.34 + 0.1 * grain
+    case 'spiral': return 0.6 + 0.32 * Math.sin(lon * 3 + y * 14)
+    case 'dunes': return 0.6 + 0.3 * Math.sin(y * 16 + 2.2 * Math.sin(lon * 5)) * Math.abs(Math.cos(lon * 2.5 + y * 3))
+    case 'cells': return 0.42 + 0.5 * Math.abs(Math.sin(lon * 7) * Math.sin(y * 8 + Math.sin(lon * 3)))
+    case 'stripes': return Math.sin(lon * 9 - y * 7) > 0.15 ? 0.92 : 0.38 + 0.1 * wave
     default: return 0.78
   }
 }

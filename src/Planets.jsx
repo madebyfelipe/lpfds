@@ -10,7 +10,7 @@ const RAMP = ' .:-=+*#%@'
 const BODIES = [...SECTIONS, { id: 'about', label: 'About' }, { id: 'contact', label: 'Contact' }]
 
 // esfera ASCII: luz de cima/esquerda + faixas de longitude girando
-function drawSphere(g, x0, y0, r, spin, color, alpha, ch, cw, { halo = false, haloMul = 1.7, bands = 5, tilt = 0, symmetric = false, dense = 0, dust = 0, model, viewport } = {}) {
+export function drawSphere(g, x0, y0, r, spin, color, alpha, ch, cw, { halo = false, haloMul = 1.7, bands = 5, tilt = 0, symmetric = false, dense = 0, dust = 0, model, viewport } = {}) {
   if (!g || r < 2) return
   const previousFont = g.font
   const deathEgg = model === 'death-egg'

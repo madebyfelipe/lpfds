@@ -16,6 +16,8 @@ const Planets = lazy(() => import('./Planets.jsx')) // home B
 const HOME_B = new URLSearchParams(location.search).get('home') !== 'a' // ?home=b; o go() mantém a query
 const [LogPage, prefetchLog] = lazyRoute(() => import('./LogPage.jsx'))
 const logIntent = onIntent(prefetchLog)
+const [DesignView] = lazyRoute(() => import('./DesignView.jsx'))
+const DESIGN_VIEW = 'design-view' // ASCII Design selection; does not replace /design
 const [RadioPage, prefetchRadioPage] = lazyRoute(() => import('./RadioPage.jsx'))
 const prefetchRadio = () => { prefetchRadioPage(); ensureRadio().catch(() => {}) }
 const radioIntent = onIntent(prefetchRadio)
@@ -32,11 +34,11 @@ const PAGES = EXTRA.map((page) => page.id)
 const MOBILE_NAV = '(aspect-ratio <= 1), (max-width: 900px), (max-height: 500px) and (pointer: coarse)'
 const pathRoute = () => {
   const p = location.pathname.replace(/^\/|\/$/g, '')
-  const ok = SECTIONS.some((s) => s.id === p) || PAGES.includes(p) || DESIGN.some((d) => `design/${d.project.slug}` === p)
+  const ok = SECTIONS.some((s) => s.id === p) || PAGES.includes(p) || p === DESIGN_VIEW || DESIGN.some((d) => `design/${d.project.slug}` === p)
   return ok ? p : ''
 }
 const projectOf = (r) => DESIGN.find((d) => `design/${d.project.slug}` === r)
-const titleOf = (r) => projectOf(r)?.title ?? [...SECTIONS, ...EXTRA].find((s) => s.id === r)?.label ?? NAME
+const titleOf = (r) => projectOf(r)?.title ?? (r === DESIGN_VIEW ? 'Design' : undefined) ?? [...SECTIONS, ...EXTRA].find((s) => s.id === r)?.label ?? NAME
 
 const useMediaQuery = (q) => {
   const [p, setP] = useState(() => matchMedia(q).matches)
@@ -152,14 +154,15 @@ export default function App() {
   useEffect(() => { if (route === 'radio') setRadioSeen(true) }, [route])
 
   const white = PAGES.includes(route) || !!project
-  const sectionOpen = !!section
+  const designView = route === DESIGN_VIEW
+  const sectionOpen = !!section || designView
   const currentSection = project ? 'design' : route
   const title = t(titleOf(route))
   useEffect(() => { document.title = route ? `${title} — ${NAME}` : NAME }, [route, title])
   useEffect(() => {
     if (!project) setHasScene(true)
-    if (route === 'design') prefetchProjectModule()
-  }, [project, route])
+    if (route === 'design' || designView) prefetchProjectModule()
+  }, [project, route, designView])
 
   useLayoutEffect(() => {
     const url = new URL(location.href)
@@ -206,6 +209,7 @@ export default function App() {
   useLayoutEffect(() => {
     if (!intro) contentRef.current?.focus({ preventScroll: true })
   }, [route, intro])
+  const openProject = useCallback((it) => go(`design/${it.project.slug}`), [go])
   const endIntro = useCallback(() => setIntro(false), [])
   return (
     <LanguageContext.Provider value={{ lang, t, changeLanguage }}><div
@@ -261,6 +265,9 @@ export default function App() {
           <SectionIcon id={media || section?.type === 'radio' ? null : section?.id} open={sectionOpen && !media} light={light} className={route === 'experience' ? 'section-icon--compact' : ''} />
           {section?.type === 'log' && <Suspense fallback={null}>
             <LogPage key={section.id} id={section.id} label={t(section.label)} portrait={portrait} />
+          </Suspense>}
+          {designView && <Suspense fallback={null}>
+            <DesignView onOpen={openProject} light={light} />
           </Suspense>}
           <ComingSoon open={section?.type === 'soon'} />
           {radioSeen && <Suspense fallback={null}>
