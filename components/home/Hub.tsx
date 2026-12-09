@@ -66,7 +66,7 @@ export function Hub() {
       <h1 id="hub-title" className="sr-only">Made by Felipe — Design e direção de arte</h1>
       <header className="hub__top">
         <a href="/" className="hub__logo" aria-label="Made by Felipe — início">
-          <img src="/home/mbf-emblem.svg" width="360" height="170" alt="Made by Felipe" />
+          <img src="/logo-mbf-oval.png" width="1024" height="1024" alt="Made by Felipe" />
         </a>
       </header>
       <div ref={sceneRef} className="hub__scene" data-ready={mode === "3d" && ready ? "true" : "false"}>

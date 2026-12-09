@@ -6,7 +6,7 @@ import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef, type RefObject } from "react";
 import * as THREE from "three";
 import { CABLES, OBJECTS, PALETTE, type HubObject, type SectionId } from "./hub-data";
-import { monitorScreenGeometry } from "./crt-screen";
+import { createScreenTexture, monitorScreenGeometry } from "./crt-screen";
 
 type SceneProps = {
   active: SectionId | null;
@@ -22,10 +22,13 @@ type SceneProps = {
 for (const model of new Set(OBJECTS.flatMap((item) => item.model ? [item.model] : []))) {
   useGLTF.preload(model, false, true);
 }
-useTexture.preload("/home/mbf-screen.svg");
+useTexture.preload("/logo-mbf-oval.png");
 
 function screenMaterial(texture: THREE.Texture) {
-  return new THREE.MeshBasicMaterial({ map: texture, toneMapped: false });
+  return new THREE.MeshStandardMaterial({
+    map: texture, emissiveMap: texture, emissive: "#ffffff",
+    emissiveIntensity: 0.22, roughness: 0.48, metalness: 0, toneMapped: false
+  });
 }
 
 function Piece({ item, texture, lit, onHover, onSelect }: {
@@ -38,11 +41,15 @@ function Piece({ item, texture, lit, onHover, onSelect }: {
     // Clone mantém geometria/texturas compartilhadas; só os materiais são próprios.
     const clone = scene.clone(true);
     const materials: THREE.MeshStandardMaterial[] = [];
-    const screens: THREE.MeshBasicMaterial[] = [];
+    const screens: THREE.MeshStandardMaterial[] = [];
     const screenGeometries: THREE.BufferGeometry[] = [];
     const meshes: THREE.Mesh[] = [];
     clone.traverse((node) => { if (node instanceof THREE.Mesh) meshes.push(node); });
     for (const mesh of meshes) {
+      if (item.kind === "crt" && mesh.name.startsWith("sticker_")) {
+        mesh.visible = false;
+        continue;
+      }
       const sourceMaterials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       const copies = sourceMaterials.map((source) => {
         const material = source.clone() as THREE.MeshStandardMaterial;
@@ -50,7 +57,12 @@ function Piece({ item, texture, lit, onHover, onSelect }: {
         material.metalness = 0.08;
         material.metalnessMap = null;
         material.roughnessMap = null;
-        if (item.dark) {
+        if (item.kind === "crt") {
+          material.map = null;
+          material.color.set(mesh.name === "crt_monitor" ? "#1a1a1a" : "#2b2b2b");
+          material.emissiveMap = null;
+          material.emissive.set("#000000");
+        } else if (item.dark) {
           // Dessatura o albedo, preservando os detalhes do rack e do console.
           material.onBeforeCompile = (shader) => {
             shader.fragmentShader = shader.fragmentShader.replace("#include <map_fragment>",
@@ -80,11 +92,11 @@ function Piece({ item, texture, lit, onHover, onSelect }: {
     const tilted = new THREE.Group();
     tilted.add(normalized);
     if (item.model === "/models/crt.glb") {
-      // TODO(visual): calibrar a superfície do CRT Polyy com o modelo renderizado.
+      // shortcut: vidro plano à frente da malha Polyy; recortar a malha se precisar de curvatura.
       const geometry = new THREE.PlaneGeometry(item.size * 0.65, item.size * 0.48);
       const material = screenMaterial(texture);
       const screen = new THREE.Mesh(geometry, material);
-      screen.position.set(0, item.size * 0.62, item.size * 0.46);
+      screen.position.set(0, item.size * 0.62, item.size * 0.495);
       tilted.add(screen);
       screens.push(material);
       screenGeometries.push(geometry);
@@ -98,10 +110,10 @@ function Piece({ item, texture, lit, onHover, onSelect }: {
   useEffect(() => {
     for (const material of prepared.materials) {
       material.emissive.set(PALETTE.blue);
-      material.emissiveIntensity = lit ? 0.35 : 0;
+      material.emissiveIntensity = lit ? 0.06 : 0;
     }
     for (const material of prepared.screens) {
-      material.color.setRGB(lit ? 1.18 : 1, lit ? 1.3 : 1, lit ? 1.55 : 1);
+      material.emissiveIntensity = lit ? 0.35 : 0.22;
     }
     invalidate();
   }, [lit, prepared, invalidate]);
@@ -133,19 +145,49 @@ function FlatDisplay({ item, texture, lit, onHover, onSelect }: {
       onPointerOut={(event) => { event.stopPropagation(); onHover(null); }}
       onClick={(event) => { event.stopPropagation(); onSelect(item.section); }}>
       <mesh position={[0, 0.83, 0]}>
-        <boxGeometry args={[item.size, 1.66, 0.19]} />
+        <boxGeometry args={[item.size, 1.66, 0.1]} />
         <meshStandardMaterial color={PALETTE.dark} roughness={0.6}
-          emissive={PALETTE.blue} emissiveIntensity={lit ? 0.4 : 0} />
+          emissive={PALETTE.blue} emissiveIntensity={lit ? 0.06 : 0} />
       </mesh>
-      <mesh position={[0, 0.85, 0.102]}>
+      <mesh position={[0, 0.85, 0.052]}>
         <planeGeometry args={[item.size - 0.28, 1.35]} />
         <meshBasicMaterial map={texture} toneMapped={false} color={lit ? "#c9ddff" : PALETTE.white} />
       </mesh>
-      <mesh position={[1.17, 0.08, 0.103]}>
+      <mesh position={[1.17, 0.08, 0.053]}>
         <circleGeometry args={[0.014, 12]} /><meshBasicMaterial color={PALETTE.lightBlue} />
       </mesh>
     </group>
   );
+}
+
+function Rack({ item, lit, onHover, onSelect }: {
+  item: HubObject; lit: boolean;
+  onHover: SceneProps["onHover"]; onSelect: SceneProps["onSelect"];
+}) {
+  return <group position={item.position} rotation={item.rotation}
+    onPointerOver={(event) => { event.stopPropagation(); onHover(item.section); }}
+    onPointerOut={(event) => { event.stopPropagation(); onHover(null); }}
+    onClick={(event) => { event.stopPropagation(); onSelect(item.section); }}>
+    <mesh position={[0, item.size / 2, 0]}>
+      <boxGeometry args={[1.38, item.size, 0.95]} />
+      <meshStandardMaterial color="#1a1a1a" roughness={0.72} />
+    </mesh>
+    {Array.from({ length: 14 }, (_, i) => <group key={i} position={[0, 0.22 + i * 0.28, 0.48]}>
+      <mesh>
+        <boxGeometry args={[1.15, 0.23, 0.035]} />
+        <meshStandardMaterial color="#2b2b2b" roughness={0.65} metalness={0.15} />
+      </mesh>
+      {[0, 1, 2].map((slot) => <mesh key={slot} position={[-0.12, (slot - 1) * 0.045, 0.02]}>
+        <boxGeometry args={[0.73, 0.018, 0.008]} />
+        <meshStandardMaterial color="#080808" roughness={1} />
+      </mesh>)}
+      <mesh position={[0.47, 0, 0.025]}>
+        <sphereGeometry args={[0.014, 8, 6]} />
+        <meshStandardMaterial color={i % 4 === 0 ? "#d47a55" : "#73aa8c"}
+          emissive={i % 4 === 0 ? "#d47a55" : "#73aa8c"} emissiveIntensity={lit ? 1.5 : 0.6} toneMapped={false} />
+      </mesh>
+    </group>)}
+  </group>;
 }
 
 function Cables() {
@@ -270,13 +312,15 @@ function Runtime({ onReady, onFail }: Pick<SceneProps, "onReady" | "onFail">) {
 
 function World(props: SceneProps) {
   const stack = useRef<THREE.Group>(null);
-  const texture = useTexture("/home/mbf-screen.svg");
-  texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = 4;
+  const logo = useTexture("/logo-mbf-oval.png");
+  const texture = useMemo(() => createScreenTexture(logo.image as HTMLImageElement), [logo]);
+  useEffect(() => () => texture.dispose(), [texture]);
   return <>
     <group ref={stack}>
       {OBJECTS.map((item) => item.kind === "flat"
         ? <FlatDisplay key={item.id} item={item} texture={texture} lit={props.active === item.section} onHover={props.onHover} onSelect={props.onSelect} />
+        : item.kind === "rack"
+        ? <Rack key={item.id} item={item} lit={props.active === item.section} onHover={props.onHover} onSelect={props.onSelect} />
         : <Piece key={item.id} item={item} texture={texture} lit={props.active === item.section} onHover={props.onHover} onSelect={props.onSelect} />)}
     </group>
     <Cables /><Rubble /><Dust motion={props.motion} />

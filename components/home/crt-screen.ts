@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Vector3 } from "three";
+import { BufferAttribute, BufferGeometry, CanvasTexture, SRGBColorSpace, Vector3 } from "three";
 
 /** Recorta a região UV da tela Gato, preservando a curvatura da malha original. */
 export function monitorScreenGeometry(source: BufferGeometry): BufferGeometry {
@@ -26,4 +26,35 @@ export function monitorScreenGeometry(source: BufferGeometry): BufferGeometry {
   geometry.setAttribute("normal", new BufferAttribute(new Float32Array(normals), 3));
   geometry.setAttribute("uv", new BufferAttribute(new Float32Array(uvs), 2));
   return geometry;
+}
+
+/** Arte compartilhada por todas as telas CRT. */
+export function createScreenTexture(logo: HTMLImageElement): CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = 1024;
+  canvas.height = 768;
+  const context = canvas.getContext("2d");
+  if (!context) throw new Error("Canvas 2D indisponível para a textura CRT");
+  context.fillStyle = "#f6f9ff";
+  context.fillRect(0, 0, canvas.width, canvas.height);
+  context.strokeStyle = "#8fb4f0";
+  context.lineWidth = 1;
+  context.beginPath();
+  for (let x = 0; x <= canvas.width; x += 64) {
+    context.moveTo(x, 0);
+    context.lineTo(x, canvas.height);
+  }
+  for (let y = 0; y <= canvas.height; y += 64) {
+    context.moveTo(0, y);
+    context.lineTo(canvas.width, y);
+  }
+  context.stroke();
+  const scale = Math.min(canvas.width * 0.28 / logo.width, canvas.height * 0.24 / logo.height);
+  const width = logo.width * scale;
+  const height = logo.height * scale;
+  context.drawImage(logo, (canvas.width - width) / 2, (canvas.height - height) / 2, width, height);
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
 }

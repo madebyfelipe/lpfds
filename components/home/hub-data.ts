@@ -31,29 +31,31 @@ export const OBJECTS: ReadonlyArray<HubObject> = [
   { id: "crt-right", section: "servicos", kind: "crt", model: "/models/gato-crt-stickers.glb", size: 1.13, position: [1.13, 1.05, -0.1], rotation: [-0.08, -0.24, 0.12], dark: true },
   { id: "crt-small", section: "portfolio", kind: "crt", model: "/models/gato-crt.glb", size: 0.78, position: [1.83, 0, 0.92], rotation: [0, -0.08, 0] },
   { id: "tower", section: "servicos", kind: "tower", model: "/models/gato-tower.glb", size: 1.65, position: [0.83, 0, -1.08], rotation: [0, -0.16, 0], dark: true },
-  { id: "rack", section: "sobre", kind: "rack", model: "/models/rack.glb", size: 4.1, position: [2.6, 0, -0.92], rotation: [0, -0.2, 0], dark: true },
+  { id: "rack", section: "sobre", kind: "rack", size: 4.1, position: [2.6, 0, -0.92], rotation: [0, -0.2, 0], dark: true },
   { id: "console", section: "servicos", kind: "console", model: "/models/console.glb", size: 0.64, position: [2.85, 0, 1.0], rotation: [0, -0.24, 0], dark: true },
   { id: "keyboard", section: "contato", kind: "keyboard", model: "/models/gato-keyboard.glb", size: 0.82, position: [1.38, 0, 1.52], rotation: [0, -0.08, 0], dark: true }
 ];
 export const PALETTE = {
   fog: "#eef0f8", white: "#ffffff", blue: "#4a7ad8", lightBlue: "#8fb4f0",
-  ink: "#1d3a8a", dark: "#151e31", stone: "#a7afc1"
+  ink: "#1d3a8a", dark: "#1a1a1a", stone: "#a7afc1"
 } as const;
-// Quatro feixes assimétricos, terminando atrás dos aparelhos.
+// Cabos soltos com origens e arcos individuais, terminando atrás dos aparelhos.
 export const CABLES = Array.from({ length: 32 }, (_, i) => {
   const bundle = i % 4;
   const strand = Math.floor(i / 4);
   const offset = strand * 0.055;
+  const spread = Math.sin(i * 2.399) * 2.4;
+  const depth = Math.cos(i * 1.73);
   const endX = [-0.75, 0.18, 1.2, 2.65][bundle] + offset;
   const endY = [0.35, 2.5, 1.5, 0.45][bundle];
   return {
     color: i % 9 === 0 ? PALETTE.dark : i % 11 === 0 ? PALETTE.white : i % 3 === 0 ? PALETTE.lightBlue : PALETTE.blue,
-    radius: i % 5 === 0 ? 0.026 : 0.011 + (i % 3) * 0.003,
+    radius: 0.006 + (i % 4) * 0.002,
     points: [
-      [1.6 + bundle * 0.65 + offset, 12, -2.3 - bundle * 0.12],
-      [1.3 + bundle * 0.55 + offset, 7.6, -1.9],
-      [endX - 0.6 - bundle * 0.2, 4.8 + strand * 0.025, -1.45],
-      [endX - 0.55, endY + 0.9, -1.22],
+      [-3.8 + i * 0.27, 11 + (i % 7) * 0.31, -2.8 + depth * 0.9],
+      [endX + spread, 7.1 + (i % 5) * 0.22, -2 + depth * 1.2],
+      [endX + spread * 0.8 - 0.6, 4.8 + strand * 0.025, -1.8 + depth * 0.8],
+      [endX - 0.55 + spread * 0.3, endY + 0.9, -1.22 + depth * 0.2],
       [endX, endY, -0.85]
     ] as Vec3[]
   };
