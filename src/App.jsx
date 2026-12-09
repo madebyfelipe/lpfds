@@ -10,12 +10,23 @@ import { LanguageContext, LanguageSwitch, readLanguage, translate } from './lang
 import { decodeText } from './decodeText.js'
 import { onIntent, prefetchProjectModule, ProjectPage } from './project-route.js'
 import { lazyRoute } from './route-loader.js'
+import { ensureRadio } from './radio-client.js'
 
 const Scene = lazy(() => import('./Scene.jsx'))
 const Planets = lazy(() => import('./Planets.jsx')) // home B
 const HOME_B = new URLSearchParams(location.search).get('home') !== 'a' // ?home=b; o go() mantém a query
 const [LogPage, prefetchLog] = lazyRoute(() => import('./LogPage.jsx'))
 const logIntent = onIntent(prefetchLog)
+const [RadioPage, prefetchRadioPage] = lazyRoute(() => import('./RadioPage.jsx'))
+const prefetchRadio = () => { prefetchRadioPage(); ensureRadio().catch(() => {}) }
+const radioIntent = onIntent(prefetchRadio)
+const sectionIntent = (s) => (s.type === 'log' ? logIntent : s.type === 'radio' ? radioIntent : undefined)
+// pré-carrega o chunk da seção (hover/foco/toque num planeta da home B)
+const prefetchSection = (id) => {
+  const s = SECTIONS.find((x) => x.id === id)
+  if (s?.type === 'log') prefetchLog()
+  else if (s?.type === 'radio') prefetchRadio()
+}
 
 const EXTRA = [{ id: 'about', label: 'About' }, { id: 'contact', label: 'Contact' }]
 const PAGES = EXTRA.map((page) => page.id)
@@ -48,6 +59,7 @@ export default function App() {
   const [hasScene, setHasScene] = useState(() => !project)
   const [items, setItems] = useState({}) // item escolhido por seção de mídia
   const [menuOpen, setMenuOpen] = useState(false)
+  const [radioSeen, setRadioSeen] = useState(() => pathRoute() === 'radio')
   const portrait = useMediaQuery('(aspect-ratio <= 1)')
   const mobileNav = useMediaQuery(MOBILE_NAV)
   const showMenu = mobileNav && menuOpen
@@ -104,7 +116,7 @@ export default function App() {
   }, [])
   useEffect(() => {
     const f = (e) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]')) return
+      if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]') || e.target.closest?.('input, textarea')) return
       if (showMenu) { e.preventDefault(); closeMenu() }
       else if (route) go('')
     }
@@ -137,6 +149,8 @@ export default function App() {
     setItems((m) => ({ ...m, [it.section]: it }))
     go(it.section)
   }, [go])
+
+  useEffect(() => { if (route === 'radio') setRadioSeen(true) }, [route])
 
   const white = PAGES.includes(route) || !!project
   const sectionOpen = !!section
@@ -204,7 +218,7 @@ export default function App() {
           <Tag href="/" label={NAME} className="tag-bar__home" onClick={() => go('')} />
           <nav ref={menuRef} className="menu-line__text" aria-label={t('Main')}>
             {SECTIONS.map((s) => <Tag key={s.id} href={`/${s.id}`} label={t(s.label)} current={currentSection === s.id}
-              {...(s.type === 'log' ? logIntent : undefined)} onClick={() => go(route === s.id ? '' : s.id)} />)}
+              {...sectionIntent(s)} onClick={() => go(route === s.id ? '' : s.id)} />)}
           </nav>
           <div className="header-controls">
             {mobileNav && <button ref={menuButtonRef} type="button" className="mobile-menu-button" aria-controls="section-menu" aria-expanded={showMenu}
@@ -227,7 +241,7 @@ export default function App() {
           <ul>
             {SECTIONS.map((s, i) => <li key={s.id} style={{ '--order': i }}>
               <a href={`/${s.id}${location.search}`} aria-current={currentSection === s.id ? 'page' : undefined}
-                {...(s.type === 'log' ? logIntent : undefined)}
+                {...sectionIntent(s)}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
                   e.preventDefault()
@@ -238,19 +252,22 @@ export default function App() {
           </ul>
         </nav>
         <div inert={showMenu}>
-          <h1 className="sr-only">{title}</h1>
+          <h1 className="sr-only" id="page-title" tabIndex={-1}>{title}</h1>
           {!project && <Stars light={light} />}
           {(hasScene || !project) && <Suspense fallback={null}>
             {HOME_B
-              ? <Planets open={sectionOpen || white} onGo={go} light={light} />
+              ? <Planets open={sectionOpen || white} route={route} onGo={go} onIntent={prefetchSection} light={light} />
               : <Scene open={sectionOpen || white} paused={!!project} onPick={select} light={light} />}
           </Suspense>}
 
-          <SectionIcon id={media ? null : section?.id} open={sectionOpen && !media} light={light} className={route === 'experience' ? 'section-icon--compact' : ''} />
+          <SectionIcon id={media || section?.type === 'radio' ? null : section?.id} open={sectionOpen && !media} light={light} className={route === 'experience' ? 'section-icon--compact' : ''} />
           {section?.type === 'log' && <Suspense fallback={null}>
             <LogPage key={section.id} id={section.id} label={t(section.label)} portrait={portrait} />
           </Suspense>}
           <ComingSoon open={section?.type === 'soon'} />
+          {radioSeen && <Suspense fallback={null}>
+            <RadioPage open={section?.type === 'radio'} light={light} portrait={portrait} />
+          </Suspense>}
           <MediaPanel section={media} item={item} onSelect={select} onOpen={(it) => go(`design/${it.project.slug}`)} light={light} paused={!!project} />
           {(hasScene || !project) && <Strip route={route} item={item} onSelect={(it) => (it.project && it.id === item?.id ? go(`design/${it.project.slug}`) : select(it))} hidden={!sectionOpen || (portrait && section?.type === 'log')} light={light} />}
 
@@ -263,7 +280,7 @@ export default function App() {
 
           <footer className="menu-line footer-bar" aria-label={t('Site')}>
             <Tag href="/about" label={t('About')} current={route === 'about'} onClick={() => go(route === 'about' ? '' : 'about')} />
-            <Player />
+            <Player onOpen={() => go('radio')} current={route === 'radio'} />
             <Tag href="/contact" label={t('Contact')} current={route === 'contact'} onClick={() => go(route === 'contact' ? '' : 'contact')} />
           </footer>
         </div>

@@ -85,6 +85,8 @@ export const SECTIONS = [
   // Lista igual a Albums/Energy Drinks, ainda sem itens: o Felipe preenche GAMES. Vazia = coming soon.
   { id: 'games', label: 'Games & Culture', type: 'media', chapter: [], items: GAMES },
   { id: 'energy-drinks', label: 'Energy Drinks', type: 'media', chapter: ['Ranking of the Monsters I tried.'], items: cans },
+  // Rádio ao vivo (servidor do Felipe): página própria em RadioPage.jsx, dados do cliente oficial
+  { id: 'radio', label: 'Radio', type: 'radio' },
   { id: 'favorites', label: 'Favorites', type: 'soon' },
 ]
 

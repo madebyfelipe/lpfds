@@ -128,7 +128,14 @@ export default function Scene({ open, paused, onPick, light }) {
       if (st.phase !== 'ring') return null // card em voo não recebe clique
       return ray.intersectObjects(cards, false)[0]?.object ?? null
     }
-    const down = (e) => { if (openRef.current) return; st.drag = { x: e.clientX, moved: 0, t: performance.now() } }
+    // No toque, cada posição do anel tem um encaixe; mouse mantém o giro livre.
+    const detent = Math.PI * 2 / MEDIA.length
+    const down = (e) => {
+      if (openRef.current || !e.isPrimary || (e.pointerType === 'mouse' && e.button !== 0)) return
+      st.detentTarget = null
+      st.drag = { x: e.clientX, moved: 0, t: performance.now(), spin: st.spin, travel: 0,
+        detented: portrait && e.pointerType === 'touch' && !reduced }
+    }
     const move = (e) => {
       if (openRef.current) return
       if (st.drag) {
@@ -137,7 +144,11 @@ export default function Scene({ open, paused, onPick, light }) {
         st.drag.moved += Math.abs(dx)
         st.vel = (dx / el.clientWidth) * 6 / Math.max(0.016, (performance.now() - st.drag.t) / 1000)
         st.drag.t = performance.now()
-        st.spin += (dx / el.clientWidth) * 4
+        if (st.drag.detented) {
+          st.drag.travel += (dx / el.clientWidth) * 3.2
+          const spin = st.drag.spin + st.drag.travel
+          st.spin = spin - 0.52 * detent / (2 * Math.PI) * Math.sin(spin * 2 * Math.PI / detent)
+        } else st.spin += (dx / el.clientWidth) * 4
       }
       if (e.pointerType !== 'touch') {
         st.hover = hit(e)
@@ -147,12 +158,18 @@ export default function Scene({ open, paused, onPick, light }) {
     const up = (e) => {
       if (!st.drag) return
       const clicked = st.drag.moved < 6
+      if (!clicked && st.drag.detented) {
+        st.detentTarget = Math.round(st.spin / detent) * detent
+        st.vel = 0
+      }
       st.drag = null
       if (clicked) {
         const m = hit(e)
         if (m) pickRef.current?.(m.userData.item)
       }
     }
+    const cancelDrag = () => { st.drag = null }
+    el.addEventListener('pointercancel', cancelDrag)
     el.addEventListener('pointerdown', down)
     addEventListener('pointermove', move)
     addEventListener('pointerup', up)
@@ -280,7 +297,8 @@ export default function Scene({ open, paused, onPick, light }) {
       if (st.phase === 'wait' && !document.querySelector('.name-intro')) start('in', now) // intro sumiu sem avisar
       if (!st.drag) {
         st.vel += (0.06 - st.vel) * (1 - Math.exp(-dt * 1.5))
-        if (!reduced) st.spin += st.vel * dt
+        if (st.detentTarget != null) st.spin += (st.detentTarget - st.spin) * (1 - Math.exp(-dt * 19))
+        else if (!reduced) st.spin += st.vel * dt
       }
       group.rotation.y = st.spin
       const T = (now - st.t0) / 1000
@@ -345,7 +363,7 @@ export default function Scene({ open, paused, onPick, light }) {
         m.material.opacity = st.came === 'strip' ? 0.95 : 0.95 * c01(e / 0.15)
       })
       group.visible = st.phase !== 'strip' && st.phase !== 'wait'
-      sphere.visible = halo.visible = p < 0.98
+      sphere.visible = halo.visible = !portrait && p < 0.98
       const nextVisible = group.visible || sphere.visible
       if (visible || nextVisible) {
         renderer.render(scene, camera)
@@ -371,6 +389,7 @@ export default function Scene({ open, paused, onPick, light }) {
       cancelAnimationFrame(raf)
       syncLoop.current = null
       ro.disconnect()
+      el.removeEventListener('pointercancel', cancelDrag)
       el.removeEventListener('pointerdown', down)
       removeEventListener('pointermove', move)
       removeEventListener('pointerup', up)

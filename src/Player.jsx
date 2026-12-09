@@ -1,208 +1,184 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useLanguage } from './language.jsx'
+import { clock, radioActions, radioError, readLevels, useRadio, warmRadio } from './radio-client.js'
 
-// Rádio ao vivo. Tudo que aparece vem de /api/now (nome, faixa, startedAt, ouvintes); se a API
-// não responder, o player mostra só "ao vivo". /radio/* é o proxy de mesma origem (vite.config.js);
-// sem ele, cai no endereço direto (o áudio toca, mas o visualizador não consegue ler o som).
-const DIRECT = 'https://radio.madebyfelipe.agency'
+// Mini player do rodapé: rádio real ao vivo via cliente oficial (src/radio-client.js).
+// Tudo que aparece vem do servidor (nome, faixa, início, ouvintes, curtidas); antes da primeira
+// resposta o player mostra só o nome da rádio e o play.
 const RADIO_NAME = 'Rádio Made by Felipe'
-const POLL_MS = 10000
 const RAMP = ' .:-=+*#%@'
 const NOISE = '.:-=+*#%@/\\|<>'
+const SPIN = '|/-\\'
 const VIZ_COLS = 12
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
-function setMediaMetadata(title, artist = RADIO_NAME) {
+function setMediaMetadata(title, artist) {
   if ('mediaSession' in navigator && typeof MediaMetadata === 'function') {
     navigator.mediaSession.metadata = title ? new MediaMetadata({ title, artist }) : null
   }
 }
-const readVolume = () => {
-  try { const v = parseFloat(localStorage.getItem('radio-volume')); return Number.isFinite(v) ? Math.min(1, Math.max(0, v)) : 0.8 } catch { return 0.8 }
-}
-const clock = (ms) => {
-  const s = Math.max(0, Math.floor(ms / 1000))
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
-}
 
-export default function Player() {
+export default function Player({ onOpen, current }) {
   const { t } = useLanguage()
-  const au = useRef(null)
-  const [radio, setRadio] = useState('idle')
-  const [vol, setVol] = useState(readVolume)
-  const [info, setInfo] = useState(null) // { name, title, startedAt, listeners, offset } da API
-  const base = useRef(null) // '/radio' (proxy) ou DIRECT
-  const titleEl = useRef(null), elapsedEl = useRef(null), vizEl = useRef(null)
-  const audioCtx = useRef(null), analyser = useRef(null)
-  const active = radio === 'loading' || radio === 'live'
-  const status = t({ idle: 'Live', loading: 'Tuning in…', live: 'Live', error: 'Radio off air' }[radio])
+  const radio = useRadio()
+  const { state: st, polled } = radio
+  const status = st.playing ? 'live' : st.loading ? 'loading' : (st.offline || radio.streamError || radio.failed) ? 'error' : 'idle'
+  const active = status === 'live' || status === 'loading'
+  const title = polled ? st.now?.title ?? '' : ''
+  const name = (polled && st.name) || RADIO_NAME
+  const vizEl = useRef(null), elapsedEl = useRef(null), spinEl = useRef(null), titleText = useRef(null)
+  const titleBox = useRef(null)
+  const [marquee, setMarquee] = useState(false)
+  const [message, setMessage] = useState('')
 
-  useEffect(() => {
-    if (au.current) au.current.volume = vol
-    try { localStorage.setItem('radio-volume', String(vol)) } catch { /* modo privado */ }
-  }, [vol])
+  useEffect(() => { warmRadio() }, [])
 
-  const stopRadio = useCallback((next = 'idle') => {
-    const a = au.current
-    if (a) { a.pause(); a.removeAttribute('src'); a.load() }
-    setRadio(next)
-    if (next !== 'idle') setMediaMetadata(null)
-  }, [])
-  const startRadio = useCallback(() => {
-    const a = au.current
-    if (!a || a.hasAttribute('src')) return
-    setRadio('loading')
-    const src = `${base.current ?? '/radio'}/stream?${Date.now()}`
-    a.src = src
-    // visualizador real: só dá para ler o áudio quando ele vem da mesma origem (proxy)
-    if (src.startsWith('/') && !audioCtx.current && 'AudioContext' in window) {
-      try {
-        const ctx = new AudioContext()
-        const node = ctx.createAnalyser()
-        node.fftSize = 64
-        ctx.createMediaElementSource(a).connect(node).connect(ctx.destination)
-        audioCtx.current = ctx; analyser.current = node
-      } catch { /* segue sem visualizador real */ }
-    }
-    audioCtx.current?.resume()
-    a.play().catch(() => { if (a.getAttribute('src') === src) stopRadio('error') })
-  }, [stopRadio])
-  const toggleRadio = useCallback(() => (au.current?.hasAttribute('src') ? stopRadio() : startRadio()), [startRadio, stopRadio])
-
-  // Media Session (tela de bloqueio)
+  // Media Session (tela de bloqueio / teclas de mídia)
   useEffect(() => {
     if (!('mediaSession' in navigator)) return
     const session = navigator.mediaSession
-    session.setActionHandler('play', startRadio)
-    session.setActionHandler('pause', () => stopRadio())
-    session.setActionHandler('stop', () => stopRadio())
+    const handlers = { play: () => radioActions.play(), pause: () => radioActions.pause(), stop: () => radioActions.pause() }
+    for (const [action, fn] of Object.entries(handlers)) { try { session.setActionHandler(action, fn) } catch { /* ação sem suporte */ } }
     return () => {
-      for (const action of ['play', 'pause', 'stop']) session.setActionHandler(action, null)
+      for (const action of Object.keys(handlers)) { try { session.setActionHandler(action, null) } catch { /* idem */ } }
       setMediaMetadata(null)
     }
-  }, [startRadio, stopRadio])
+  }, [])
   useEffect(() => {
-    if (active) setMediaMetadata(info?.title || info?.name || RADIO_NAME, info?.title ? info?.name || RADIO_NAME : '')
-  }, [active, info])
+    if (active) setMediaMetadata(title || name, title ? name : t('Live'))
+    else setMediaMetadata(null)
+    if ('mediaSession' in navigator) navigator.mediaSession.playbackState = st.playing ? 'playing' : active ? 'paused' : 'none'
+  }, [active, st.playing, title, name, t])
 
-  // teclas: espaço toca/pausa; setas ↑↓ volume (fora de campos e botões, que já usam essas teclas)
+  // teclas: espaço toca/pausa, ↑↓ volume, M mudo (fora de campos, botões e áreas com rolagem)
   useEffect(() => {
     const onKey = (e) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return
       const el = e.target
-      if (el.closest?.('input, textarea, select, [contenteditable], dialog[open]')) return
-      if (e.key === ' ' && !el.closest?.('button, a, [role="button"]')) { e.preventDefault(); toggleRadio() }
+      if (document.querySelector('.name-intro') || el.closest?.('input, textarea, select, [contenteditable], dialog[open]')) return
+      if (e.key === ' ' && !el.closest?.('button, a, [role="button"]')) { e.preventDefault(); radioActions.toggle() }
+      else if ((e.key === 'm' || e.key === 'M') && !e.shiftKey) radioActions.mute()
       else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
-        if (el !== document.body && !el.closest?.('.radio, main, .scene-canvas') || el.closest?.('.log-page, .item-details, .about-page, .project-page')) return // áreas com rolagem usam as setas
+        if (el !== document.body && !el.closest?.('.radio, main, .scene-canvas') || el.closest?.('.log-page, .item-details, .about-page, .project-page, .radio-wall, .planets__scroll')) return
         e.preventDefault()
-        setVol((v) => Math.round(Math.min(1, Math.max(0, v + (e.key === 'ArrowUp' ? 0.1 : -0.1))) * 10) / 10)
+        const v = radio.state.muted ? 0 : radio.state.volume
+        radioActions.setVolume(v + (e.key === 'ArrowUp' ? 0.1 : -0.1))
       }
     }
+    const toggle = () => radioActions.toggle()
     addEventListener('keydown', onKey)
-    addEventListener('radio-toggle', toggleRadio) // botão "ouvir" da página Contact
-    return () => { removeEventListener('keydown', onKey); removeEventListener('radio-toggle', toggleRadio) }
-  }, [toggleRadio])
+    addEventListener('radio-toggle', toggle) // botão "ouvir" da página Contact
+    return () => { removeEventListener('keydown', onKey); removeEventListener('radio-toggle', toggle) }
+  }, [radio.state.muted, radio.state.volume])
 
-  // /api/now a cada ~10 s: proxy primeiro, depois direto; erro = mostra só "ao vivo"
+  // título: estática ASCII que resolve letra a letra quando a faixa muda
   useEffect(() => {
-    const request = new AbortController()
-    let timer
-    const tryFetch = async (root) => {
-      const response = await fetch(`${root}/api/now`, { cache: 'no-store', signal: request.signal })
-      if (!response.ok || !response.headers.get('content-type')?.includes('json')) throw new Error('sem api')
-      const date = Date.parse(response.headers.get('date') ?? '')
-      return { d: await response.json(), offset: Number.isFinite(date) ? date - Date.now() : 0 }
-    }
-    const tick = async () => {
-      let got = null
-      for (const root of base.current ? [base.current] : ['/radio', DIRECT]) {
-        try { got = await tryFetch(root); base.current = root; break } catch { if (request.signal.aborted) return }
-      }
-      if (!base.current) base.current = DIRECT // sem proxy: o áudio vai direto
-      if (got) {
-        const { d, offset } = got
-        setInfo({
-          name: typeof d.name === 'string' ? d.name : null,
-          title: typeof d.now?.title === 'string' ? d.now.title : null,
-          startedAt: Number.isFinite(d.now?.startedAt) ? d.now.startedAt : null,
-          listeners: Number.isInteger(d.listeners) ? d.listeners : null,
-          offset,
-        })
-      } else setInfo(null)
-      timer = setTimeout(tick, POLL_MS)
-    }
-    tick()
-    return () => { request.abort(); clearTimeout(timer) }
-  }, [])
-
-  // título: estática ASCII ao sintonizar, depois resolve letra a letra (também quando a faixa muda)
-  useEffect(() => {
-    const el = titleEl.current
+    const el = titleText.current
     if (!el) return
-    const target = info?.title ?? ''
-    if (reduced() || (!target && radio !== 'loading')) { el.textContent = target; return }
-    let raf, t0 = performance.now()
+    if (reduced() || !title) { el.textContent = title; return }
+    let raf
+    const t0 = performance.now()
     const noise = () => NOISE[Math.floor(Math.random() * NOISE.length)]
     const frame = (now) => {
+      const done = (now - t0) / 650
+      if (done >= 1) { el.textContent = title; return }
+      el.textContent = [...title].map((c, i) => (c === ' ' || i / title.length < done ? c : noise())).join('')
       raf = requestAnimationFrame(frame)
-      if (radio === 'loading') { el.textContent = Array.from({ length: Math.max(14, target.length) }, noise).join(''); t0 = now; return }
-      const done = (now - t0) / 650 // resolve em 0,65 s, da esquerda para a direita
-      if (done >= 1) { el.textContent = target; cancelAnimationFrame(raf); return }
-      el.textContent = [...target].map((c, i) => (c === ' ' || i / target.length < done ? c : noise())).join('')
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [info?.title, radio])
+  }, [title])
 
-  // tempo decorrido (relógio do servidor) + visualizador ASCII, sem re-render a cada quadro
+  // marquee só quando o título não cabe (e sem movimento reduzido)
+  useLayoutEffect(() => {
+    const box = titleBox.current
+    if (!box) return
+    const measure = () => {
+      const el = titleText.current
+      setMarquee(!!title && !reduced() && el.scrollWidth > box.clientWidth + 1)
+    }
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(box)
+    document.fonts?.ready.then(measure)
+    return () => observer.disconnect()
+  }, [title])
+
+  // relógio, espectro e spinner sem re-render por quadro
   useEffect(() => {
-    let raf, silent = 0
-    const bins = new Uint8Array(32)
+    let raf
+    const startedAt = polled && Number.isFinite(st.now?.startedAt) ? st.now.startedAt : null
     const frame = (now) => {
       raf = requestAnimationFrame(frame)
-      if (elapsedEl.current) elapsedEl.current.textContent = info?.startedAt ? clock(Date.now() + info.offset - info.startedAt) : ''
+      if (elapsedEl.current) elapsedEl.current.textContent = startedAt ? clock(Date.now() - startedAt) : ''
+      if (spinEl.current) spinEl.current.textContent = status === 'loading' ? SPIN[Math.floor(now / 110) % 4] : ''
       const v = vizEl.current
       if (!v) return
-      if (radio !== 'live' || reduced()) { v.textContent = '.'.repeat(VIZ_COLS); return }
-      let levels = null
-      if (analyser.current) {
-        analyser.current.getByteFrequencyData(bins)
-        const sum = bins.reduce((a, b) => a + b, 0)
-        silent = sum === 0 ? silent + 1 : 0
-        if (silent < 90) levels = Array.from({ length: VIZ_COLS }, (_, i) => bins[Math.min(31, Math.floor((i / VIZ_COLS) * 24))] / 255)
-      }
-      // sem leitura do som (sem proxy/CORS): respiração ASCII parada, sem fingir espectro
-      if (!levels) levels = Array.from({ length: VIZ_COLS }, (_, i) => 0.25 + 0.15 * Math.sin(now / 600 + i * 0.5))
-      v.textContent = levels.map((l) => RAMP[Math.max(1, Math.min(RAMP.length - 1, Math.round(l * (RAMP.length - 1))))]).join('')
+      if (status !== 'live') { v.textContent = (status === 'error' ? '-' : '.').repeat(VIZ_COLS); return }
+      let levels = reduced() ? null : readLevels(VIZ_COLS)
+      // sem leitura real: varredura ociosa (não imita espectro)
+      if (!levels) { const k = reduced() ? -1 : Math.floor(now / 140) % (VIZ_COLS + 4); v.textContent = Array.from({ length: VIZ_COLS }, (_, i) => (i === k ? ':' : '.')).join(''); return }
+      v.textContent = levels.map((l) => RAMP[Math.max(1, Math.min(RAMP.length - 1, Math.round(l * 1.25 * (RAMP.length - 1))))]).join('')
     }
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
-  }, [radio, info])
+  }, [status, polled, st.now?.startedAt])
 
-  const name = info?.name || t('Made by Felipe Radio')
-  const listeners = info?.listeners != null ? t('{n} listening now', { n: info.listeners }) : null
+  useEffect(() => {
+    if (!message) return
+    const timer = setTimeout(() => setMessage(''), 3500)
+    return () => clearTimeout(timer)
+  }, [message])
+
+  const like = async () => {
+    try { await radioActions.like() } catch (error) { setMessage(t(radioError(error, 'like'))) }
+  }
+  const open = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+    e.preventDefault()
+    onOpen?.()
+  }
+  const statusText = t({ idle: 'Live', loading: 'Tuning in…', live: 'Live', error: 'Off air' }[status])
+  const likes = st.now?.likes ?? 0
+  const volume = st.muted ? 0 : st.volume
+  const href = `/radio${location.search}`
   return (
-    <div className="radio" data-radio={radio} role="group" aria-label={t('Radio player')}>
-      <button type="button" className="radio__play" aria-label={t(active ? 'Pause radio' : 'Play radio')} aria-keyshortcuts="Space" onClick={toggleRadio} />
+    <div className="radio" data-radio={status} data-marquee={marquee || undefined} role="group" aria-label={t('Radio player')}>
+      <button type="button" className="radio__play" aria-label={t(active ? 'Pause radio' : 'Play radio')} aria-keyshortcuts="Space"
+        onClick={() => radioActions.toggle().catch(() => {})}>
+        <span ref={spinEl} className="radio__spin" aria-hidden="true" />
+      </button>
       <div className="radio__info">
         <span className="radio__head">
-          <span className="radio__live" role="status"><span className="radio__dot" aria-hidden="true" />{status}</span>
-          <span className="radio__name">{name}</span>
+          <span className="radio__live" role="status"><span className="radio__dot" aria-hidden="true" />{statusText}</span>
+          <a className="radio__name" href={href} aria-current={current ? 'page' : undefined} onClick={open}>{name}</a>
         </span>
-        <span className="radio__title" aria-live="polite" aria-atomic="true" title={info?.title ?? ''}>
-          <span ref={titleEl} />
-        </span>
-        <span className="radio__meta">
-          <span ref={vizEl} className="radio__viz" aria-hidden="true">{'.'.repeat(VIZ_COLS)}</span>
-          <span ref={elapsedEl} className="radio__elapsed" aria-label={t('Elapsed')} />
-          {listeners && <span className="radio__listeners">{listeners}</span>}
+        <a ref={titleBox} className="radio__title" href={href} title={title} onClick={open} tabIndex={title ? 0 : -1}
+          aria-label={title ? t('Open the radio page: {title}', { title }) : t('Open the radio page')}>
+          <span ref={titleText} className="radio__title-text" />
+          {marquee && <span className="radio__marquee" aria-hidden="true"><span>{title}&nbsp;&nbsp;///&nbsp;&nbsp;</span><span>{title}&nbsp;&nbsp;///&nbsp;&nbsp;</span></span>}
+        </a>
+        <span className="radio__meta" aria-live="polite">
+          {message ? <span className="radio__message">{message}</span> : <>
+            <span ref={vizEl} className="radio__viz" aria-hidden="true">{'.'.repeat(VIZ_COLS)}</span>
+            <span ref={elapsedEl} className="radio__elapsed" aria-label={t('Elapsed')} />
+            {polled && !radio.state.offline && <span className="radio__listeners">{t('{n} listening', { n: st.listeners })}</span>}
+          </>}
         </span>
       </div>
-      <input className="radio__volume" type="range" min="0" max="1" step="0.1" value={vol}
-        aria-label={t('Volume')} aria-valuetext={`${Math.round(vol * 100)}%`} onChange={(e) => setVol(e.currentTarget.valueAsNumber)} />
-      <audio ref={au} preload="none" onPlaying={() => setRadio('live')} onWaiting={() => setRadio((r) => (r === 'live' ? 'loading' : r))}
-        onPause={(e) => { if (e.currentTarget.hasAttribute('src') && e.currentTarget.paused) stopRadio() }}
-        onEnded={() => stopRadio('error')} onError={(e) => { if (e.currentTarget.hasAttribute('src') && e.currentTarget.error) stopRadio('error') }} />
+      <button type="button" className="radio__like" aria-pressed={!!st.now?.liked} disabled={!st.now}
+        aria-label={t(st.now?.liked ? 'Unlike this track ({n} likes)' : 'Like this track ({n} likes)', { n: likes })} onClick={like}>
+        <span aria-hidden="true">{st.now?.liked ? '♥' : '♡'}</span><span className="radio__count" aria-hidden="true">{likes}</span>
+      </button>
+      <button type="button" className="radio__mute" aria-pressed={!!st.muted} aria-label={t(st.muted ? 'Unmute' : 'Mute')} aria-keyshortcuts="M"
+        onClick={() => radioActions.mute()}>
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M3 7.5h3l4-3.5v12l-4-3.5H3z" />
+          {st.muted ? <path d="m13 7.5 5 5m0-5-5 5" /> : <path d="M13 7a4 4 0 0 1 0 6M15.2 5a7 7 0 0 1 0 10" />}
+        </svg>
+      </button>
+      <input className="radio__volume" type="range" min="0" max="1" step="0.1" value={volume} style={{ '--vol': `${volume * 100}%` }}
+        aria-label={t('Volume')} aria-valuetext={`${Math.round(volume * 100)}%`} onChange={(e) => radioActions.setVolume(e.currentTarget.valueAsNumber)} />
     </div>
   )
 }

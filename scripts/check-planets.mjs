@@ -6,11 +6,11 @@ import { metrics, place, coreRadius, LABEL_H } from '../src/planets-layout.js'
 // largura dos rótulos: o maior entre EN e PT, em caixa alta, ~0,62 em por caractere
 const LABELS = [
   ['Experience', 'Experiência'], ['Coding', 'Programação'], ['Design', 'Design'], ['Albums', 'Álbuns'],
-  ['Games & Culture', 'Jogos e cultura'], ['Energy Drinks', 'Energéticos'], ['Favorites', 'Favoritos'],
+  ['Games & Culture', 'Jogos e cultura'], ['Energy Drinks', 'Energéticos'], ['Radio', 'Rádio'], ['Favorites', 'Favoritos'],
   ['About', 'Sobre'], ['Contact', 'Contato'],
 ]
 const GAP = 6
-const VIEWS = [[1440, 900, 15, 70], [1024, 768, 15, 70], [390, 844, 11, 100]] // W, H, fonte do rótulo, reserva do rodapé
+const VIEWS = [[1440, 900, 15, 70], [1024, 768, 15, 70], [834, 1194, 11, 100], [1024, 1366, 11, 100]] // W, H, fonte do rótulo, reserva do rodapé (celular até 820px usa a coluna empilhada, não o anel)
 let fails = 0
 const count = {}
 const note = (key) => { fails++; count[key] = (count[key] ?? 0) + 1 }

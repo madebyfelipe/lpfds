@@ -1,3 +1,4 @@
+import { attachDetents } from './scroll-detents.js'
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { ABOUT, ABOUT_TITLES, EMAIL, MEDIA, SECTIONS, mediaNote, projectText } from './data'
 import { drawItem, itemAspect } from './art'
@@ -181,11 +182,21 @@ export function Strip({ route, item, onSelect, hidden, light }) {
   // sem barra visível: roda vertical e arrasto com mouse também rolam a faixa (toque, trackpad e teclado são nativos)
   useEffect(() => {
     const el = scrollbar.current
-    let drag = null
+    let drag = null, settleTimer = 0
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const detachDetents = attachDetents(el, '.strip__item', 'x')
+    const manual = () => {
+      if (motion.matches) return
+      el.dataset.manualScroll = ''
+      clearTimeout(settleTimer)
+      settleTimer = setTimeout(() => { delete el.dataset.manualScroll }, 105)
+    }
     const wheel = (e) => {
       if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || el.scrollWidth <= el.clientWidth) return
       e.preventDefault()
-      el.scrollBy({ left: e.deltaY, behavior: 'instant' })
+      manual()
+      const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? el.clientWidth : 1
+      el.scrollBy({ left: e.deltaY * unit * (motion.matches ? 1 : 0.76), behavior: 'instant' })
     }
     const down = (e) => { drag = e.pointerType === 'mouse' && e.button === 0 ? { x: e.clientX, left: el.scrollLeft } : null }
     const move = (e) => {
@@ -195,7 +206,8 @@ export function Strip({ route, item, onSelect, hidden, light }) {
         if (Math.abs(dx) < 5) return
         el.setPointerCapture(e.pointerId) // o clique cai na faixa, não na miniatura onde o arrasto começou
       }
-      el.scrollTo({ left: drag.left - dx, behavior: 'instant' })
+      manual()
+      el.scrollTo({ left: drag.left - dx * (motion.matches ? 1 : 0.82), behavior: 'instant' })
     }
     const up = () => { drag = null }
     el.addEventListener('wheel', wheel, { passive: false })
@@ -204,6 +216,9 @@ export function Strip({ route, item, onSelect, hidden, light }) {
     el.addEventListener('pointerup', up)
     el.addEventListener('pointercancel', up)
     return () => {
+      clearTimeout(settleTimer)
+      delete el.dataset.manualScroll
+      detachDetents()
       el.removeEventListener('wheel', wheel)
       el.removeEventListener('pointerdown', down)
       el.removeEventListener('pointermove', move)

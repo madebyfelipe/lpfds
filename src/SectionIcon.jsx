@@ -49,6 +49,16 @@ const SHAPES = {
     }
     claw(15, 6, 46, 8, -3); claw(28, 4, 52, 9, 0); claw(41, 6, 46, 8, 3)
   },
+  radio: (g) => { // rádio portátil: antena, alto-falante e dial
+    g.lineWidth = 2.5; g.beginPath(); g.moveTo(16, 18); g.lineTo(40, 5); g.stroke()
+    rr(g, 5, 18, 46, 30, 4); g.fill()
+    g.globalCompositeOperation = 'destination-out'
+    g.beginPath(); g.arc(19, 33, 9, 0, 7); g.fill()
+    g.fillRect(33, 24, 13, 6)
+    g.globalCompositeOperation = 'source-over'
+    g.beginPath(); g.arc(19, 33, 3.5, 0, 7); g.fill()
+    for (let x = 34; x < 46; x += 4) g.fillRect(x, 35, 2, 8)
+  },
   favorites: (g) => { // estrela
     g.beginPath()
     for (let i = 0; i < 10; i++) { const r = i % 2 ? 9 : 22, a = -Math.PI / 2 + (i * Math.PI) / 5; g.lineTo(28 + r * Math.cos(a), 29 + r * Math.sin(a)) }
@@ -56,14 +66,14 @@ const SHAPES = {
   },
 }
 const PALETTE = {
-  experience: ['#ece7dc', '#ece7dc'], coding: ['#ece7dc', '#3ddc84'], design: ['#ffc94a', '#4a7dff'],
+  experience: ['#ece7dc', '#ece7dc'], coding: ['#ece7dc', '#e83550'], design: ['#ffc94a', '#4a7dff'],
   albums: ['#ece7dc', '#1ef2ff'], games: ['#ff2a4f', '#ece7dc'],
-  'energy-drinks': ['#2ee98a', '#ffffff'], favorites: ['#ffc94a', '#ff2a4f'],
+  'energy-drinks': ['#ff5269', '#ffffff'], radio: ['#ece7dc', '#ff5269'], favorites: ['#ffc94a', '#ff2a4f'],
 }
 const LIGHT_PALETTE = {
   experience: ['#35272b', '#79525a'], coding: ['#38282d', '#bc0319'], design: ['#bc0319', '#623541'],
   albums: ['#38282d', '#942134'], games: ['#bc0319', '#463036'],
-  'energy-drinks': ['#bc0319', '#4b343b'], favorites: ['#a31731', '#552c3a'],
+  'energy-drinks': ['#bc0319', '#4b343b'], radio: ['#38282d', '#bc0319'], favorites: ['#a31731', '#552c3a'],
 }
 
 export default function SectionIcon({ id, open, light, className = '' }) {

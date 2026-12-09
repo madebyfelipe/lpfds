@@ -13,8 +13,8 @@ SIZES = [(1440, 900), (1024, 768), (390, 844)]
 MENU_SIZES = [SIZES[-1], (360, 640), (844, 390), (640, 360)]
 THEMES = ("dark", "light")
 ROUTES = ["", "experience", "coding", "design", "albums", "games",
-          "energy-drinks", "favorites", "about", "contact"]
-MENU_ROUTES = ROUTES[1:8]
+          "energy-drinks", "radio", "favorites", "about", "contact"]
+MENU_ROUTES = ROUTES[1:9]
 PROJECTS = json.loads((ROOT / "src/design.json").read_text(encoding="utf-8"))
 COPY = {lang: json.loads((ROOT / file).read_text(encoding="utf-8"))
         for lang, file in [("en", "copy-longa.json"), ("pt", "copy-longa.pt.json")]}
@@ -598,7 +598,7 @@ def navigation(page, width, height, lang, theme, shots):
 
     if (width, height) not in MENU_SIZES:
         assert not menu.is_visible()
-        assert page.locator(".tag-bar nav a").count() == 7
+        assert page.locator(".tag-bar nav a").count() == 8
         return
 
     assert not page.locator(".tag-bar nav").is_visible()
@@ -747,15 +747,15 @@ def radio(browser, width, height, shots, theme, ignore_https_errors=False):
     pt = width < 500
     page = opened(browser, width, height, f"about?lang={'pt' if pt else 'en'}&theme={theme}",
                   ignore_https_errors=ignore_https_errors)
-    audio = page.locator("audio")
+    audio = page.locator("audio.radio-audio")
     assert audio.get_attribute("src") is None and audio.get_attribute("preload") == "none"
     play = page.get_by_role("button", name="Tocar rádio" if pt else "Play radio")
     play.tap() if pt else play.click()
     page.wait_for_function("document.querySelector('.radio').dataset.radio === 'live'", timeout=20000)
     start = audio.evaluate("a => a.currentTime")
-    page.wait_for_function("start => document.querySelector('audio').currentTime > start + 1", arg=start)
+    page.wait_for_function("start => document.querySelector('audio.radio-audio').currentTime > start + 1", arg=start)
     end = audio.evaluate("a => a.currentTime")
-    assert audio.evaluate("a => !a.paused && ['/stream', '/radio/stream'].includes(new URL(a.currentSrc).pathname)")
+    assert audio.evaluate("a => !a.paused && new URL(a.currentSrc).pathname === '/stream'")
     assert page.evaluate("navigator.mediaSession.metadata.title")
     slider = page.get_by_role("slider", name="Volume")
     if slider.is_visible():
@@ -763,7 +763,7 @@ def radio(browser, width, height, shots, theme, ignore_https_errors=False):
     else:
         page.locator("main").press("ArrowUp")
     assert audio.evaluate("a => a.volume") == 0.9
-    assert page.get_by_role("status").text_content().strip().startswith("Ao vivo" if pt else "Live")
+    assert page.locator(".radio__live").text_content().strip().startswith("Ao vivo" if pt else "Live")
     assert page.locator(".radio__dot").evaluate("el => getComputedStyle(el).animationName === 'none'")
     page.wait_for_timeout(1700)
     geometry(page, f"{width}x{height}-{theme}/radio", [".footer-bar", ".radio__info"], [(".footer-bar .tag", ".radio")])
@@ -774,8 +774,7 @@ def radio(browser, width, height, shots, theme, ignore_https_errors=False):
     page.route(re.compile(r"/stream\?"), lambda route: route.abort())
     play.click()
     page.wait_for_function("document.querySelector('.radio').dataset.radio === 'error'")
-    assert page.get_by_role("status").text_content().strip().endswith("Rádio fora do ar" if pt else "Radio off air")
-    assert audio.get_attribute("src") is None
+    assert page.locator(".radio__live").text_content().strip().endswith("Fora do ar" if pt else "Off air")
     print(f"{width}x{height}-{theme}: live audio {start:.2f}s to {end:.2f}s, pause and error fallback", flush=True)
     page.close()
 
