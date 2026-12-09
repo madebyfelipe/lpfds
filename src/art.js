@@ -137,9 +137,9 @@ export function drawCan(item, w = 280, hgt = 512) {
 }
 
 // Arte gerada sai em ASCII: cada célula vira um caractere (densidade pela luz, cor da célula).
-export const drawItem = (item, size = 512) => {
-  const key = `ascii:${item.id}:${size}`
-  if (!cache.has(key)) cache.set(key, asciify(item.kind === 'cd' ? drawCD(item, size) : drawCan(item, Math.round(size * 0.55), size)))
+export const drawItem = (item, size = 512, light = false) => {
+  const key = `ascii:${item.id}:${size}:${light}`
+  if (!cache.has(key)) cache.set(key, asciify(item.kind === 'cd' ? drawCD(item, size) : drawCan(item, Math.round(size * 0.55), size), light))
   return cache.get(key)
 }
 
@@ -147,7 +147,7 @@ export const drawItem = (item, size = 512) => {
 export const itemAspect = (item) => item.aspect ?? (item.kind === 'can' ? (item.image ? 148 / 370 : 0.55) : 1)
 
 const RAMP = ' .:-=+*#%@'
-export function asciify(src) {
+export function asciify(src, light = false) {
   const cell = Math.max(5, Math.round(src.height / 70))
   const cols = Math.ceil(src.width / (cell * 0.6)), rows = Math.ceil(src.height / cell)
   const small = document.createElement('canvas')
@@ -167,7 +167,9 @@ export function asciify(src) {
     const [r, gg, b] = [px[i], px[i + 1], px[i + 2]]
     const lum = (0.3 * r + 0.59 * gg + 0.11 * b) / 255
     const ch = RAMP[Math.max(1, Math.round((0.35 + lum * 0.65) * (RAMP.length - 1)))]
-    g.fillStyle = `rgb(${Math.min(255, r * 1.25)},${Math.min(255, gg * 1.25)},${Math.min(255, b * 1.25)})`
+    g.fillStyle = light
+      ? `rgb(${Math.round(33 + 155 * lum)}, ${Math.round(27 - 24 * lum)}, 25)`
+      : `rgb(${Math.min(255, r * 1.25)},${Math.min(255, gg * 1.25)},${Math.min(255, b * 1.25)})`
     g.fillText(ch, x * cw, y * cell)
   }
   return out

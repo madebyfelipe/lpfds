@@ -3,3 +3,4 @@ dist
 shots
 *.log
 *.err
+package-lock.json

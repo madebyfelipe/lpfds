@@ -1,21 +1,20 @@
 import { useEffect, useRef } from 'react'
 import { NAME } from './data'
 
-const FG = '#ece7dc'
 const RAMP = ' .:-=+*#%@'
 const DENSE = '@#%&$8*+=WM0B'
 const NOISE = '@#%&$8*+=WM0B.:-~'
 const STAR = '.:-~\'`'
 const RESOLVE = [0.35, 2.95]
 const BLAST_S = 2.2
-const BLACK_S = 0.7
+const FADE_S = 0.7
 const REPEL = 110
 const MAX_SPARKS = 2400
 // Escada de linhas, como no original (deslocamento em em por linha).
 const LINES = [['FEL', 0], ['IPE', 0.9], ['SIL', 0.35], ['VA', 1.4]]
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace'
 
-export default function Intro({ onDone, enterLabel, enterSiteLabel }) {
+export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
   const cv = useRef(null)
   const go = useRef(null)
   const enter = useRef(() => {})
@@ -23,6 +22,10 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel }) {
   useEffect(() => {
     const canvas = cv.current
     const ctx = canvas.getContext('2d')
+    const style = getComputedStyle(canvas)
+    const paper = style.getPropertyValue('--bg').trim()
+    const ink = style.getPropertyValue('--fg').trim()
+    const spark = light ? style.getPropertyValue('--accent').trim() : ink
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     let W, H, cw, ch, cols, rows, grid, bg, when, seed, raf, t0, blast = null, ptr = null, alive = true
     let band = { next: 3.75, until: 0 }
@@ -85,8 +88,8 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel }) {
       raf = requestAnimationFrame(draw)
       const t = (now - t0) / 1000
       if (blast) return drawBlast(now)
-      ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H)
-      ctx.fillStyle = FG; ctx.font = `${ch}px ${MONO}`; ctx.textBaseline = 'top'
+      ctx.fillStyle = paper; ctx.fillRect(0, 0, W, H)
+      ctx.fillStyle = ink; ctx.font = `${ch}px ${MONO}`; ctx.textBaseline = 'top'
       // faixa de glitch depois que o nome assenta
       if (t >= RESOLVE[1] && t >= band.next && !reduced) {
         const n = 2 + Math.floor(Math.random() * 5)
@@ -128,12 +131,12 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel }) {
       const r = (now - blast.at) / 1000
       if (r >= BLAST_S) { cancelAnimationFrame(raf); alive && onDone(); return }
       ctx.clearRect(0, 0, W, H)
-      const k = Math.max(0, 1 - r / BLACK_S)
-      if (k > 0) { ctx.fillStyle = `rgba(0,0,0,${k})`; ctx.fillRect(0, 0, W, H) }
+      const k = Math.max(0, 1 - r / FADE_S)
+      if (k > 0) { ctx.globalAlpha = k; ctx.fillStyle = paper; ctx.fillRect(0, 0, W, H) }
       const ease = (1 - Math.exp(-1.6 * r)) / 1.6
       const p = r / BLAST_S
       ctx.globalAlpha = Math.max(0, (0.25 + 0.75 * Math.exp(-6 * p)) * Math.min(1, (1 - p) / 0.35))
-      ctx.fillStyle = FG; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
+      ctx.fillStyle = spark; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'
       for (const sz of [0.5, 0.8, 1.2, 1.8]) {
         ctx.font = `${Math.round(ch * 1.1 * sz)}px ${MONO}`
         for (const s of blast.sparks) {
@@ -147,6 +150,7 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel }) {
 
     enter.current = (ex, ey) => {
       if (blast) return
+      dispatchEvent(new Event('intro-enter')) // a cena começa o voo dos cards junto com a explosão
       if (reduced) { onDone(); return }
       const t = (performance.now() - t0) / 1000
       const diag = Math.hypot(W, H)
@@ -195,7 +199,7 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel }) {
       removeEventListener('pointermove', onMove)
       document.removeEventListener('pointerleave', onLeave)
     }
-  }, [onDone])
+  }, [onDone, light])
 
   return (
     <div

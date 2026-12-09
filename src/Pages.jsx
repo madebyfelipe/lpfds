@@ -1,125 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ABOUT, ABOUT_TITLES, DESIGN, EMAIL, MEDIA, SECTIONS, mediaNote, projectText, visible } from './data'
+import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { ABOUT, ABOUT_TITLES, EMAIL, MEDIA, SECTIONS, mediaNote, projectText } from './data'
 import { drawItem, itemAspect } from './art'
+import { projectPosition } from './design-focus'
 import SectionIcon from './SectionIcon.jsx'
+import DesignFrame from './DesignFrame.jsx'
+import { coverSource, FRAME_SIZES, STRIP_SIZES } from './design-images.js'
+import { mediaThumbnail } from './media-thumbnail.js'
+import { projectIntent } from './project-route.js'
 import { translate, useLanguage } from './language.jsx'
-
-const INDENT = [0, 10.5, 7.5, 11, 15.5, 4, 9]
-// Grupos de skills espalhados como no original, mas pela medida real de cada bloco:
-// cada um vai para a primeira posição (de uma lista de deslocamentos) que cabe na
-// coluna e não colide com os já colocados. Retorna as posições e confere o resultado.
-const GAP = 14
-const JITTER = [0.02, 0.55, 0.3, 0.75, 0.12, 0.45, 0.65, 0.2, 0.85, 0.05]
-export function packSkills(sizes, colW) {
-  const placed = []
-  sizes.forEach(([w, h], k) => {
-    const room = Math.max(0, colW - w)
-    let spot = null
-    for (let y = 0; !spot && y < 20000; y += 6) {
-      for (let j = 0; j < JITTER.length && !spot; j++) {
-        const x = Math.round(room * JITTER[(j + k * 3) % JITTER.length])
-        const r = { x, y, w, h }
-        if (placed.every((o) => !hits(o, r))) spot = r
-      }
-    }
-    placed.push(spot)
-  })
-  return placed
-}
-const hits = (a, b) => a.x < b.x + b.w + GAP && b.x < a.x + a.w + GAP && a.y < b.y + b.h + GAP && b.y < a.y + a.h + GAP
-// autoteste: nada colide e nada passa da coluna
-const check = (rs, colW) => rs.every((r, i) => r.x >= 0 && r.x + r.w <= Math.max(colW, r.w) && rs.every((o, j) => i === j || !hits(o, r)))
-console.assert(check(packSkills([[200, 60], [180, 90], [220, 40], [150, 120]], 400), 400), 'packSkills colidiu')
-
-const li0 = (lis) => lis[0] ?? document.body
-
-// ---------- log (Experience, Coding, Games & Culture) ----------
-export function LogPage({ id, label, data, open, portrait }) {
-  const [openIdx, setOpenIdx] = useState(-1)
-  const [closing, setClosing] = useState(-1)
-  useEffect(() => { if (!open) { setOpenIdx(-1); setClosing(-1) } }, [open])
-  const toggle = (i) => {
-    if (openIdx >= 0) {
-      setClosing(openIdx)
-      setTimeout(() => setClosing(-1), 360)
-    }
-    setOpenIdx(openIdx === i ? -1 : i)
-  }
-  const entries = data.entries.filter(visible)
-  const skills = data.skills ?? []
-  const skillsRef = useRef(null)
-  useLayoutEffect(() => {
-    const ul = skillsRef.current
-    if (!ul) return
-    const place = () => {
-      const lis = [...ul.children]
-      lis.forEach((li) => { li.style.left = li.style.top = ''; li.style.maxWidth = '' })
-      if (getComputedStyle(li0(lis)).position !== 'absolute') { ul.style.minHeight = ''; return } // celular: empilhado pelo CSS
-      const colW = ul.clientWidth
-      lis.forEach((li) => (li.style.maxWidth = `${colW}px`))
-      const rs = packSkills(lis.map((li) => [li.offsetWidth, li.offsetHeight]), colW)
-      rs.forEach((r, i) => { lis[i].style.left = `${r.x}px`; lis[i].style.top = `${r.y}px` })
-      ul.style.minHeight = `${Math.max(...rs.map((r) => r.y + r.h))}px`
-      if (!check(rs, colW)) console.error('skills: colisão ou corte', rs)
-    }
-    place()
-    document.fonts.ready.then(place)
-    addEventListener('resize', place)
-    return () => removeEventListener('resize', place)
-  }, [portrait, skills])
-  const delay = (i) => ({ animationDelay: `${0.9 + i * 0.12}s` })
-  return (
-    <section className={`log-page log-page--${id}${open ? ' log-page--open' : ''}`} aria-label={label} inert={!open}>
-      <div className={`log-page__body${skills.length ? '' : ' log-page__body--single'}`}>
-        <ol className="log-entries">
-          {entries.map((e, i) => (
-            <li
-              key={i}
-              className={`log-entry${openIdx === i ? ' log-entry--open' : ''}${closing === i ? ' log-entry--closing' : ''}`}
-              style={{ ...delay(i), marginLeft: portrait ? 0 : `${INDENT[i % INDENT.length]}%` }}
-            >
-              {e.text.length === 0 ? (
-                <div className="log-entry__head"><span className="log-block" /><span className="log-entry__text">{e.head}<span className="log-entry__meta">{e.meta}</span></span></div>
-              ) : <button type="button" className="log-entry__head" aria-expanded={openIdx === i} onClick={() => toggle(i)}>
-                <span className="log-block" />
-                <span className="log-entry__text">
-                  <span>{e.head}</span>
-                  {e.meta && <span className={`log-entry__meta${e.meta.length > 40 ? ' log-entry__meta--long' : ''}`}>{e.meta}</span>}
-                </span>
-              </button>}
-              <div className="log-entry__details">
-                <div className="log-entry__print">
-                  <div className="log-entry__text-block">
-                    {e.text.map((p) => <p key={p}>{p}</p>)}
-                    {e.tags?.length > 0 && <ul className="log-tags">{e.tags.map((t) => <li key={t}>{t}</li>)}</ul>}
-                    {e.links?.length > 0 && (
-                      <ul className="log-links">
-                        {e.links.map(([l, href]) => <li key={href}><a href={href} target="_blank" rel="noreferrer" tabIndex={openIdx === i ? 0 : -1}>{l}</a></li>)}
-                      </ul>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </li>
-          ))}
-        </ol>
-        {skills.length > 0 && (
-          <ul className="log-skills" ref={skillsRef}>
-            {skills.map((s, k) => (
-              <li key={k} className="log-skills__group" style={delay(entries.length + k)}>
-                <span className="log-skills__line">
-                  <span className="log-block log-block--small" />
-                  <span className="log-skills__name">[{s.name}]</span>
-                  <span>{s.items.filter((it) => !it.startsWith('TODO')).map((it) => <span key={it} className="log-skills__row">_ {it}</span>)}</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </section>
-  )
-}
 
 // ---------- coming soon ----------
 export function ComingSoon({ open }) {
@@ -146,7 +34,7 @@ export function ComingSoon({ open }) {
 }
 
 // ---------- viewer de mídia (Albums, Energy Drinks) ----------
-export function MediaPanel({ section, item, onSelect, onOpen }) {
+export function MediaPanel({ section, item, onSelect, onOpen, light, paused }) {
   const { lang, t } = useLanguage()
   const [previous, setPrevious] = useState(null)
   const details = useRef(null)
@@ -159,6 +47,7 @@ export function MediaPanel({ section, item, onSelect, onOpen }) {
   const subtitle = current?.project ? projectText(current.project, lang).category : current?.subtitle
   const note = current && mediaNote(current, lang)
   const projectHref = current?.project ? `/design/${current.project.slug}${location.search}` : null
+  const intent = projectIntent(current)
   const openProject = (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
     e.preventDefault()
@@ -170,7 +59,7 @@ export function MediaPanel({ section, item, onSelect, onOpen }) {
   }
   return (
     <section className={`media-panel media-panel--${group.id}${section ? ' media-panel--open' : ''}`} aria-label={t(group.label)} inert={!section}>
-      <SectionIcon id={group.id} open={!!section} />
+      <SectionIcon id={paused ? null : group.id} open={!!section} light={light} />
       {current ? (
         <>
           <div className="item-details" ref={details} tabIndex={0} aria-label={t('{title} details', { title: current.title })}>
@@ -178,7 +67,7 @@ export function MediaPanel({ section, item, onSelect, onOpen }) {
               <h2>{current.rank ? `#${current.rank} ` : ''}{current.title}</h2>
               {(subtitle || current.worst) && <p className="item-details__meta">{subtitle || t('Among the worst')}</p>}
               {note && <p className="item-details__summary">{note}</p>}
-              {projectHref && <a className="project-link" href={projectHref} onClick={openProject}>{t('Open project')}</a>}
+              {projectHref && <a className="project-link" href={projectHref} {...intent} onClick={openProject}>{t('Open project')}</a>}
             </div>
             {group.chapter.length > 0 && <div className="item-details__chapter">
               {group.chapter.map((p) => <p key={p}>{t(p)}</p>)}
@@ -192,10 +81,12 @@ export function MediaPanel({ section, item, onSelect, onOpen }) {
             </div>}
           </div>
           {projectHref ? (
-            <a className="item-view" href={projectHref} onClick={openProject} aria-label={t('Open {title}', { title: current.title })} tabIndex={-1}>
-              <Art key={current.id} item={current} size={900} />
-            </a>
-          ) : <div className="item-view"><Art key={current.id} item={current} size={900} /></div>}
+            <DesignFrame as="a" className="item-view design-frame" href={projectHref} {...intent} onClick={openProject} aria-label={t('Open {title}', { title: current.title })} tabIndex={-1}>
+              <Art key={current.id} item={current} size={900} light={light} />
+            </DesignFrame>
+          ) : group.id === 'albums' ? (
+            <div className="item-view"><div className="album-frame"><Art key={current.id} item={current} size={900} light={light} /></div></div>
+          ) : <div className="item-view"><Art key={current.id} item={current} size={900} light={light} /></div>}
         </>
       ) : <ComingSoon open={!!section} />}
     </section>
@@ -218,28 +109,33 @@ function Board({ rows, item, onSelect }) {
 }
 
 // imagem real quando existe; senão a arte gerada (ASCII) em canvas
-function Art({ item, size }) {
+const Art = memo(function Art({ item, size, light }) {
   const ref = useRef(null)
   useLayoutEffect(() => {
     if (item.image) return
-    const src = drawItem(item, size)
+    const src = drawItem(item, size, light)
     const c = ref.current
     c.width = src.width; c.height = src.height
     c.getContext('2d').drawImage(src, 0, 0)
-  }, [item, size])
+  }, [item, size, light])
+  const height = item.project?.h ?? (item.kind === 'cd' ? 1600 : 1000)
+  const source = item.project && coverSource(item, size === 200 ? STRIP_SIZES : FRAME_SIZES)
   return item.image
-    ? <img src={item.image} alt={item.title} draggable="false" width={Math.round(itemAspect(item) * 1000)} height={1000}
+    ? <img src={source?.src ?? (size === 200 ? mediaThumbnail(item) : item.image)} srcSet={source?.srcSet} sizes={source?.sizes}
+        alt={item.title} draggable="false" width={item.project?.w ?? Math.round(itemAspect(item) * height)} height={height}
+        loading={item.project && size === 200 ? 'lazy' : undefined} decoding="async"
+        style={item.project && { objectPosition: projectPosition(item.project.slug, item.image, item.project.w, height) }}
         onError={item.fallbackImage ? (e) => {
           if (e.currentTarget.getAttribute('src') !== item.fallbackImage) e.currentTarget.src = item.fallbackImage
         } : undefined} />
     : <canvas ref={ref} role="img" aria-label={item.title} />
-}
+})
 
 // ---------- faixa de itens ----------
 const sectionOrder = SECTIONS.map((s) => s.id)
 const mediaOrder = MEDIA.map((m) => sectionOrder.indexOf(m.section))
 
-export function Strip({ route, item, onSelect, hidden }) {
+export function Strip({ route, item, onSelect, hidden, light }) {
   const { t } = useLanguage()
   const track = useRef(null)
   const scrollbar = useRef(null)
@@ -268,8 +164,9 @@ export function Strip({ route, item, onSelect, hidden }) {
     <div ref={scrollbar} className={`strip${hidden ? ' strip--hidden' : ''}`} inert={hidden} role="group" aria-label={t('Browse items')}>
       <div ref={track} className="strip__track">
         {MEDIA.map((m) => (
-          <button key={m.id} type="button" className="strip__item" data-section={m.section} aria-label={m.title} aria-current={item?.id === m.id} onClick={() => onSelect(m)}>
-            <Art item={m} size={200} />
+          <button key={m.id} type="button" className="strip__item" data-section={m.section} aria-label={m.title} aria-current={item?.id === m.id}
+            {...projectIntent(m)} onClick={() => onSelect(m)}>
+            <Art item={m} size={200} light={light} />
           </button>
         ))}
       </div>
@@ -278,20 +175,11 @@ export function Strip({ route, item, onSelect, hidden }) {
 }
 
 // ---------- página branca: About (face esquerda) e Contact (face direita) ----------
-export function WhitePage({ route, onBack, onGo, portrait }) {
+export function WhitePage({ route, onBack, portrait }) {
   const { lang, t } = useLanguage()
-  const project = DESIGN.find((d) => `design/${d.project.slug}` === route)
-  const now = project ? 'project' : route
-  const open = now === 'about' || now === 'contact' || now === 'project'
-  const [face, setFace] = useState(now === 'contact' ? 'contact' : 'about')
-  const [shown, setShown] = useState(project)
-  const [dir, setDir] = useState(1)
-  useEffect(() => { if (open) setFace(now) }, [now, open])
-  useEffect(() => {
-    if (!project) return
-    if (shown) setDir(DESIGN.indexOf(project) >= DESIGN.indexOf(shown) ? 1 : -1)
-    setShown(project)
-  }, [project]) // eslint-disable-line react-hooks/exhaustive-deps
+  const open = route === 'about' || route === 'contact'
+  const [face, setFace] = useState(route === 'contact' ? 'contact' : 'about')
+  useLayoutEffect(() => { if (open) setFace(route) }, [route, open])
   const cls = (f, side) => `white-page__face${face === f ? '' : ` white-page__face--${side}`}`
   const live = (f) => !(open && face === f) || undefined
   return (
@@ -313,58 +201,14 @@ export function WhitePage({ route, onBack, onGo, portrait }) {
       <div className={cls('contact', 'right')} inert={live('contact')} aria-hidden={live('contact')}>
         <div className="contact-page">
           {EMAIL && <a className="contact-page__email" href={`mailto:${EMAIL}`}>{EMAIL}</a>}
+          <p className="contact-page__radio">
+            {t('On air now: {name}.', { name: t('Made by Felipe Radio') })}{' '}
+            <button type="button" onClick={() => dispatchEvent(new Event('radio-toggle'))}>{t('Listen live')}</button>
+          </p>
           <button type="button" className="page-back" onClick={onBack}>{t('Go back')}</button>
         </div>
       </div>
-      <div className={cls('project', 'right')} inert={live('project')} aria-hidden={live('project')}>
-        {shown && <ProjectPage key={shown.id} item={shown} dir={dir} onBack={onBack} onGo={onGo} />}
-      </div>
     </div>
-  )
-}
-
-// Página de um projeto de Design: textos e imagens do lpfds; campo vazio não aparece.
-function ProjectPage({ item, dir, onBack, onGo }) {
-  const { lang, t } = useLanguage()
-  const p = item.project
-  const text = projectText(p, lang)
-  const i = DESIGN.indexOf(item)
-  const prev = DESIGN[(i - 1 + DESIGN.length) % DESIGN.length], next = DESIGN[(i + 1) % DESIGN.length]
-  const link = (d, label) => (
-    <a className="page-back" href={`/design/${d.project.slug}${location.search}`} onClick={(e) => {
-      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
-      e.preventDefault()
-      onGo(`design/${d.project.slug}`)
-    }}>{label}</a>
-  )
-  return (
-    <article className="project-page" style={{ '--dir': dir }}>
-      <div className="project-page__scroll" tabIndex={0} role="region" aria-label={t('{title} case study', { title: p.client })}>
-        <header className="project-page__head">
-          <h2 className="project-page__title">{p.client}</h2>
-          <p className="project-page__meta">{text.category}</p>
-          {p.url && <a className="project-link" href={`https://${p.url}`} target="_blank" rel="noreferrer">{p.url}</a>}
-        </header>
-        <div className="project-page__text">
-          <p>{text.tagline}</p>
-          {text.statement && <p>{text.statement}</p>}
-          {text.scope?.length > 0 && <ul className="project-page__scope">{text.scope.map((x) => <li key={x}>{x}</li>)}</ul>}
-          {text.execution && <p>{text.execution}</p>}
-          {text.about && <p>{text.about}</p>}
-          {text.presentationText && <p>{text.presentationText}</p>}
-        </div>
-        <div className="project-page__gallery">
-          {p.gallery.map((g, k) => (
-            <img key={g.src} src={g.src} width={g.w} height={g.h} loading={k < 2 ? 'eager' : 'lazy'} decoding="async" alt={`${p.client}, ${t('{index} of {total}', { index: k + 1, total: p.gallery.length })}`} />
-          ))}
-        </div>
-      </div>
-      <nav className="project-page__nav" aria-label={t('Projects')}>
-        {link(prev, `← ${prev.title}`)}
-        <button type="button" className="page-back project-page__back" onClick={onBack}>{t('Go back')}</button>
-        {link(next, `${next.title} →`)}
-      </nav>
-    </article>
   )
 }
 

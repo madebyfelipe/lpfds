@@ -50,3 +50,104 @@ A interface e as descrições são em inglês. Algumas artes originais têm port
 - 2026-12-09 00:16 — Cabeçalho escuro fixo virou padrão em todas as rotas. `?header=clone` mantém a navegação original. O seletor fica na barra desktop e no painel mobile, com decodificação ASCII, foco visível e troca direta sob movimento reduzido. Neue Haas Grotesk Display passou a ser a fonte da interface. Os oito mockups aprovados estão no viewer, na faixa e no anel 3D, com as capas anteriores como fallback.
 - 2026-12-09 00:25 — Player existente localizado em EN/PT-BR, com indicação de carregamento, ao vivo e erro, volume e Media Session. No Chromium/Playwright, o stream real avançou de 0,00 a 1,10 s em 1440×900 e de 0,00 a 1,06 s em 390×844. A pausa removeu `src` nos dois tamanhos. Um teste com o stream bloqueado confirmou a mensagem localizada de erro. A API sem CORS usou o nome da rádio e o estado ao vivo. O relógio do ambiente estava anterior ao início da validade do certificado da rádio. Foi preciso permitir o erro de TLS apenas no contexto de teste para medir o áudio real.
 - 2026-12-09 00:26 — Corrigidos o corte de WordPress/Elementor na coluna de ferramentas e a altura do cabeçalho quando a área segura do celular muda. Capturas da troca progressiva EN→PT no desktop e PT→EN no menu mobile registram os glifos se resolvendo, com foco preservado. Em movimento reduzido, o PT ficou legível desde o primeiro quadro após a troca.
+
+### Tarefas 5 a 10
+
+- 2026-12-09 00:36 — Os oito mockups aprovados já alimentavam o viewer, a faixa e o anel 3D. O viewer agora limita a imagem a 440 px no desktop. As oito capas JPG seguem disponíveis como fallback. Os sete TTF locais da Neue Haas Grotesk Display foram conferidos com os do lpfds e a fonte passou a cobrir também os controles do cabeçalho e o nome da rádio.
+- 2026-12-09 00:38 — O menu original voltou como padrão, em uma linha no desktop e com o disco de seções no mobile. O título espalhado e a variante LPFDS saíram. URLs antigas limpam o parâmetro `header`. O nome e EN | PT ficam no cabeçalho. About e Contact ficam nas pontas do rodapé da home, com a rádio no centro. Home Brewery segue removida.
+- 2026-12-09 00:42 — A rádio ganhou botão circular, indicação de estado e controle de volume por teclado. O stream real avançou 1,05 s em 1440×900 e 1,04 s em 390×844. Pausa, volume, Media Session e estado de erro conferidos. A exceção de certificado foi aplicada somente ao Chromium de teste, que reportou `ERR_CERT_DATE_INVALID`.
+- 2026-12-09 00:42 — Design usa o mesmo quadro 1:1 no viewer e nas galerias dos 14 projetos. Páginas e mockups ficam inteiros. O recorte fica restrito às capas selecionadas e as imagens carregam sob demanda com dimensões declaradas.
+- 2026-12-09 00:48 — `ui-audit.py` passou pelas 24 rotas, em EN e PT, em 1440×900, 1024×768 e 390×844. Nenhum corte, colisão ou erro de aplicação nas regiões verificadas. Conferidos o hover original, o foco no disco mobile, os links ativos de About e Contact no rodapé e a continuidade da rádio ao navegar. Bloquear um mockup confirmou o JPG de fallback nos três pontos. Capturas em `shots/antes-t5-t10` e `shots/depois-t5-t10`. Build passou com aviso de tamanho do bundle. A prévia segue no mesmo processo na porta 3400.
+- 2026-12-09 00:32 — Autoteste final em Chromium/Playwright aprovado nas 24 rotas em cada combinação de idioma e tamanho (1440×900, 1024×768 e 390×844). Zero cortes, colisões ou erros nas regiões verificadas. O teste percorreu os 30 itens de mídia, as entradas de Experience e Coding, os downloads PDF/DOCX, o cabeçalho fixo, a variante `?header=clone`, a área segura simulada e a navegação por teclado. O fallback para a capa anterior foi confirmado ao bloquear um mockup. O build passou com o aviso de tamanho do bundle do Vite. Capturas em `shots/idiomas/`. Prévia em http://localhost:3400.
+- 2026-12-09 06:54 — Animação prioritária (cards voam e voltam), medida no altayacar.com quadro a quadro com carimbo de tempo (Playwright/Chromium, 1440x900): ao abrir uma seção o anel cresce e se inclina para a câmera (0–0,75 s), os cards se soltam e voam em arco até a sua miniatura na faixa de baixo, escalonados da esquerda para a direita, virando de frente e encolhendo até o tamanho da miniatura (pouso ~1,2–1,4 s); a faixa real só aparece quando eles pousam. Ao voltar, as miniaturas saem da faixa (esquerda primeiro, ~0,3–0,65 s), voam em arco largo até a vaga no anel, que ainda está grande e inclinado e assenta entre 0,65 e 1,3 s. Na entrada (clique na intro) os cards sobem de baixo da tela, de onde fica a faixa, junto com a explosão das letras. Easing in-out cúbico; card só é clicável depois de pousar; celular: só os itens únicos voam (cópias só somem/aparecem); prefers-reduced-motion: sem voo, tudo aparece no lugar. Capturas antes/depois em shots/anim/ (antes_*, depois_*, depois2_*, depois_m_*, reduced_*).
+- 2026-12-09 06:55 — Ícones das seções agora se formam a partir de poeira ASCII ao abrir a seção (partículas espalhadas convergem entre ~0,25 e ~1,0 s, escalonadas) e se desfazem em poeira em ~0,3 s ao voltar, como no original; prefers-reduced-motion: ícone pronto, sem animação. Capturas: shots/anim/icon_out_grid.png e icon_back_grid.png.
+- 2026-12-09 06:55 — Inventário das animações do altayacar.com x prévia: intro ASCII (resolver, cursor empurra, label ENTER, explosão) = igual; glitch do menu no hover (rajadas 140–360 ms, quadros 30–90 ms) = igual; anel 3D (giro lento, arrasto com inércia, hover) = igual; voo anel <-> faixa = feito agora; ícone poeira <-> forma = feito agora; entradas da lista digitadas em sequência e abertura em degraus = igual; viewer com fade+subida após 0,9 s e faixa centralizando com rolagem suave = igual; estrelas com paralaxe no mouse = igual; página branca com giro de face (1,2 s, cubic-bezier(.65,0,.35,1)) e palavras digitadas no About = igual; título espalhado do header = removido de propósito (ajuste do Codex mantido). Não estudado nesta rodada: snap do anel ao soltar o arrasto e transições do player (o player é o minimalista do Codex).
+
+### Rodada 3 — Menu mobile e tema claro
+
+- 2026-12-09 07:47 — Menu mobile virou uma lista de sete links, com linhas de 48 px, item atual destacado, rolagem interna e margens de área segura. O botão Menu fica no cabeçalho, junto do alternador de tema e do seletor EN | PT. A lista fecha pelo X, Esc, toque fora ou seleção. As linhas entram em sequência quando o visitante permite movimento.
+- 2026-12-09 07:47 — Tema claro com fundo off-white, vermelho LPFDS #bc0319 e paleta própria para os canvas de ASCII. About, Contact, estudos de caso e currículo usam a superfície clara da página branca. O tema resolve URL, preferência salva e preferência do sistema antes da primeira pintura. A prévia segue na porta 3400.
+- 2026-12-09 07:52 — Rádio ao vivo, dados e áudio: a API (radio.madebyfelipe.agency/api/now) e o stream não mandam CORS, então criei um proxy de mesma origem /radio/* no vite.config.js (o servidor da porta 3400 só recarregou a config, mesmo PID). O player lê /api/now a cada 10 s (proxy primeiro, endereço direto como reserva, try/catch; se falhar mostra só "Ao vivo"). Na produção o host precisa do mesmo rewrite /radio/* -> radio.madebyfelipe.agency; sem ele o áudio toca direto, mas sem título/ouvintes e com visualizador parado.
+- 2026-12-09 07:52 — Player (partindo do minimalista do Codex, sem voltar à placa): selo AO VIVO/LIVE sempre visível com ponto que só pulsa tocando; nome da rádio vindo da API; título da faixa com estática ASCII ao sintonizar que resolve letra a letra (e de novo quando a faixa muda); tempo decorrido calculado do startedAt com o relógio do servidor (cabeçalho Date), sem barra de duração; "N ouvindo agora" só com o número da API; visualizador ASCII (. : - = + * # % @) lendo o som real por AnalyserNode (respira parado se o áudio não puder ser lido); espaço toca/pausa, setas ↑↓ volume, volume salvo; Media Session com a faixa; linha "No ar agora: Rádio Made by Felipe. Ouvir ao vivo" na página Contact. Sem "24/7" (a API não confirma loop). Desktop: player cresce até 380 px para não cortar texto; celular: compacto, sem o controle de volume (iOS usa o do aparelho), não cobre a faixa (12 px de folga). EN/PT, tema escuro (verde) e claro (vermelho), prefers-reduced-motion sem estática/visualizador/pulso.
+- 2026-12-09 07:52 — Testes da rádio (Playwright, 1440x900 e 390x844): API lida (faixa, ouvintes, tempo), áudio tocando de verdade (currentTime avançando pelo /radio/stream), visualizador com espectro real, espaço pausa, ↓ grava volume 0.7, nada cortado nos dois temas, Contact aciona o player, movimento reduzido sem animação. Capturas em shots/radio/.
+- 2026-12-09 08:05 — Conferidos o escalonamento do menu, o modo de movimento reduzido, o voo de ida e volta dos cards e a reprodução da rádio em 1440×900 e 390×844 nos dois temas. O vermelho do tema claro mediu 5,94:1 no fundo off-white e 5,61:1 no item ativo. O build do Vite passou com o aviso de tamanho do bundle.
+- 2026-12-09 08:07 — `python scripts/ui-audit.py` passou em Chromium/Playwright pelas 24 rotas em EN e PT, nos dois temas, em 1440×900, 1024×768 e 390×844. Menu adicional conferido em 360×640, 844×390 e 640×360, incluindo rolagem por toque e área segura simulada. Sem colisões, cortes de layout, falhas de contraste ou erros de aplicação nas regiões verificadas. Títulos longos da rádio usam reticências e oferecem o texto completo no tooltip. Capturas em `shots/r3/`. Prévia em http://localhost:3400.
+
+### Lightbox de Design
+
+- 2026-12-09 08:21 — Lightbox em tela cheia nas galerias dos 14 projetos, com imagem inteira, contador, pré-carregamento das vizinhas, navegação circular, zoom de 2,5× e arrasto. A abertura e o fechamento ligam a imagem à miniatura de origem, com fade em movimento reduzido. O diálogo nativo prende o foco, trava a rolagem de fundo e devolve o foco à miniatura. O viewer da seção Design segue como link para abrir o projeto.
+- 2026-12-09 08:29 — Build e `python scripts/ui-audit.py` aprovados. O teste cobre abertura, sequência circular pelo teclado, carregamento do último arquivo, Esc e retorno de foco nos 14 projetos, em EN e PT, claro e escuro, a 1440×900, 1024×768 e 390×844. Testes de interação e inspeção visual em V4 Oliveira, iVoei e Know How Experience. Gestos e margens de área segura emulados no Chromium, incluindo navegação, fechamento para baixo, duplo toque e arrasto com zoom. Capturas em `shots/lightbox/`, com sequências de abertura e retorno em movimento normal e reduzido.
+
+### Rodada 5 — Rodapé, recorte e movimento nas imagens
+
+- 2026-12-09 08:39 — A renderização do rodapé dependia da rota e desmontava About e Contact nas seções e nos estudos de caso. Os links voltaram a ficar disponíveis durante a navegação. O teste percorre as seções, abre itens, fecha o lightbox, volta e abre About e Contact com cliques no rodapé.
+- 2026-12-09 08:39 — Viewer, faixa e galerias de Design usam `object-fit: cover`. As artes dos 14 projetos foram revisadas e o ponto focal ajustado por imagem. A transição do lightbox parte da miniatura recortada e revela a imagem inteira. O viewer de Albums recorta a borda embutida nos oito mockups opacos. Energy Drinks mantém o enquadramento das latas transparentes.
+- 2026-12-09 08:39 — Viewer e galeria de Design respondem ao mouse com perspectiva, inclinação de até 7,8° e deslocamento de até 4 px por eixo. A área clicável fica fixa. O efeito usa `requestAnimationFrame` em resposta ao ponteiro, com retorno de 260 ms e sem movimento em telas de toque ou com a preferência reduzida. Capturas antes e depois em `shots/r5/` e sequência de movimento em `shots/r5/motion/`.
+- 2026-12-09 08:53 — `python scripts/ui-audit.py` passou em 1440×900, 1024×768 e 390×844, em EN e PT, claro e escuro. A regressão do rodapé passou nas 24 combinações com e sem movimento reduzido. A verificação comparou a área pintada de cada imagem com o quadro e conferiu cortes de layout, colisões e contraste. Zoom, arrasto e fechamento do lightbox foram testados com toque emulado. A rádio tocou, pausou e apresentou o estado de erro esperado em desktop e mobile, nos dois temas. O build passou com o aviso de tamanho do bundle. A prévia respondeu na porta 3400, no PID 11920.
+
+
+### Rodada 6 — Abertura de projetos
+
+- 2026-12-09 09:08 — Linha de base registrada antes de alterar a aplicação, com dois cliques por cenário em contextos novos do Chromium. Dev em `localhost:3400`, produção com `npm run build` e Vite Preview em 3401, PID 35200 encerrado ao terminar. Desktop 1440×900, DPR 1. Mobile 390×844, DPR 3, toque e CPU 4× mais lenta via CDP. Rede local, sem limitação de banda. Intro dispensada e fontes prontas antes do clique.
+- Os tempos começam no evento de clique. “Transição” é o primeiro quadro em que o painel de destino está ativo. Título e imagem exigem pelo menos 50% de opacidade acumulada e 4 px de interseção vertical com a região visível. A imagem também precisa estar carregada. A interação exige que um controle visível aceite ponteiro no centro. Em Coding e Experience, “título” é a primeira linha do log. “—” indica imagem abaixo da dobra ou rota sem imagem.
+- A animação herdada atrasava o conteúdo com uma face de 1,2 s, entrada de 0,9 s e atraso de 0,5 s nos blocos. Coding e Experience esperavam 0,9 s no CSS. No desktop, o Chromium carregava 4 de 7 JPGs em V4 e 3 de 42 em Alves & Nabuco antes de rolar. Já havia lazy nativo e `font-display: swap`. O maior JPG tem 407.961 bytes. O build entregava um JS inicial de 912,56 kB (254,41 kB gzip). Em uma amostra estável de 500 ms em dev com o projeto aberto, Stars, Scene e SectionIcon agendaram 31 quadros cada.
+
+**Antes** · medianas em ms
+
+| Ambiente | Tela | Rota | Transição | Título | Imagem | Interativa |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| dev | desktop | /design/v4-oliveira | 32 | 887 | 887 | 864 |
+| dev | desktop | /design/alves-nabuco | 43 | 916 | 916 | 891 |
+| dev | desktop | /design | 42 | 250 | 250 | 250 |
+| dev | desktop | /coding | 34 | 1078 | — | 1078 |
+| dev | desktop | /experience | 40 | 1102 | — | 1102 |
+| dev | mobile | /design/v4-oliveira | 189 | 1152 | — | 1124 |
+| dev | mobile | /design/alves-nabuco | 182 | 1200 | — | 1164 |
+| dev | mobile | /design | 164 | 424 | 424 | 424 |
+| dev | mobile | /coding | 152 | 1286 | — | 1286 |
+| dev | mobile | /experience | 186 | 1295 | — | 1295 |
+| prod | desktop | /design/v4-oliveira | 22 | 886 | 886 | 859 |
+| prod | desktop | /design/alves-nabuco | 27 | 894 | 894 | 860 |
+| prod | desktop | /design | 22 | 228 | 228 | 228 |
+| prod | desktop | /coding | 19 | 1078 | — | 1078 |
+| prod | desktop | /experience | 20 | 1068 | — | 1068 |
+| prod | mobile | /design/v4-oliveira | 102 | 1068 | — | 1040 |
+| prod | mobile | /design/alves-nabuco | 94 | 1120 | — | 1036 |
+| prod | mobile | /design | 101 | 348 | 348 | 348 |
+| prod | mobile | /coding | 90 | 1184 | — | 1184 |
+| prod | mobile | /experience | 80 | 1185 | — | 1185 |
+
+- 2026-12-09 09:15 — A página de projeto pinta de imediato, com giro de 140 ms e sem atraso de opacidade. Coding e Experience passam a montar apenas o log ativo. Design exibe o viewer enquanto o anel termina o voo. Em uma amostra de 500 ms com o projeto aberto, os três loops agendaram zero quadros.
+- As imagens usam WebP responsivo no viewer, na faixa e nos estudos. A primeira recebe prioridade alta e pré-carregamento no hover, foco ou toque. As demais só montam a imagem até 160 px da janela de rolagem e têm `decoding="async"`. Os quadros 1:1 reservam área e preservam recorte, ponto focal e tilt. O lightbox continua usando os JPGs originais. Oito texturas de álbuns da faixa e do anel caíram de 18,18 MB de PNG para 164 kB de WebP e mantêm o fallback do álbum.
+- O JS de entrada caiu para 340,99 kB (110,16 kB gzip). Projetos e logs têm chunks sob demanda de 9,30 e 14,26 kB. O anel 3D ficou em um chunk separado de 552,30 kB, para o qual permanece o aviso do Vite. Neue Haas Roman e Medium foram comprimidas de 202,35 para 51,81 kB no total, com preload e `font-display: swap`.
+
+**Depois** · medianas em ms
+
+| Ambiente | Tela | Rota | Transição | Título | Imagem | Interativa |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| dev | desktop | /design/v4-oliveira | 30 | 30 | 36 | 30 |
+| dev | desktop | /design/alves-nabuco | 39 | 39 | 39 | 39 |
+| dev | desktop | /design | 28 | 28 | 161 | 28 |
+| dev | desktop | /coding | 370 | 408 | — | 408 |
+| dev | desktop | /experience | 396 | 431 | — | 431 |
+| dev | mobile | /design/v4-oliveira | 174 | 174 | — | 174 |
+| dev | mobile | /design/alves-nabuco | 175 | 175 | — | 175 |
+| dev | mobile | /design | 134 | 134 | 244 | 134 |
+| dev | mobile | /coding | 144 | 303 | — | 303 |
+| dev | mobile | /experience | 235 | 420 | — | 420 |
+| prod | desktop | /design/v4-oliveira | 23 | 23 | 27 | 23 |
+| prod | desktop | /design/alves-nabuco | 20 | 20 | 20 | 20 |
+| prod | desktop | /design | 19 | 19 | 67 | 19 |
+| prod | desktop | /coding | 358 | 393 | — | 393 |
+| prod | desktop | /experience | 376 | 409 | — | 409 |
+| prod | mobile | /design/v4-oliveira | 89 | 89 | — | 89 |
+| prod | mobile | /design/alves-nabuco | 100 | 100 | — | 100 |
+| prod | mobile | /design | 71 | 71 | 191 | 71 |
+| prod | mobile | /coding | 102 | 267 | — | 267 |
+| prod | mobile | /experience | 106 | 263 | — | 263 |
+
+- Em produção, V4 mostrou a primeira imagem em 27 ms no desktop. Em Alves & Nabuco, o número da tabela corresponde a uma borda detectada durante o giro. A captura estável mostra a imagem praticamente inteira abaixo da dobra. No mobile, título e interação ficaram em até 102 ms. A primeira imagem continua abaixo da dobra nos dois projetos, pois mantive o texto antes da galeria enquanto aguardo a decisão de layout. Ainda falta cumprir a parte visual da meta de 500 ms em 390×844. CLS 0 em todas as amostras.
+- Em 1,7 s sem rolar, a galeria no desktop passou de 4 JPGs e 562.653 bytes para 2 WebPs e 21.942 bytes em V4 Oliveira. Alves & Nabuco passou de 3 JPGs e 500.243 bytes para 2 WebPs e 29.530 bytes. Nenhum JPG de galeria foi requisitado pelo clique na página otimizada antes de acionar o lightbox.
+- Dados brutos e capturas em `shots/r6/`. Os arquivos com sufixo `-galeria` mostram o estado após rolagem. Para repetir a matriz, use `npm run build` e `python scripts/project-perf.py depois`. O Preview de produção da segunda matriz rodou na porta 3401, PID 28928, encerrado ao terminar. Dev segue na porta 3400, PID 11920.
+- A geometria dos 14 projetos com a página parada mostrou a primeira imagem abaixo da dobra em 13 de 14 no mobile, nos dois idiomas. No desktop, são 2 de 14 em EN e 4 de 14 em PT. Essa checagem explica por que o ganho de carregamento sozinho não completa a meta visual em todas as páginas.
+- 2026-12-09 09:31 — A primeira auditoria passou os três tamanhos principais e registrou uma falha intermitente no retorno por teclado em PT, tema claro, a 360×640. Sincronizei a troca de face e o foco com a navegação e o teste passou a aguardar a atualização do URL. Cinco repetições desse cenário passaram. O build final tem 341,01 kB no JS inicial. No reteste de produção, V4 mostrou a imagem em 28 ms no desktop e os dois projetos ficaram interativos em até 116 ms no mobile a 4×, com CLS 0. Dados e capturas em `shots/r6/reteste-foco/`. O Preview desse reteste rodou na porta 3401, PID 3448, encerrado ao terminar.

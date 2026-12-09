@@ -1,18 +1,25 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import * as THREE from 'three'
 import { MEDIA } from './data'
 import { drawItem, itemAspect } from './art'
+import { mediaThumbnail } from './media-thumbnail.js'
 
 // Anel de itens em volta de uma esfera brilhante (home). Ao abrir uma seção o anel
 // cresce, desce e some; ao voltar, refaz o caminho. Retrato: casca esférica.
 const MIN_CARDS = 44
 
-export default function Scene({ open, onPick }) {
+export default function Scene({ open, paused, onPick, light }) {
   const host = useRef(null)
   const openRef = useRef(open)
   const pickRef = useRef(onPick)
+  const lightRef = useRef(light)
+  const pausedRef = useRef(paused)
+  const syncLoop = useRef(null)
   openRef.current = open
   pickRef.current = onPick
+  lightRef.current = light
+  pausedRef.current = paused
+  useLayoutEffect(() => { syncLoop.current?.() }, [open, paused, light])
 
   useEffect(() => {
     const el = host.current
@@ -47,6 +54,7 @@ export default function Scene({ open, onPick }) {
     const items = []
     while (items.length < MIN_CARDS) items.push(...MEDIA)
     const textures = new Map()
+    let lightPalette = lightRef.current
     const loader = new THREE.TextureLoader()
     const imageLoader = new THREE.ImageLoader()
     const cards = items.map((item, i) => {
@@ -55,7 +63,8 @@ export default function Scene({ open, onPick }) {
           t.image = image
           t.needsUpdate = true
         }) : undefined
-        const t = item.image ? loader.load(item.image, undefined, undefined, fallback) : new THREE.CanvasTexture(drawItem(item, 256))
+        const source = mediaThumbnail(item)
+        const t = source ? loader.load(source, undefined, undefined, fallback) : new THREE.CanvasTexture(drawItem(item, 256, lightPalette))
         t.colorSpace = THREE.SRGBColorSpace
         t.anisotropy = 4
         textures.set(item.id, t)
@@ -67,7 +76,7 @@ export default function Scene({ open, onPick }) {
         new THREE.PlaneGeometry(size * Math.sqrt(aspect), size / Math.sqrt(aspect)),
         new THREE.MeshBasicMaterial({ map: tex, transparent: true, side: THREE.DoubleSide, depthWrite: false }),
       )
-      mesh.userData = { item, i, jitter: [Math.random(), Math.random(), Math.random()] }
+      mesh.userData = { item, i, mi: MEDIA.indexOf(item), jitter: [Math.random(), Math.random(), Math.random()] }
       group.add(mesh)
       return mesh
     })
@@ -101,18 +110,22 @@ export default function Scene({ open, onPick }) {
           m.position.set(Math.cos(th) * R, (b - 0.5) * 0.7, Math.sin(th) * R)
         }
         m.lookAt(m.position.x * 2, m.position.y, m.position.z * 2) // de frente para fora
+        m.userData.slot = m.position.clone(); m.userData.slotQ = m.quaternion.clone()
+        m.userData.gh = m.geometry.parameters.height
       })
     }
     layout()
 
     // estado animado
-    const st = { k: openRef.current ? 1 : 0, spin: 0, vel: 0.06, drag: null, hover: null, last: performance.now() }
+    const st = { k: openRef.current ? 1 : 0, spin: 0, vel: 0.06, drag: null, hover: null, last: performance.now(),
+      target: openRef.current ? 1 : 0, phase: openRef.current ? 'strip' : document.querySelector('.name-intro') ? 'wait' : 'ring', t0: 0, end: 0 }
     const ray = new THREE.Raycaster()
     const ndc = new THREE.Vector2()
     const hit = (e) => {
       const r = el.getBoundingClientRect()
       ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1)
       ray.setFromCamera(ndc, camera)
+      if (st.phase !== 'ring') return null // card em voo não recebe clique
       return ray.intersectObjects(cards, false)[0]?.object ?? null
     }
     const down = (e) => { if (openRef.current) return; st.drag = { x: e.clientX, moved: 0, t: performance.now() } }
@@ -181,53 +194,186 @@ export default function Scene({ open, onPick }) {
           a = fall * (0.5 + 0.5 * Math.sin(t * 2 + hsh * 20))
         }
         ag.globalAlpha = a * alpha
-        ag.fillStyle = '#f4f2ee'
+        ag.fillStyle = lightPalette ? (d <= r ? '#39282d' : '#bc0319') : '#f4f2ee'
         ag.fillText(c, cx + x, cy + y)
       }
       ag.globalAlpha = 1
     }
+    // ---------- voo dos cards (medido no original quadro a quadro) ----------
+    // abrir seção: anel cresce e inclina (0–0,75 s), cards soltam em 0,55 s e voam em arco até a
+    // miniatura deles na faixa (0,6 s cada, escalonados 0,3 s da esquerda p/ direita).
+    // voltar: cards saem da faixa (0,3–0,65 s, esquerda primeiro), voam 0,7 s até o anel,
+    // que ainda está grande e inclinado e assenta entre 0,65 s e 1,3 s.
+    const DETACH = 0.55, OUT_D = 0.6, OUT_SPREAD = 0.3, IN_D = 0.7, SETTLE = [0.65, 1.3]
+    const easeIO = (x) => (x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2)
+    const c01 = (x) => Math.min(1, Math.max(0, x))
+    const D = 7 // plano (distância da câmera) onde a faixa é projetada no 3D
+    const tmp = new THREE.Vector3(), mid = new THREE.Vector3(), gq = new THREE.Quaternion(), wq = new THREE.Quaternion()
+    const stripRect = (m) => document.querySelectorAll('.strip__item')[m.userData.mi]?.getBoundingClientRect()
+    const screenToWorld = (x, y, out) => {
+      const r = el.getBoundingClientRect()
+      ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1)
+      ray.setFromCamera(ndc, camera)
+      return out.copy(ray.ray.origin).addScaledVector(ray.ray.direction, D)
+    }
+    const pxToWorld = (px) => (px / el.clientHeight) * 2 * D * Math.tan((camera.fov * Math.PI) / 360)
+    const camQ = () => camera.quaternion
+    const start = (phase, now) => {
+      st.phase = reduced ? (phase === 'out' ? 'strip' : 'ring') : phase
+      st.t0 = now
+      if (st.phase !== 'in') return
+      // ponto de partida: miniatura na faixa (voltando de uma seção) ou abaixo da tela (entrada)
+      const W = el.clientWidth, H = el.clientHeight, fromStrip = !!document.querySelector('.strip__item')
+      let last = 0
+      cards.forEach((m, i) => {
+        const ud = m.userData
+        const r = fromStrip && st.came === 'strip' ? stripRect(m) : null
+        const x = r ? r.left + r.width / 2 : ((i + 0.5) / cards.length) * W
+        const y = r ? r.top + r.height / 2 : H + 90
+        const hpx = r ? r.height : 90
+        ud.from = screenToWorld(x, y, ud.from ?? new THREE.Vector3()).clone()
+        ud.fromQ = camQ().clone()
+        ud.fromS = pxToWorld(hpx) / ud.gh
+        ud.s = 0.3 + 0.35 * c01(x / W)
+        ud.d = IN_D
+        last = Math.max(last, ud.s + ud.d)
+      })
+      st.end = Math.max(last, SETTLE[1])
+    }
+    // posição/orientação/escala em coordenadas de mundo -> locais do grupo
+    const place = (m, world, q, s) => {
+      m.position.copy(group.worldToLocal(tmp.copy(world)))
+      group.getWorldQuaternion(gq)
+      m.quaternion.copy(gq.invert().multiply(q))
+      m.scale.setScalar(s / group.scale.x)
+    }
+    const bezier = (p0, p2, lift, e, out) => {
+      mid.copy(p0).lerp(p2, 0.5).add(lift)
+      const u = 1 - e
+      return out.copy(p0).multiplyScalar(u * u).addScaledVector(mid, 2 * u * e).addScaledVector(p2, e * e)
+    }
+    const LIFT_OUT = new THREE.Vector3(0.6, 1.2, 1.4), LIFT_IN = new THREE.Vector3(0.8, 1.8, 1.2)
+    const onIntro = () => { if (st.phase === 'wait') start('in', performance.now()) }
+    addEventListener('intro-enter', onIntro)
+
     let raf, visible = true
     const tick = (now) => {
-      raf = requestAnimationFrame(tick)
+      if (lightPalette !== lightRef.current) {
+        lightPalette = lightRef.current
+        for (const item of MEDIA) {
+          if (item.image) continue
+          const texture = textures.get(item.id)
+          texture.image = drawItem(item, 256, lightPalette)
+          texture.needsUpdate = true
+        }
+      }
       const dt = Math.min(0.05, (now - st.last) / 1000)
       st.last = now
       const target = openRef.current ? 1 : 0
-      st.k = reduced ? target : st.k + (target - st.k) * (1 - Math.exp(-dt * 3.2))
+      if (target !== st.target) {
+        st.came = st.phase === 'strip' || st.phase === 'out' ? 'strip' : 'ring'
+        st.target = target
+        if (target) start('out', now)
+        else if (st.phase !== 'ring') start('in', now)
+      }
+      if (st.phase === 'wait' && !document.querySelector('.name-intro')) start('in', now) // intro sumiu sem avisar
       if (!st.drag) {
         st.vel += (0.06 - st.vel) * (1 - Math.exp(-dt * 1.5))
         if (!reduced) st.spin += st.vel * dt
       }
       group.rotation.y = st.spin
-      const k = st.k
-      // saída: cresce, desce e apaga
-      group.scale.setScalar(1 + k * 0.7)
-      group.position.y = -k * (portrait ? 4 : 3.2)
-      sphere.position.y = halo.position.y = -k * (portrait ? 3 : 2.3)
-      const fade = Math.max(0, 1 - k * 1.25)
+      const T = (now - st.t0) / 1000
+      // pose do anel: 0 = normal, 1 = grande, inclinado e mais baixo
+      const p = st.phase === 'out' ? easeIO(c01(T / 0.75))
+        : st.phase === 'strip' ? 1
+        : st.phase === 'in' ? 1 - easeIO(c01((T - SETTLE[0]) / (SETTLE[1] - SETTLE[0])))
+        : 0
+      st.k = p
+      group.scale.setScalar(1 + p * (portrait ? 0.6 : 0.9))
+      group.rotation.x = p * 0.35
+      group.position.y = -p * 1.2
+      group.updateMatrixWorld(true)
+      sphere.position.y = halo.position.y = -p * (portrait ? 3 : 2.3)
+      sphere.scale.setScalar(1 - p * 0.6)
+      const bs = portrait ? 0.62 : 1
+      const gs = group.scale.x
+      if (st.phase === 'out' && T > DETACH && !st.detached) {
+        // soltar: guarda de onde cada card parte e quando
+        st.detached = true
+        const W = el.clientWidth
+        cards.forEach((m) => {
+          const ud = m.userData, r = stripRect(m)
+          m.updateMatrixWorld()
+          ud.from = m.getWorldPosition(new THREE.Vector3()); ud.fromQ = m.getWorldQuaternion(new THREE.Quaternion()); ud.fromS = bs * gs
+          ud.s = DETACH + OUT_SPREAD * c01(r ? (r.left + r.width / 2) / W : 1)
+        })
+      }
+      if (st.phase !== 'out') st.detached = false
+      if (st.phase === 'out' && T > DETACH + OUT_SPREAD + OUT_D + 0.05) st.phase = 'strip'
+      if (st.phase === 'in' && T > st.end) st.phase = 'ring'
       cards.forEach((m) => {
-        m.material.opacity = fade * (m === st.hover ? 1 : 0.95)
-        m.scale.setScalar((portrait ? 0.62 : 1) * (m === st.hover ? 1.12 : 1))
+        const ud = m.userData
+        if (st.phase === 'ring' || (st.phase === 'out' && !st.detached)) {
+          m.position.copy(ud.slot); m.quaternion.copy(ud.slotQ)
+          m.scale.setScalar(bs * (m === st.hover ? 1.12 : 1))
+          m.material.opacity = m === st.hover ? 1 : 0.95
+          return
+        }
+        if (st.phase === 'wait' || st.phase === 'strip') { m.material.opacity = 0; return }
+        const dup = portrait && ud.i >= MEDIA.length // celular: só os únicos voam, as cópias só somem/aparecem
+        if (dup) {
+          if (st.phase === 'out') m.material.opacity = 0.95 * (1 - c01((T - DETACH) / 0.2))
+          else { m.position.copy(ud.slot); m.quaternion.copy(ud.slotQ); m.scale.setScalar(bs); m.material.opacity = 0.95 * c01((T - SETTLE[0]) / 0.4) }
+          return
+        }
+        if (st.phase === 'out') {
+          const r = stripRect(m)
+          const to = r ? screenToWorld(r.left + r.width / 2, r.top + r.height / 2, new THREE.Vector3()) : screenToWorld(el.clientWidth * 1.2, el.clientHeight * 0.85, new THREE.Vector3())
+          const toS = pxToWorld(r ? r.height : 80) / ud.gh
+          const e = easeIO(c01((T - ud.s) / OUT_D))
+          place(m, bezier(ud.from, to, LIFT_OUT, e, new THREE.Vector3()), wq.copy(ud.fromQ).slerp(camQ(), e), ud.fromS + (toS - ud.fromS) * e)
+          m.material.opacity = 0.95 * (e < 0.85 ? 1 : 1 - (e - 0.85) / 0.15) // some ao pousar: a faixa real assume
+          return
+        }
+        // 'in': da faixa (ou de baixo da tela) até a vaga no anel
+        const to = group.localToWorld(tmp.copy(ud.slot)).clone()
+        group.getWorldQuaternion(gq)
+        const toQ = gq.clone().multiply(ud.slotQ)
+        const e = easeIO(c01((T - ud.s) / ud.d))
+        place(m, bezier(ud.from, to, LIFT_IN, e, new THREE.Vector3()), wq.copy(ud.fromQ).slerp(toQ, e), ud.fromS + (bs * gs - ud.fromS) * e)
+        m.material.opacity = st.came === 'strip' ? 0.95 : 0.95 * c01(e / 0.15)
       })
-      sphere.visible = halo.visible = k < 0.98
-      sphere.scale.setScalar(1 - k * 0.6)
-      halo.material.opacity = 0.55 * (1 - k)
-      group.visible = fade > 0.001
+      group.visible = st.phase !== 'strip' && st.phase !== 'wait'
+      sphere.visible = halo.visible = p < 0.98
       const nextVisible = group.visible || sphere.visible
       if (visible || nextVisible) {
         renderer.render(scene, camera)
-        drawOrb(now / 1000, 1 - k)
+        drawOrb(now / 1000, st.phase === 'wait' ? 0 : 1 - p)
       }
       visible = nextVisible
+      if (st.phase !== 'strip') raf = requestAnimationFrame(tick)
     }
-    raf = requestAnimationFrame(tick)
+    syncLoop.current = () => {
+      cancelAnimationFrame(raf)
+      if (pausedRef.current) {
+        st.phase = 'strip'
+        st.target = 1
+        st.drag = st.hover = null
+      } else {
+        raf = requestAnimationFrame(tick)
+      }
+    }
+    syncLoop.current()
     const ro = new ResizeObserver(layout)
     ro.observe(el)
     return () => {
       cancelAnimationFrame(raf)
+      syncLoop.current = null
       ro.disconnect()
       el.removeEventListener('pointerdown', down)
       removeEventListener('pointermove', move)
       removeEventListener('pointerup', up)
+      removeEventListener('intro-enter', onIntro)
       textures.forEach((t) => t.dispose())
       renderer.dispose()
       el.innerHTML = ''

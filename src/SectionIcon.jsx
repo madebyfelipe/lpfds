@@ -26,11 +26,6 @@ const SHAPES = {
     g.lineWidth = 1; for (let r = 9; r < 21; r += 4) { g.beginPath(); g.arc(28, 28, r, 0.3, 1.4); g.stroke() }
     g.globalCompositeOperation = 'source-over'
   },
-  'home-brewery': (g) => { // garrafa
-    rr(g, 24, 4, 8, 6, 1); g.fill()
-    g.beginPath(); g.moveTo(24, 10); g.lineTo(32, 10); g.lineTo(33, 20); g.quadraticCurveTo(40, 24, 40, 32); g.lineTo(40, 50); g.lineTo(16, 50); g.lineTo(16, 32); g.quadraticCurveTo(16, 24, 23, 20); g.closePath(); g.fill()
-    g.clearRect(18, 32, 20, 10)
-  },
   games: (g) => { // controle
     rr(g, 6, 18, 44, 22, 11); g.fill()
     g.clearRect(14, 27, 10, 3); g.clearRect(17.5, 23.5, 3, 10)
@@ -62,12 +57,20 @@ const SHAPES = {
 }
 const PALETTE = {
   experience: ['#ece7dc', '#ece7dc'], coding: ['#ece7dc', '#3ddc84'], design: ['#ffc94a', '#4a7dff'],
-  albums: ['#ece7dc', '#1ef2ff'], 'home-brewery': ['#ffc94a', '#ece7dc'], games: ['#ff2a4f', '#ece7dc'],
+  albums: ['#ece7dc', '#1ef2ff'], games: ['#ff2a4f', '#ece7dc'],
   'energy-drinks': ['#2ee98a', '#ffffff'], favorites: ['#ffc94a', '#ff2a4f'],
 }
+const LIGHT_PALETTE = {
+  experience: ['#35272b', '#79525a'], coding: ['#38282d', '#bc0319'], design: ['#bc0319', '#623541'],
+  albums: ['#38282d', '#942134'], games: ['#bc0319', '#463036'],
+  'energy-drinks': ['#bc0319', '#4b343b'], favorites: ['#a31731', '#552c3a'],
+}
 
-export default function SectionIcon({ id, open, className = '' }) {
+export default function SectionIcon({ id, open, light, className = '' }) {
   const ref = useRef(null)
+  // formar/desfazer: o ícone junta-se a partir de poeira ao abrir e vira poeira ao fechar
+  const asm = useRef({ open, t0: -1e9 })
+  useEffect(() => { asm.current = { open, t0: performance.now() } }, [open])
   useEffect(() => {
     if (!id || !SHAPES[id]) return
     const m = document.createElement('canvas')
@@ -78,9 +81,9 @@ export default function SectionIcon({ id, open, className = '' }) {
     const px = mg.getImageData(0, 0, N, N).data
     const thin = matchMedia('(aspect-ratio <= 1)').matches // celular: menos partículas
     const dots = []
-    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (px[(y * N + x) * 4 + 3] > 120 && (!thin || (x + y) % 2 === 0)) dots.push([x - N / 2, y - N / 2, Math.random()])
+    for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (px[(y * N + x) * 4 + 3] > 120 && (!thin || (x + y) % 2 === 0)) dots.push([x - N / 2, y - N / 2, Math.random(), (Math.random() - 0.5) * N * 1.6, (Math.random() - 0.5) * N * 1.6 - N * 0.4])
     const c = ref.current, g = c.getContext('2d')
-    const [c0, c1] = PALETTE[id]
+    const [c0, c1] = (light ? LIGHT_PALETTE : PALETTE)[id]
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     let raf
     const draw = (now) => {
@@ -97,16 +100,23 @@ export default function SectionIcon({ id, open, className = '' }) {
       const cos = Math.cos(yaw), sin = Math.sin(yaw)
       g.font = `${Math.max(7, Math.round(s * (thin ? 1.9 : 1.15)))}px ui-monospace, Menlo, Consolas, monospace`
       g.textAlign = 'center'; g.textBaseline = 'middle'
-      for (const [x, y, r] of dots) {
-        const z = (r - 0.5) * 6 // espessura
+      // medido no original: forma-se entre ~0,25 e ~1,0 s após abrir; desfaz-se em ~0,3 s ao fechar
+      const T = (now - asm.current.t0) / 1000
+      const ease = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2)
+      const c01 = (u) => Math.min(1, Math.max(0, u))
+      for (const [x0, y0, r, sx, sy] of dots) {
+        const a = reduced ? 1 : asm.current.open ? ease(c01((T - 0.25 - r * 0.35) / 0.5)) : 1 - ease(c01((T - r * 0.15) / 0.3))
+        if (a <= 0.001 && !asm.current.open && T > 0.5) continue
+        const x = sx + (x0 - sx) * a, y = sy + (y0 - sy) * a
+        const z = (r - 0.5) * 6 * a // espessura
         const X = x * cos + z * sin, Z = -x * sin + z * cos
         const p = 1 + Z / 90
         const flick = reduced ? 0.78 : 0.55 + 0.45 * Math.sin(t * 3 + r * 40)
-        g.globalAlpha = flick
+        g.globalAlpha = flick * (0.25 + 0.75 * a) // poeira mais apagada
         const ty = (y + N / 2) / N
         g.fillStyle = id === 'energy-drinks' ? mix(c0, c1, Math.min(1, Math.max(0, (ty - 0.35) / 0.55))) : ty + r * 0.3 > 0.75 ? c1 : c0
         // cada partícula é um caractere: densidade pela profundidade (perto = denso)
-        const k = Math.min(RAMP.length - 1, Math.max(0, Math.round(((Z + 4) / 8) * (RAMP.length - 1) * flick)))
+        const k = Math.min(RAMP.length - 1, Math.max(0, Math.round(((Z + 4) / 8) * (RAMP.length - 1) * flick * a)))
         g.fillText(RAMP[k], w / 2 + X * s * p, h / 2 + y * s * p)
       }
       g.globalAlpha = 1
@@ -115,7 +125,7 @@ export default function SectionIcon({ id, open, className = '' }) {
     observer?.observe(c)
     if (!reduced) raf = requestAnimationFrame(draw)
     return () => { cancelAnimationFrame(raf); observer?.disconnect() }
-  }, [id])
+  }, [id, light])
   return <canvas ref={ref} className={`section-icon${open ? ' section-icon--open' : ''} ${className}`} aria-hidden="true" />
 }
 
@@ -123,7 +133,6 @@ function rr(g, x, y, w, h, r) {
   g.beginPath(); g.roundRect(x, y, w, h, r)
 }
 
-// verde -> branco em degradê (energy-drinks)
 function mix(a, b, t) {
   const h = (c, i) => parseInt(c.slice(1 + i * 2, 3 + i * 2), 16)
   return `rgb(${[0, 1, 2].map((i) => Math.round(h(a, i) + (h(b, i) - h(a, i)) * t)).join(',')})`

@@ -1,0 +1,18 @@
+export const FRAME_SIZES = '(aspect-ratio <= 1) clamp(136px, 25dvh, 205px), clamp(240px, 40dvh, 360px)'
+export const STRIP_SIZES = '(aspect-ratio <= 1) clamp(50px, calc(7.5dvh - 10px), 66px), clamp(54px, calc(10dvh - 10px), 90px)'
+const COVER_WIDTHS = [128, 256, 384, 768, 1024]
+const GALLERY_WIDTHS = [192, 384, 768]
+
+const webp = (src, width) => src.replace(/\.jpg$/, `-${width}.webp`)
+function responsive(src, width, candidates, sizes) {
+  const widths = [...new Set(candidates.map((candidate) => Math.min(candidate, width)))]
+  return {
+    src: webp(src, widths[0]),
+    srcSet: widths.map((value) => `${webp(src, value)} ${value}w`).join(', '),
+    sizes,
+  }
+}
+
+export const coverSource = (item, sizes) => responsive(item.image, item.project.w, COVER_WIDTHS, sizes)
+export const ringSource = (item) => webp(item.image, Math.min(256, item.project.w))
+export const gallerySource = (image) => responsive(image.src, image.w, GALLERY_WIDTHS, FRAME_SIZES)

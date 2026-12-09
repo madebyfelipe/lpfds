@@ -50,8 +50,8 @@ export const codingText = {
     'Conversas individuais e em grupo com chamadas no LiveKit, incluindo áudio, câmera e compartilhamento de tela via TURN. O chat mostra em tempo real quem está na chamada. As chamadas recebidas tocam até alguém atender e todas ficam no histórico.',
     'Sem um provedor de mídia, os controles continuam visíveis, mas ficam desativados com uma explicação. A sala, o cronômetro e o histórico continuam funcionando.',
   ],
-  Quickerest: [
-    'Um lançador leve para o Pinterest, feito com Tauri 2.',
-    'O Pinterest abre em uma janela própria e usa o motor web nativo do sistema, sem trazer um navegador junto. O binário para Linux tem cerca de 4,4 MB e o pacote .deb, cerca de 1,9 MB. O site remoto fica sem acesso à API do Tauri.',
+  "Designer's Belt website": [
+    'Landing page estática de produto com camada de movimento própria, em HTML, CSS e JavaScript puros.',
+    "Página de pré-lançamento responsiva do Designer's Belt, um app de ferramentas para designers. Feita sem dependências e sem etapa de build, com arte em CSS original e conceitos de produto interativos. Uma camada de movimento traz glifos que flutuam e seguem o cursor, títulos com letras que sobem, um dock que amplia e cards que inclinam em 3D, e tudo desliga com prefers-reduced-motion. Inclui páginas de preços e legais, publicada como hospedagem estática na Vercel.",
   ],
 }

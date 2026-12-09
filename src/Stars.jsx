@@ -3,10 +3,13 @@ import { useEffect, useRef } from 'react'
 // Campo de estrelas em caracteres: maioria pontos, alguns glifos e poucos coloridos.
 // Cintilam devagar e seguem o ponteiro com paralaxe leve.
 const CHARS = '..........::::-=+*#%@' // só ASCII (sem ponto redondo)
-const COLORS = ['#ece7dc', '#ece7dc', '#ece7dc', '#ece7dc', '#1ef2ff', '#ff2a4f', '#3ddc84', '#ffc94a']
+const DARK_COLORS = ['#ece7dc', '#1ef2ff', '#ff2a4f', '#3ddc84', '#ffc94a']
+const LIGHT_COLORS = ['#443637', '#76545a', '#bc0319', '#65434b', '#50383d']
 
-export default function Stars() {
+export default function Stars({ light }) {
   const ref = useRef(null)
+  const colors = useRef(DARK_COLORS)
+  colors.current = light ? LIGHT_COLORS : DARK_COLORS
   useEffect(() => {
     const c = ref.current
     const g = c.getContext('2d')
@@ -22,7 +25,7 @@ export default function Stars() {
       stars = Array.from({ length: n }, () => ({
         x: Math.random() * W, y: Math.random() * H, z: 0.2 + Math.random() * 0.8,
         ch: CHARS[Math.floor(Math.random() * CHARS.length)],
-        col: COLORS[Math.random() < 0.12 ? 4 + Math.floor(Math.random() * 4) : 0],
+        col: Math.random() < 0.12 ? 1 + Math.floor(Math.random() * 4) : 0,
         tw: Math.random() * 6.28, sp: 0.4 + Math.random() * 1.6,
       }))
     }
@@ -36,7 +39,7 @@ export default function Stars() {
       for (const s of stars) {
         const a = reduced ? 0.5 : 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * s.sp + s.tw))
         g.globalAlpha = a * s.z
-        g.fillStyle = s.col
+        g.fillStyle = colors.current[s.col]
         g.font = `${Math.round(7 + s.z * 6)}px ui-monospace, Menlo, Consolas, monospace`
         g.fillText(s.ch, s.x - px * 12 * s.z, s.y - py * 12 * s.z)
       }

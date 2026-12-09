@@ -7,8 +7,6 @@ export function decodeText(home) {
   const motion = matchMedia('(prefers-reduced-motion: reduce)')
   if (motion.matches || !CSS.highlights) return
 
-  const dialog = home.querySelector('.menu-carousel[open]')
-  const scope = dialog ?? home.querySelector('.mnav[data-open]') ?? home
   const canvas = document.createElement('canvas')
   canvas.className = 'language-decode'
   canvas.setAttribute('aria-hidden', 'true')
@@ -20,11 +18,11 @@ export function decodeText(home) {
   ctx.scale(dpr, dpr)
   ctx.textBaseline = 'middle'
 
-  const walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT)
+  const walker = document.createTreeWalker(home, NodeFilter.SHOW_TEXT)
   const records = []
   for (let node; (node = walker.nextNode());) {
     const el = node.parentElement
-    if (!node.data.trim() || el.closest('[inert], .sr-only, .language-switch, .mnav__home, .glitch, .about-titles, svg, [aria-hidden="true"]:not(.coming-soon__line span)')) continue
+    if (!node.data.trim() || el.closest('[inert], .sr-only, .language-switch, .glitch, .about-titles, svg, [aria-hidden="true"]:not(.coming-soon__line span)')) continue
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
     let left = 0, top = 0, right = width, bottom = height
     for (let parent = el; parent && parent !== home; parent = parent.parentElement) {
@@ -49,7 +47,7 @@ export function decodeText(home) {
 
   const highlight = new Highlight()
   CSS.highlights.set(HIGHLIGHT, highlight)
-  ;(dialog ?? home).append(canvas)
+  home.append(canvas)
   const start = performance.now()
   let timer
   const finish = () => {
@@ -62,7 +60,7 @@ export function decodeText(home) {
   }
   const frame = () => {
     const elapsed = performance.now() - start
-    if (elapsed >= OUT_MS + IN_MS || (scope !== home && !scope.matches('.mnav[data-open], .menu-carousel[open]'))) {
+    if (elapsed >= OUT_MS + IN_MS) {
       finish()
       return
     }

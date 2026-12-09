@@ -1,5 +1,6 @@
 # Copia e reduz as imagens do portfólio (lpfds) para public/assets/design/<slug>/ e grava os caminhos em src/design.json.
 # Rodar depois de scripts/design-data.mjs:  python scripts/design-images.py <pasta-lpfds>
+# Depois, gere as variantes do viewer, da faixa e da galeria com python scripts/design-webp.py.
 import json, os, sys
 from PIL import Image
 root = sys.argv[1]
