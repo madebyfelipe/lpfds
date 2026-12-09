@@ -68,7 +68,7 @@ const design = designJson.map((p) => ({
   aspect: p.w / p.h,
   title: p.client,
   subtitle: p.category,
-  note: p.tagline,
+  note: `${p.tagline} ${p.execution}`.trim(), // frase curta + Execução do case (texto do site antigo)
   project: p, // página própria em /design/<slug>
 }))
 export const DESIGN = design
@@ -91,7 +91,7 @@ export const SECTIONS = [
 export const MEDIA = SECTIONS.filter((s) => s.type === 'media').flatMap((s) => s.items)
 export const mediaNote = (item, lang) => {
   if (lang === 'en') return item.note
-  if (item.project) return designPt[item.project.slug].tagline
+  if (item.project) { const t = designPt[item.project.slug]; return `${t.tagline} ${t.execution}`.trim() }
   return copyPt[item.section.replace('-', '_')]?.[item.title] ?? item.note
 }
 

@@ -101,7 +101,12 @@ export function MediaPanel({ section, item, onSelect, onOpen, light, paused }) {
               <DesignFrame as="a" className="media-frame design-frame" href={projectHref} {...intent} onClick={openProject} aria-label={t('Open {title}', { title: current.title })} tabIndex={-1}>
                 <Art key={current.id} item={current} size={900} light={light} />
               </DesignFrame>
-            ) : <div className={`media-frame${group.id === 'albums' ? ' album-frame' : ''}`}><Art key={current.id} item={current} size={900} light={light} /></div>}
+            ) : (
+              <DesignFrame key={current.id} className="media-frame media-frame--object" objectMotion
+                reflectionImage={current.image?.startsWith('/assets/cans/') ? current.image : undefined}>
+                <Art item={current} size={900} light={light} />
+              </DesignFrame>
+            )}
           </div>
         </>
       ) : <ComingSoon open={!!section} />}

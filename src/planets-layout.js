@@ -34,3 +34,39 @@ export function place(m, a0, n = BODIES.length) {
 }
 
 export const coreRadius = (m) => m.core
+
+// Celular (retrato até 820px): coluna vertical empilhada, sem órbita nem translação.
+// [escala relativa, giro interno (rad/s), fase inicial, faixas de longitude, inclinação axial (rad)]
+export const MOBILE_STACK_MAX_W = 820
+export const isMobileStack = (W, H) => W <= MOBILE_STACK_MAX_W && W <= H
+export const STACK_PLANETS = [
+  [0.98, 0.30, 0.2, 5, -0.22], // Experience
+  [0.94, 0.36, 1.1, 4,  0.26], // Coding
+  [1.00, 0.26, 2.0, 6, -0.15], // Design
+  [0.95, 0.32, 2.9, 5,  0.20], // Albums
+  [0.99, 0.28, 3.8, 4, -0.28], // Games & Culture
+  [0.94, 0.35, 4.7, 6,  0.18], // Energy Drinks
+  [0.96, 0.29, 5.5, 5, -0.18], // Favorites
+]
+
+export function stackMetrics(W) {
+  // Cada planeta ocupa ~40-44% da largura da tela (~146-185px em 360-430px)
+  const baseD = Math.round(Math.max(152, Math.min(240, W * 0.43)))
+  // Esfera central vermelha no topo como capa do sistema
+  const heroR = Math.round(Math.max(70, Math.min(110, W * 0.21)))
+  const haloMul = 1.42
+  const heroBox = Math.min(W - 32, Math.ceil(heroR * haloMul * 2) + 8)
+  const ch = W <= 370 ? 9 : 10
+  return {
+    baseD,
+    heroR,
+    haloMul,
+    heroBox,
+    ch,
+    planets: STACK_PLANETS.map(([rel, spin, phase, bands, tilt], i) => {
+      const d = Math.round(baseD * rel)
+      const r = d / 2
+      return { i, d, r, box: d + 14, spin, phase, bands, tilt }
+    }),
+  }
+}

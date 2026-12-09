@@ -294,10 +294,7 @@ def footer_journey(page, width, height, lang, theme, motion):
     print(f"{label}: links clicked on all sections, after lightbox, after project back and on home", flush=True)
 
 
-def check_design_motion(page, motion, width):
-    visit(page, "design")
-    frame = page.locator(".media-panel--open a.design-frame")
-
+def check_media_motion(page, motion, width):
     def tilt(frame):
         frame.scroll_into_view_if_needed()
         original = frame.bounding_box()
@@ -315,6 +312,16 @@ def check_design_motion(page, motion, width):
         expect(surface).to_have_css("will-change", "auto")
         expect(surface).to_have_css("transform", "none")
 
+    for route in ("albums", "energy-drinks"):
+        visit(page, route)
+        panel = page.locator(f".media-panel--open.media-panel--{route}")
+        expect(panel).to_have_css("opacity", "1")
+        frame = panel.locator(".media-frame--object")
+        expect(frame).to_have_css("overflow", "visible")
+        tilt(frame)
+
+    visit(page, "design")
+    frame = page.locator(".media-panel--open a.design-frame")
     tilt(frame)
     frame.click()
     thumbnail = page.locator(".project-page__thumbnail").first
@@ -494,9 +501,10 @@ def check(page, width, height, lang, theme, shots):
                     }}""")
                 if route == "albums":
                     assert target.locator("img").get_attribute("src").startswith("/assets/mockups/"), text
-                    assert page.locator(f"{artwork} img").evaluate("img => img.naturalWidth") == 1600, text
-                    assert page.locator(".album-frame img").evaluate_all(FILLED_IMAGES, ".album-frame"), text
-                    assert page.locator(".album-frame img").evaluate("img => parseFloat(getComputedStyle(img).scale) >= 1.0667"), text
+                    mockup = page.locator(f"{artwork} img")
+                    assert mockup.evaluate("img => img.naturalWidth === 1600 && img.naturalHeight === 1600"), text
+                    expect(mockup).to_have_css("object-fit", "contain")
+                    expect(mockup).to_have_css("scale", "none")
                 if route == "design":
                     assert page.locator(f"{artwork} img").evaluate_all(FILLED_IMAGES, ".design-frame"), text
                 if route == "energy-drinks" and target.locator("img").count():
@@ -820,7 +828,7 @@ if __name__ == "__main__":
                             try:
                                 footer_journey(footer_page, width, height, lang, theme, motion)
                                 if lang == "en" and theme == "dark":
-                                    check_design_motion(footer_page, motion, width)
+                                    check_media_motion(footer_page, motion, width)
                             finally:
                                 footer_page.close()
             if (width, height) in SIZES:
