@@ -1,6 +1,6 @@
 import { attachDetents } from './scroll-detents.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { planetTexture, PLANET_STYLES } from './planet-textures.js'
+import { deathEggCell, planetTexture, PLANET_STYLES } from './planet-textures.js'
 import { SECTIONS } from './data'
 import { useLanguage } from './language.jsx'
 import { coreRadius, isMobileStack, metrics, OMEGA, place, stackMetrics } from './planets-layout.js'
@@ -12,6 +12,14 @@ const BODIES = [...SECTIONS, { id: 'about', label: 'About' }, { id: 'contact', l
 // esfera ASCII: luz de cima/esquerda + faixas de longitude girando
 function drawSphere(g, x0, y0, r, spin, color, alpha, ch, cw, { halo = false, haloMul = 1.7, bands = 5, tilt = 0, symmetric = false, dense = 0, dust = 0, model, viewport } = {}) {
   if (!g || r < 2) return
+  const previousFont = g.font
+  const deathEgg = model === 'death-egg'
+  if (deathEgg && !viewport) {
+    ch = Math.min(ch, r / 7)
+    cw = ch * 0.6
+    g.font = `${ch}px ui-monospace, Menlo, Consolas, monospace`
+  }
+  const lamp = deathEgg ? (g.canvas._eggLamp || color) : color
   g.fillStyle = color
   const globe = model === 'rings' ? r * 0.72 : r
   const R = halo ? r * haloMul : r
@@ -49,6 +57,13 @@ function drawSphere(g, x0, y0, r, spin, color, alpha, ch, cw, { halo = false, ha
       if (d > globe) continue
     }
     const nx = x / globe, ny = y / globe, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny))
+    if (deathEgg) {
+      const cell = deathEggCell(nx, ny, nz, spin, ch / r * 0.4)
+      g.fillStyle = cell.light ? lamp : color
+      g.globalAlpha = alpha * cell.opacity
+      g.fillText(cell.glyph, x0 + x, y0 + y)
+      continue
+    }
     const lit = Math.max(0, -0.45 * nx - 0.55 * ny + 0.7 * nz)
     const rx = tilt ? nx * ct - ny * st : nx
     const longitude = Math.atan2(rx, nz) + spin
@@ -58,6 +73,7 @@ function drawSphere(g, x0, y0, r, spin, color, alpha, ch, cw, { halo = false, ha
     g.globalAlpha = alpha
     g.fillText(RAMP[Math.max(1, Math.round(level * (RAMP.length - 1)))], x0 + x, y0 + y)
   }
+  if (deathEgg && !viewport) g.font = previousFont
   g.globalAlpha = 1
 }
 
@@ -137,6 +153,7 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
       const cs = getComputedStyle(canvas)
       fg = cs.getPropertyValue('--fg').trim() || fg
       accent = cs.getPropertyValue('--accent').trim() || accent
+      canvas._eggLamp = accent
       bg = cs.getPropertyValue('--bg').trim() || bg
       red = cs.getPropertyValue('--glitch-red').trim() || red // vermelho do site nos dois temas
     }
@@ -378,6 +395,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
     }
 
     const paintOne = (el, box, fn) => {
+      if (el) el._eggLamp = accent
       const g = el?.getContext('2d')
       if (!g) return
       g.setTransform(dpr, 0, 0, dpr, 0, 0)
@@ -464,6 +482,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
     const accent = cs.getPropertyValue('--accent').trim() || '#ff5269'
     const m = stackMetrics(innerWidth)
     const p = m.planets[z.i]
+    c._eggLamp = accent
     const bg = cs.getPropertyValue('--bg').trim() || '#000000'
     warp(z.from.x, z.from.y, z.dur, z.dir)
     const frame = (now) => {

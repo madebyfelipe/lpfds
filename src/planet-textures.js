@@ -5,7 +5,7 @@ export const PLANET_STYLES = {
   coding: { model: 'basalt', tilt: -0.22 },
   design: { model: 'jovian', tilt: 0.12 },
   albums: { model: 'rings', tilt: -0.28 },
-  games: { model: 'lava', tilt: 0.27 },
+  games: { model: 'death-egg' },
   'energy-drinks': { model: 'storm', tilt: -0.16 },
   radio: { model: 'ice', tilt: 0.23 },
   favorites: { model: 'clouds', tilt: -0.19 },
@@ -43,7 +43,6 @@ export function planetTexture(model, lon, y) {
     case 'lunar': return 0.77 + crater(lon + 0.92, y) + grain * 0.12
     case 'rocky': return 0.69 + crater(lon, y) + 0.20 * wave + 0.12 * grain
     case 'basalt': return 0.52 + 0.32 * Math.abs(clouds * 0.63) + 0.14 * grain
-    case 'lava': return 0.40 + 0.60 * Math.max(0, 1 - 4.4 * Math.abs(Math.sin(5 * lon + 6 * y + wave * 2)))
     case 'storm': return 0.67 + 0.31 * Math.cos(y * 12 + cloudSwirl(lon, y))
     case 'ice': return Math.abs(y) > 0.68 + wave * 0.12 ? 0.98 : 0.45 + 0.20 * wave + 0.15 * grain
     case 'continents': return clouds + wave * 0.72 > 0.15 ? 0.86 + grain * 0.17 : 0.36
@@ -54,4 +53,41 @@ export function planetTexture(model, lon, y) {
 
 function cloudSwirl(lon, y) {
   return 3 * Math.sin(lon * 2 + 5 * y) + 0.85 * Math.sin(lon * 7 - y * 8)
+}
+
+
+// Death Egg: casco e detalhes amostrados na mesma grade ASCII dos outros mundos.
+// A face aponta para a câmera e oscila pouco, para manter a silhueta reconhecível em órbita.
+export function deathEggCell(x, y, z, spin, pixel) {
+  const faceX = x + 0.15 * Math.sin(spin * 0.72) * z
+  const side = Math.abs(faceX)
+  const eye = Math.hypot((side - 0.29) / 0.175, (y + 0.37 + side * 0.08) / 0.19)
+  if (eye < 0.43 + pixel * 0.7) return { glyph: '@', light: true, opacity: 1 }
+  if (eye < 0.75) return { glyph: 'o', opacity: 0.28 }
+  if (eye < 1.14) return { glyph: '#', opacity: 0.92 }
+
+  const mustache = -0.035 - 0.26 * side + 0.045 * Math.cos(side * 13)
+  const blade = 0.15 * Math.max(0, 1 - side * 0.82) + pixel * 0.65
+  if (side > 0.065 && side < 0.93 && Math.abs(y - mustache) < blade) {
+    const edge = (y - mustache) / blade
+    return { glyph: edge > 0.46 ? '_' : (side > 0.68 ? (faceX > 0 ? '/' : '\\') : '='), opacity: edge > 0.46 ? 0.26 : 1 }
+  }
+  if (side < 0.11 + (y + 0.19) * 0.45 && y > -0.19 && y < 0.11) return { glyph: '^', opacity: 0.94 }
+
+  const equator = 0.28 - 0.21 * x * x
+  const beat = Math.floor((Math.asin(Math.max(-1, Math.min(1, x))) + 1.65) * 9)
+  if (Math.abs(y - equator) < 0.072 + pixel) {
+    const window = Math.abs(y - equator) < 0.034 + pixel * 0.48 && beat % 3 !== 2
+    return { glyph: window ? '=' : '-', light: window, opacity: window ? 1 : 0.3 }
+  }
+  if (Math.abs(y - (0.73 - 0.20 * x * x)) < 0.03 + pixel * 0.45) {
+    const rivet = beat % 5 === 1
+    return { glyph: rivet ? '+' : '-', light: rivet, opacity: rivet ? 0.85 : 0.42 }
+  }
+
+  const row = Math.floor((y + 1) * 12)
+  const panel = (Math.asin(Math.max(-1, Math.min(1, x))) * 11 + (row % 2) * 0.5 + spin * 0.18 + 40) % 1
+  const seam = ((y + 1) * 12) % 1 < 0.14 || panel < 0.12
+  const shade = Math.max(0.23, Math.min(0.84, 0.32 - 0.2 * x - 0.23 * y + 0.38 * z))
+  return { glyph: seam ? (panel < 0.12 ? '|' : '-') : (shade > 0.65 ? '+' : ':'), opacity: shade * (seam ? 0.6 : 1) }
 }
