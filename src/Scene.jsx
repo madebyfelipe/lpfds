@@ -209,7 +209,8 @@ export default function Scene({ open, paused, onPick, light }) {
     const c01 = (x) => Math.min(1, Math.max(0, x))
     const D = 7 // plano (distância da câmera) onde a faixa é projetada no 3D
     const tmp = new THREE.Vector3(), mid = new THREE.Vector3(), gq = new THREE.Quaternion(), wq = new THREE.Quaternion()
-    const stripRect = (m) => document.querySelectorAll('.strip__item')[m.userData.mi]?.getBoundingClientRect()
+    // miniatura pelo id: a faixa só mostra a seção aberta, os outros cards saem de cena
+    const stripRect = (m) => document.querySelector(`.strip__item[data-id="${m.userData.item.id}"]`)?.getBoundingClientRect()
     const screenToWorld = (x, y, out) => {
       const r = el.getBoundingClientRect()
       ndc.set(((x - r.left) / r.width) * 2 - 1, -((y - r.top) / r.height) * 2 + 1)

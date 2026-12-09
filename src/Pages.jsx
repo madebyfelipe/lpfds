@@ -37,10 +37,21 @@ export function ComingSoon({ open }) {
 export function MediaPanel({ section, item, onSelect, onOpen, light, paused }) {
   const { lang, t } = useLanguage()
   const [previous, setPrevious] = useState(null)
+  const [fadeBottom, setFadeBottom] = useState(false)
   const details = useRef(null)
   useEffect(() => { if (section) setPrevious({ section, item }) }, [section, item])
-  useLayoutEffect(() => { if (details.current) details.current.scrollTop = 0 }, [item])
   const shown = section ? { section, item } : previous
+  useLayoutEffect(() => {
+    const el = details.current
+    if (!el) return
+    el.scrollTop = 0
+    const update = () => setFadeBottom(el.scrollHeight - el.clientHeight - el.scrollTop > 2)
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    el.addEventListener('scroll', update, { passive: true })
+    return () => { observer.disconnect(); el.removeEventListener('scroll', update) }
+  }, [shown?.section?.id, shown?.item?.id, lang])
   if (!shown) return null
   const group = shown.section
   const current = shown.item
@@ -62,7 +73,7 @@ export function MediaPanel({ section, item, onSelect, onOpen, light, paused }) {
       <SectionIcon id={paused ? null : group.id} open={!!section} light={light} />
       {current ? (
         <>
-          <div className="item-details" ref={details} tabIndex={0} aria-label={t('{title} details', { title: current.title })}>
+          <div className="item-details" ref={details} tabIndex={0} data-fade-bottom={fadeBottom || undefined} aria-label={t('{title} details', { title: current.title })}>
             <div className="item-details__item" key={current.id}>
               <h2>{current.rank ? `#${current.rank} ` : ''}{current.title}</h2>
               {(subtitle || current.worst) && <p className="item-details__meta">{subtitle || t('Among the worst')}</p>}
@@ -72,21 +83,26 @@ export function MediaPanel({ section, item, onSelect, onOpen, light, paused }) {
             {group.chapter.length > 0 && <div className="item-details__chapter">
               {group.chapter.map((p) => <p key={p}>{t(p)}</p>)}
               {group.id === 'energy-drinks' && (
-                <>
-                  <Board rows={group.items.filter((i) => !i.worst)} item={current} onSelect={selectRanked} />
-                  <h3>{t('The worst')}</h3>
-                  <Board rows={group.items.filter((i) => i.worst)} item={current} onSelect={selectRanked} />
-                </>
+                <div className="boards">
+                  <div className="boards__col">
+                    <Board rows={group.items.filter((i) => !i.worst)} item={current} onSelect={selectRanked} />
+                  </div>
+                  <div className="boards__col">
+                    <h3>{t('The worst')}</h3>
+                    <Board rows={group.items.filter((i) => i.worst)} item={current} onSelect={selectRanked} />
+                  </div>
+                </div>
               )}
             </div>}
           </div>
-          {projectHref ? (
-            <DesignFrame as="a" className="item-view design-frame" href={projectHref} {...intent} onClick={openProject} aria-label={t('Open {title}', { title: current.title })} tabIndex={-1}>
-              <Art key={current.id} item={current} size={900} light={light} />
-            </DesignFrame>
-          ) : group.id === 'albums' ? (
-            <div className="item-view"><div className="album-frame"><Art key={current.id} item={current} size={900} light={light} /></div></div>
-          ) : <div className="item-view"><Art key={current.id} item={current} size={900} light={light} /></div>}
+          {/* mesma moldura quadrada nas três seções: Design e Energy Drinks seguem o grid das Albums */}
+          <div className="item-view">
+            {projectHref ? (
+              <DesignFrame as="a" className="media-frame design-frame" href={projectHref} {...intent} onClick={openProject} aria-label={t('Open {title}', { title: current.title })} tabIndex={-1}>
+                <Art key={current.id} item={current} size={900} light={light} />
+              </DesignFrame>
+            ) : <div className={`media-frame${group.id === 'albums' ? ' album-frame' : ''}`}><Art key={current.id} item={current} size={900} light={light} /></div>}
+          </div>
         </>
       ) : <ComingSoon open={!!section} />}
     </section>
@@ -132,27 +148,24 @@ const Art = memo(function Art({ item, size, light }) {
 })
 
 // ---------- faixa de itens ----------
-const sectionOrder = SECTIONS.map((s) => s.id)
-const mediaOrder = MEDIA.map((m) => sectionOrder.indexOf(m.section))
 
 export function Strip({ route, item, onSelect, hidden, light }) {
   const { t } = useLanguage()
   const track = useRef(null)
   const scrollbar = useRef(null)
+  // só os itens da seção aberta; ao fechar, mantém os da última para o fade de saída
+  const last = useRef(null)
+  if (MEDIA.some((m) => m.section === route)) last.current = route
+  const list = MEDIA.filter((m) => m.section === last.current)
+  const empty = !list.length || !MEDIA.some((m) => m.section === route)
   useLayoutEffect(() => {
     const el = scrollbar.current
     const kids = track.current.children
-    const idx = item ? MEDIA.findIndex((m) => m.id === item.id) : -1
-    const si = sectionOrder.indexOf(route)
-    const prev = mediaOrder.findLastIndex((k) => k < si), next = mediaOrder.findIndex((k) => k > si)
+    const idx = item ? list.findIndex((m) => m.id === item.id) : -1
     const center = (behavior) => {
       if (hidden || !kids.length) return
-      const W = el.clientWidth
-      const pos = (i) => kids[i].offsetLeft + kids[i].offsetWidth / 2
-      const x = idx >= 0 ? pos(idx)
-        : prev >= 0 && next >= 0 ? (pos(prev) + pos(next)) / 2
-        : next >= 0 ? pos(next) - W * 0.45 : pos(prev) + W * 0.45
-      el.scrollTo({ left: x - W / 2, behavior })
+      const k = kids[Math.max(0, idx)]
+      el.scrollTo({ left: k.offsetLeft + k.offsetWidth / 2 - el.clientWidth / 2, behavior })
     }
     center('auto')
     const fit = () => center('instant')
@@ -160,11 +173,45 @@ export function Strip({ route, item, onSelect, hidden, light }) {
     observer.observe(el)
     return () => observer.disconnect()
   }, [route, item, hidden])
+  // sem barra visível: roda vertical e arrasto com mouse também rolam a faixa (toque, trackpad e teclado são nativos)
+  useEffect(() => {
+    const el = scrollbar.current
+    let drag = null
+    const wheel = (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX) || el.scrollWidth <= el.clientWidth) return
+      e.preventDefault()
+      el.scrollBy({ left: e.deltaY, behavior: 'instant' })
+    }
+    const down = (e) => { drag = e.pointerType === 'mouse' && e.button === 0 ? { x: e.clientX, left: el.scrollLeft } : null }
+    const move = (e) => {
+      if (!drag || !(e.buttons & 1)) { drag = null; return }
+      const dx = e.clientX - drag.x
+      if (!el.hasPointerCapture(e.pointerId)) {
+        if (Math.abs(dx) < 5) return
+        el.setPointerCapture(e.pointerId) // o clique cai na faixa, não na miniatura onde o arrasto começou
+      }
+      el.scrollTo({ left: drag.left - dx, behavior: 'instant' })
+    }
+    const up = () => { drag = null }
+    el.addEventListener('wheel', wheel, { passive: false })
+    el.addEventListener('pointerdown', down)
+    el.addEventListener('pointermove', move)
+    el.addEventListener('pointerup', up)
+    el.addEventListener('pointercancel', up)
+    return () => {
+      el.removeEventListener('wheel', wheel)
+      el.removeEventListener('pointerdown', down)
+      el.removeEventListener('pointermove', move)
+      el.removeEventListener('pointerup', up)
+      el.removeEventListener('pointercancel', up)
+    }
+  }, [])
+  const off = hidden || empty
   return (
-    <div ref={scrollbar} className={`strip${hidden ? ' strip--hidden' : ''}`} inert={hidden} role="group" aria-label={t('Browse items')}>
+    <div ref={scrollbar} className={`strip${off ? ' strip--hidden' : ''}`} inert={off} role="group" aria-label={t('Browse items')}>
       <div ref={track} className="strip__track">
-        {MEDIA.map((m) => (
-          <button key={m.id} type="button" className="strip__item" data-section={m.section} aria-label={m.title} aria-current={item?.id === m.id}
+        {list.map((m) => (
+          <button key={m.id} type="button" className="strip__item" data-id={m.id} data-section={m.section} aria-label={m.title} aria-current={item?.id === m.id}
             {...projectIntent(m)} onClick={() => onSelect(m)}>
             <Art item={m} size={200} light={light} />
           </button>

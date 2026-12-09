@@ -1,0 +1,1 @@
+{"permissions":{"allow":["command(npm *)","command(npx *)","command(node *)","command(python *)","command(python scripts/ui-audit.py)","command(Get-Content *)","command(Get-ChildItem *)","command(Select-String *)","command(dir *)","command(type *)","command(findstr *)"]}}

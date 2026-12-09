@@ -12,6 +12,8 @@ import { onIntent, prefetchProjectModule, ProjectPage } from './project-route.js
 import { lazyRoute } from './route-loader.js'
 
 const Scene = lazy(() => import('./Scene.jsx'))
+const Planets = lazy(() => import('./Planets.jsx')) // home B
+const HOME_B = new URLSearchParams(location.search).get('home') !== 'a' // ?home=b; o go() mantém a query
 const [LogPage, prefetchLog] = lazyRoute(() => import('./LogPage.jsx'))
 const logIntent = onIntent(prefetchLog)
 
@@ -195,7 +197,7 @@ export default function App() {
   return (
     <LanguageContext.Provider value={{ lang, t, changeLanguage }}><div
       ref={homeRef}
-      className={`home${white ? ' home--white' : ''}${project ? ' home--project' : ''}${mobileNav ? ' home--mobile-nav' : ''}`}
+      className={`home${white ? ' home--white' : ''}${project ? ' home--project' : ''}${mobileNav ? ' home--mobile-nav' : ''}${HOME_B && !route ? ' home--b-home' : ''}`}
     >
       <main ref={contentRef} className="site-content" tabIndex={-1} inert={intro}>
         <header ref={headerRef} className="menu-line tag-bar" data-menu-open={showMenu || undefined}>
@@ -239,7 +241,9 @@ export default function App() {
           <h1 className="sr-only">{title}</h1>
           {!project && <Stars light={light} />}
           {(hasScene || !project) && <Suspense fallback={null}>
-            <Scene open={sectionOpen || white} paused={!!project} onPick={select} light={light} />
+            {HOME_B
+              ? <Planets open={sectionOpen || white} onGo={go} light={light} />
+              : <Scene open={sectionOpen || white} paused={!!project} onPick={select} light={light} />}
           </Suspense>}
 
           <SectionIcon id={media ? null : section?.id} open={sectionOpen && !media} light={light} className={route === 'experience' ? 'section-icon--compact' : ''} />

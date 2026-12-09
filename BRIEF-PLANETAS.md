@@ -19,3 +19,6 @@ Objetivo: criar uma versao B da visualizacao da home, SEM remover nem quebrar a 
 - Nao sobrescreva o que o Codex possa estar editando; edite pontual. Servidor de previa ja esta na porta 3400, nao suba outro.
 - Sem dado inventado, sem imagem de IA. Nada de preco, depoimento ou numero inventado.
 - Entrega: npm run build limpo, capturas reais 1440x900 e 390x844 da home B e de uma secao aberta (ex.: Design e Experience, mostrando a faixa filtrada) em shots\planetas\, abra as capturas e descreva o que viu. Escreva uma linha por etapa no PROGRESSO.md e um RELATORIO-PLANETAS.md com: arquivos mudados, como acessar a B, o que nao foi conferido. Nao faca push nem deploy.
+
+## Ao final (pedido extra do Felipe)
+- Confirme que o servidor da porta 3400 responde 200 e deixe-o ligado. Um script externo abrira o Chrome nele quando voce terminar; escreva no RELATORIO-PLANETAS.md a URL exata da versao B.

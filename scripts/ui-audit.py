@@ -278,7 +278,7 @@ def footer_journey(page, width, height, lang, theme, motion):
             click_thumbnail(page, choice)
             expect(choice).to_have_attribute("aria-current", "true")
         if route == "design":
-            page.locator(".media-panel--open a.item-view").click()
+            page.locator(".media-panel--open a.design-frame").click()
             expect(page).to_have_url(re.compile(r"/design/[^?]+\?"))
             page.locator(".project-page__thumbnail").first.click()
             expect(page.locator(".lightbox")).to_be_visible()
@@ -327,6 +327,73 @@ def check_design_motion(page, motion, width):
     expect(page.locator(".lightbox img")).to_have_css("object-fit", "contain")
     page.keyboard.press("Escape")
     expect(thumbnail).to_be_focused()
+
+
+# Scroll areas of the media viewer and strip: no drawn scrollbar, plus the text/image boxes to compare.
+LAYOUT = """() => {
+  const problems = [];
+  const shown = el => el.checkVisibility({opacityProperty: true, visibilityProperty: true}) && !el.closest('[inert]');
+  const scope = [...document.querySelectorAll('.media-panel--open, .media-panel--open *, .strip, .strip *')].filter(shown);
+  for (const el of scope) {
+    const s = getComputedStyle(el), name = el.getAttribute('class') ?? el.tagName;
+    if (/scrollbar|progress/i.test(name)) problems.push('custom bar element ' + name);
+    if (![s.overflowX, s.overflowY].some(o => o === 'auto' || o === 'scroll')) continue;
+    const v = el.offsetWidth - el.clientWidth - parseFloat(s.borderLeftWidth) - parseFloat(s.borderRightWidth);
+    const h = el.offsetHeight - el.clientHeight - parseFloat(s.borderTopWidth) - parseFloat(s.borderBottomWidth);
+    if (s.scrollbarWidth !== 'none' || v > 0.5 || h > 0.5) problems.push(`${name}: scrollbar-width ${s.scrollbarWidth}, bars ${v}x${h}`);
+  }
+  const panel = document.querySelector('.media-panel--open');
+  const box = el => { const r = el.getBoundingClientRect(); return {left: r.left, top: r.top, width: r.width, height: r.height}; };
+  const details = panel.querySelector('.item-details');
+  const image = panel.querySelector('.media-frame') ?? panel.querySelector('.album-frame, a.item-view, .item-view');
+  return {problems, text: box(details), image: box(image), overflow: details.scrollHeight - details.clientHeight};
+}"""
+LAYOUT_SIZES = [(1440, 900), (1280, 720), (1024, 768), (390, 844)]
+LAYOUT_ROUTES = ("albums", "design", "energy-drinks")
+
+
+def layout(browser, shots):
+    """Design and Energy Drinks follow the Albums grid; no section shows a scrollbar."""
+    for width, height in LAYOUT_SIZES:
+        for lang in ("en", "pt"):
+            for theme in THEMES:
+                label = f"{width}x{height}-{lang}-{theme}"
+                page = opened(browser, width, height, f"?lang={lang}&theme={theme}")
+                boxes = {}
+                for route in LAYOUT_ROUTES:
+                    visit(page, route)
+                    page.wait_for_function("document.querySelector('.media-panel--open .item-view img')?.complete")
+                    result = page.evaluate(LAYOUT)
+                    ERRORS.extend(f"{label}/{route}: {p}" for p in result["problems"])
+                    if route == "energy-drinks" and width > 390:
+                        if result["overflow"] > 1:
+                            ERRORS.append(f"{label}/{route}: text panel needs {result['overflow']:.0f}px of scrolling")
+                        for row in page.locator(".leaderboard__row").all():
+                            row.click()
+                            ov = page.evaluate("() => { const d = document.querySelector('.media-panel--open .item-details'); return d.scrollHeight - d.clientHeight; }")
+                            if ov > 1:
+                                name = row.locator(".leaderboard__name").inner_text()
+                                ERRORS.append(f"{label}/{route}/{name}: text panel needs {ov:.0f}px of scrolling")
+                        page.locator(".leaderboard__row").first.click()
+                    boxes[route] = result
+                    capture(page, f"{label}-{route}", shots)
+                strip = page.locator(".strip:not(.strip--hidden)")
+                before = strip.evaluate("el => el.scrollLeft")
+                strip.hover()
+                page.mouse.wheel(0, 240)
+                page.wait_for_timeout(400)
+                if strip.evaluate("el => el.scrollLeft") == before:
+                    ERRORS.append(f"{label}: mouse wheel does not scroll the strip")
+                for route in LAYOUT_ROUTES[1:]:
+                    for part, keys in (("text", ("left", "width", "top")), ("image", ("left", "width", "top", "height"))):
+                        for key in keys:
+                            a, b = boxes["albums"][part][key], boxes[route][part][key]
+                            if abs(a - b) > 2:
+                                ERRORS.append(f"{label}/{route}: {part} {key} {b:.0f} vs albums {a:.0f}")
+                print(f"{label}: layout " + ", ".join(
+                    f"{r} text {b['text']['left']:.0f}+{b['text']['width']:.0f} image {b['image']['left']:.0f},{b['image']['top']:.0f} "
+                    f"{b['image']['width']:.0f}x{b['image']['height']:.0f} overflow {b['overflow']:.0f}" for r, b in boxes.items()), flush=True)
+                page.close()
 
 
 def check(page, width, height, lang, theme, shots):
@@ -435,12 +502,12 @@ def check(page, width, height, lang, theme, shots):
                 if route == "energy-drinks" and target.locator("img").count():
                     expect(page.locator(f"{artwork} img")).to_have_css("object-fit", "contain")
             if route == "design":
-                frame = page.locator(f"{artwork}.design-frame").bounding_box()
+                frame = page.locator(f"{artwork} .design-frame").bounding_box()
                 assert abs(frame["width"] - frame["height"]) < 1, label
                 page.get_by_role("link", name="Abrir projeto" if pt else "Open project", exact=True).click()
                 assert "/design/" in page.url, page.url
                 gallery_frame = page.locator(".project-page__gallery .design-frame").first.bounding_box()
-                assert abs(gallery_frame["width"] - frame["width"]) < 1, label
+                assert abs(gallery_frame["width"] - gallery_frame["height"]) < 1, label
                 page.get_by_role("navigation", name="Projetos" if pt else "Projects").locator("a").last.click()
                 assert urlsplit(page.url).path == "/design/v4-oliveira", page.url
                 page.get_by_role("button", name="Voltar" if pt else "Go back", exact=True).click()
@@ -709,6 +776,7 @@ if __name__ == "__main__":
     parser = ArgumentParser(description=__doc__)
     parser.add_argument("--shots", type=Path)
     parser.add_argument("--radio", action="store_true", help="Check the live stream in both viewports")
+    parser.add_argument("--layout", action="store_true", help="Only check scrollbars and the Albums/Design/Energy Drinks grid")
     parser.add_argument("--radio-ignore-https-errors", action="store_true", help="Allow a clock mismatch in the radio test context")
     options = parser.parse_args()
     if options.shots:
@@ -721,11 +789,18 @@ if __name__ == "__main__":
     ERRORS = []
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(args=["--enable-unsafe-swiftshader"])
+        if options.layout:
+            layout(browser, options.shots)
+            browser.close()
+            if ERRORS:
+                raise SystemExit("\n".join(dict.fromkeys(ERRORS)))
+            raise SystemExit(print("Layout: no scrollbars, Design and Energy Drinks match Albums."))
         if options.radio:
             for width, height in (SIZES[0], SIZES[-1]):
                 for theme in THEMES:
                     radio(browser, width, height, options.shots, theme, ignore_https_errors=options.radio_ignore_https_errors)
         theme_precedence(browser)
+        layout(browser, None)
         for width, height in [*SIZES, *MENU_SIZES[1:]]:
             for lang in ("en", "pt"):
                 for theme in THEMES:
