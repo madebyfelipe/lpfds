@@ -44,9 +44,9 @@ const QUOTES = {
     skipAria: 'Pular introdução',
   },
   en: {
-    lang: 'de',
-    text: '“Ich sage euch: man muss noch Chaos in sich haben, um einen tanzenden Stern gebären zu können. Ich sage euch: ihr habt noch Chaos in euch.”',
-    attr: 'Friedrich Nietzsche, Also sprach Zarathustra, Vorrede, §5.',
+    lang: 'en',
+    text: '“I tell you: one must still have chaos within oneself to give birth to a dancing star. I tell you: you still have chaos within you.”',
+    attr: 'Friedrich Nietzsche, Thus Spoke Zarathustra, Prologue, §5.',
     skip: 'SKIP',
     skipAria: 'Skip intro',
   },
