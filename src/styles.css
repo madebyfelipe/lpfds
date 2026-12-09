@@ -703,10 +703,11 @@ button.log-entry__head:is(:hover, :focus-visible) .log-entry__text > :first-chil
 }
 
 /* ---------- entrar no mundo: zoom da câmera na home B ---------- */
-.planets--zoom, .planets--zoom.planets--hidden { opacity: 1 !important; transform: none !important; transition: none !important; }
+.planets--zoom, .planets--zoom.planets--hidden { z-index: 4; opacity: 1 !important; transform: none !important; transition: none !important; }
 .planets--zoom :is(.planet__label, .planet-card__label) { opacity: 0 !important; transition: opacity 0.15s; }
 .planets__zoom { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; display: block; }
-.planets--zoom-in :is(.planet-card:not(.planet-card--target), .planets__hero) { opacity: 0; transform: scale(0.9); transition: opacity 0.3s, transform 0.6s var(--ease-out); }
+.planets--zoom-in .planet-card:not(.planet-card--target) { opacity: 0; transform: scale(0.9); transition: opacity 0.3s, transform 0.6s var(--ease-out); }
+.planets--zoom .planet-card--target { outline: none; }
 .planets--zoom .planet-card--target .planet-card__canvas { visibility: hidden; }
 .home[data-zoom='in'] :is(.media-panel, .log-page, .coming-soon, .section-icon, .strip, .white-page) { opacity: 0 !important; transition: none !important; }
 @media (min-width: 821px), (aspect-ratio > 1) {

@@ -1,27 +1,30 @@
 import { attachDetents } from './scroll-detents.js'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { planetTexture, PLANET_STYLES } from './planet-textures.js'
 import { SECTIONS } from './data'
 import { useLanguage } from './language.jsx'
 import { coreRadius, isMobileStack, metrics, OMEGA, place, stackMetrics } from './planets-layout.js'
 
-// Home B: sistema planetário em ASCII.
-// Desktop: esfera vermelha no centro e 9 planetas em órbita (7 seções + About/Contact).
-// Celular retrato (até 820px): coluna vertical centralizada com a esfera central no topo
-// e os 7 mundos grandes empilhados sem órbita (About/Contact seguem no rodapé).
+// Home B: planetas ASCII em órbita no desktop e em coluna no celular.
 const RAMP = ' .:-=+*#%@'
-// 9 planetas no desktop: as seções da home + About e Contact (que saem dos cantos na B desktop)
 const BODIES = [...SECTIONS, { id: 'about', label: 'About' }, { id: 'contact', label: 'Contact' }]
 
 // esfera ASCII: luz de cima/esquerda + faixas de longitude girando
-function drawSphere(g, x0, y0, r, spin, color, alpha, ch, cw, { halo = false, haloMul = 1.7, bands = 5, tilt = 0, symmetric = false, dense = 0, dust = 0 } = {}) {
+function drawSphere(g, x0, y0, r, spin, color, alpha, ch, cw, { halo = false, haloMul = 1.7, bands = 5, tilt = 0, symmetric = false, dense = 0, dust = 0, model, viewport } = {}) {
   if (!g || r < 2) return
   g.fillStyle = color
+  const globe = model === 'rings' ? r * 0.72 : r
   const R = halo ? r * haloMul : r
   const ct = tilt ? Math.cos(tilt) : 1
   const st = tilt ? Math.sin(tilt) : 0
   const yMax = symmetric ? Math.floor(R / ch) * ch : R
   const xMax = symmetric ? Math.floor(R / cw) * cw : R
-  for (let y = -yMax; y <= yMax + 0.01; y += ch) for (let x = -xMax; x <= xMax + 0.01; x += cw) {
+  // No close, desenhe só a parte da grade que pode aparecer na tela.
+  const j0 = viewport ? Math.max(0, Math.ceil((yMax - y0 - ch) / ch)) : 0
+  const i0 = viewport ? Math.max(0, Math.ceil((xMax - x0 - cw) / cw)) : 0
+  const j1 = viewport ? Math.min(yMax, viewport.h - y0 + ch) : yMax
+  const i1 = viewport ? Math.min(xMax, viewport.w - x0 + cw) : xMax
+  for (let y = j0 * ch - yMax; y <= j1 + 0.01; y += ch) for (let x = i0 * cw - xMax; x <= i1 + 0.01; x += cw) {
     const d = Math.hypot(x, y)
     if (d > R) continue
     if (d > r) { // halo esparso só no centro
@@ -34,11 +37,24 @@ function drawSphere(g, x0, y0, r, spin, color, alpha, ch, cw, { halo = false, ha
     }
     // zoom: no fim a esfera se desfaz em poeira ASCII (caracteres somem em ordem pseudoaleatória)
     if (dust > 0 && (Math.abs(Math.sin((x / cw * 12.9898 + y / ch * 78.233) * 1.37) * 43758.5453) % 1) < dust) continue
-    const nx = x / r, ny = y / r, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny))
+    if (model === 'rings') {
+      const ringY = (y + x * 0.22) / (r * 0.29)
+      const ringX = x / r
+      const orbit = Math.hypot(ringX, ringY)
+      if (orbit > 0.76 && orbit < 1.03 && (d > globe || ringY > 0)) {
+        g.globalAlpha = alpha * (orbit > 0.89 ? 0.78 : 0.50)
+        g.fillText(orbit > 0.89 ? '=' : ':', x0 + x, y0 + y)
+        continue
+      }
+      if (d > globe) continue
+    }
+    const nx = x / globe, ny = y / globe, nz = Math.sqrt(Math.max(0, 1 - nx * nx - ny * ny))
     const lit = Math.max(0, -0.45 * nx - 0.55 * ny + 0.7 * nz)
     const rx = tilt ? nx * ct - ny * st : nx
-    const band = 0.82 + 0.18 * Math.sin((Math.atan2(rx, nz) + spin) * bands)
-    const level = Math.min(1, 0.22 + 0.78 * lit * band + dense * 0.4 * nz) // dense: mais denso conforme a câmera entra
+    const longitude = Math.atan2(rx, nz) + spin
+    const latitude = nx * st + ny * ct
+    const band = model ? planetTexture(model, longitude, latitude) : 0.82 + 0.18 * Math.sin(longitude * bands)
+    const level = Math.min(1, 0.13 + (0.32 + 0.65 * lit) * band + dense * 0.12 * nz) // dense: mais denso conforme a câmera entra
     g.globalAlpha = alpha
     g.fillText(RAMP[Math.max(1, Math.round(level * (RAMP.length - 1)))], x0 + x, y0 + y)
   }
@@ -47,7 +63,7 @@ function drawSphere(g, x0, y0, r, spin, color, alpha, ch, cw, { halo = false, ha
 
 // ---------- entrar no mundo (zoom da câmera) ----------
 const ZOOM_DESKTOP = 1100
-const ZOOM_MOBILE = 700
+const ZOOM_MOBILE = 880
 const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2)
 const clamp01 = (u) => Math.min(1, Math.max(0, u))
 const invEase = (k) => { let a = 0, b = 1; for (let n = 0; n < 20; n++) { const m = (a + b) / 2; if (easeInOut(m) < k) a = m; else b = m } return (a + b) / 2 }
@@ -60,14 +76,24 @@ const zoomProgress = (z, now) => {
 }
 // planeta da câmera: vai ao centro e cresce até estourar a tela; caracteres maiores e mais densos; no fim vira poeira
 function drawZoomTarget(g, W, H, from, e, ch0, color, spin, opts = {}) {
-  const Rmax = Math.hypot(W, H) * 0.62
+  const Rmax = Math.hypot(W, H) * 0.92
   const R = from.r * (Rmax / from.r) ** e
   const x = from.x + (W / 2 - from.x) * e
   const y = from.y + (H / 2 - from.y) * e
-  const ch = ch0 * (R / from.r) ** 0.74
-  const dust = clamp01((e - 0.7) / 0.3)
+  const ch = Math.min(25, ch0 * (R / from.r) ** 0.46)
+  const dust = 0.72 * clamp01((e - 0.92) / 0.08)
+  g.save()
+  g.globalAlpha = 0.82 * clamp01((e - 0.22) / 0.62)
+  g.fillStyle = opts.bg
+  g.fillRect(0, 0, W, H)
+  g.restore()
+  g.save()
+  g.beginPath()
+  g.rect(0, 0, W, H)
+  g.clip()
   g.font = `${ch}px ui-monospace, Menlo, Consolas, monospace`
-  drawSphere(g, x, y, R, spin, color, 1 - dust * dust * 0.6, ch, ch * 0.6, { ...opts, dense: e, dust })
+  drawSphere(g, x, y, R, spin, color, 1 - dust * dust * 0.45, ch, ch * 0.6, { ...opts, dense: e, dust, viewport: { w: W, h: H } })
+  g.restore()
 }
 // sinaliza a fase para o CSS (.home[data-zoom]) e para o campo de estrelas (warp)
 const setPhase = (el, phase) => {
@@ -80,8 +106,9 @@ const warp = (x, y, dur, dir) => dispatchEvent(new CustomEvent('planet-warp', { 
 // fim do zoom de entrada: revela a seção (fade + escala 1.04 → 1) e leva o foco ao título
 function reveal(el) {
   setPhase(el, 'reveal')
-  const title = document.getElementById('page-title')
-  title?.focus({ preventScroll: true })
+  requestAnimationFrame(() => {
+    if (el.closest('.home')?.dataset.zoom === 'reveal') document.getElementById('page-title')?.focus({ preventScroll: true })
+  })
   clearTimeout(el._revealTimer)
   el._revealTimer = setTimeout(() => { if (el.closest('.home')?.dataset.zoom === 'reveal') setPhase(el, null) }, 600)
 }
@@ -105,11 +132,12 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
     const g = canvas.getContext('2d') // sem canvas: só os links, em posição fixa
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
     let W = 0, H = 0, m = null, ch = 9, cw = 5.4, raf = 0, last = performance.now(), time = 0
-    let fg = '#ece7dc', accent = '#ff5269', red = '#ff2a4f'
+    let fg = '#ece7dc', accent = '#ff5269', red = '#ff2a4f', bg = '#000000'
     const colors = () => {
       const cs = getComputedStyle(canvas)
       fg = cs.getPropertyValue('--fg').trim() || fg
       accent = cs.getPropertyValue('--accent').trim() || accent
+      bg = cs.getPropertyValue('--bg').trim() || bg
       red = cs.getPropertyValue('--glitch-red').trim() || red // vermelho do site nos dois temas
     }
     const size = () => {
@@ -149,12 +177,12 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
           for (const p of ps) {
             if (p.i === z.i) continue
             const q = shift(p)
-            drawSphere(g, q.x, q.y, p.r * s, time * p.spin, fg, (0.55 + 0.45 * (p.depth + 1) / 2) * fade, ch, cw)
+            drawSphere(g, q.x, q.y, p.r * s, time * p.spin, fg, (0.55 + 0.45 * (p.depth + 1) / 2) * fade, ch, cw, PLANET_STYLES[BODIES[p.i].id])
           }
           const c = shift({ x: cx, y: cy })
           drawSphere(g, c.x, c.y, coreRadius(m) * s, time * 0.4, red, fade, ch, cw, { halo: true })
         }
-        drawZoomTarget(g, W, H, from, e, ch, accent, time * from.spin)
+        drawZoomTarget(g, W, H, from, e, ch, accent, time * from.spin, { ...PLANET_STYLES[BODIES[z.i].id], bg })
         g.globalAlpha = 1
         if (u >= 1) finishZoom()
         return
@@ -172,7 +200,7 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
         }
         g.globalAlpha = 1
         const back = ps.filter((p) => p.depth <= 0), front = ps.filter((p) => p.depth > 0)
-        const body = (p) => drawSphere(g, p.x, p.y, p.r * (hoverRef.current === p.i ? 1.2 : 1), time * p.spin, hoverRef.current === p.i ? accent : fg, 0.55 + 0.45 * (p.depth + 1) / 2, ch, cw)
+        const body = (p) => drawSphere(g, p.x, p.y, p.r * (hoverRef.current === p.i ? 1.2 : 1), time * p.spin, hoverRef.current === p.i ? accent : fg, 0.55 + 0.45 * (p.depth + 1) / 2, ch, cw, PLANET_STYLES[BODIES[p.i].id])
         back.forEach(body)
         drawSphere(g, cx, cy, coreRadius(m), time * 0.4, red, 1, ch, cw, { halo: true }) // globo central vermelho
         front.forEach(body)
@@ -191,7 +219,7 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
       const z = zoomRef.current
       zoomRef.current = null
       setZooming(false)
-      if (z.dir > 0) reveal(canvas)
+      if (z.dir > 0 && z.id) { onGo(z.id); reveal(canvas) }
       else setPhase(canvas, null)
     }
     canvas._finishZoom = () => { if (zoomRef.current) finishZoom() }
@@ -220,7 +248,7 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
 
   // voltar: a página se fecha e a câmera sai do planeta da seção, que volta à órbita
   const prevRoute = useRef(route)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const was = prevRoute.current
     prevRoute.current = route
     const z = zoomRef.current
@@ -241,19 +269,33 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
     }
   }, [open, route])
 
+  useEffect(() => {
+    const cancel = (event) => {
+      const z = zoomRef.current
+      if (event.key !== 'Escape' || openRef.current || z?.dir !== 1) return
+      event.preventDefault()
+      const now = performance.now()
+      const dur = ZOOM_DESKTOP * 0.85
+      zoomRef.current = { ...z, dir: -1, dur, t0: now - (1 - invEase(zoomProgress(z, now).e)) * dur }
+      setPhase(cv.current, 'out')
+    }
+    addEventListener('keydown', cancel, true)
+    return () => removeEventListener('keydown', cancel, true)
+  }, [])
+
   const enter = (e, i, id) => {
     if (modified(e)) return // Ctrl/Cmd+clique: nova aba, sem animação
     e.preventDefault()
     if (zoomRef.current) return // clique duplo: ignora
     const p = lastPs.current[i]
     if (!reducedMotion() && p) {
-      zoomRef.current = { i, dir: 1, t0: performance.now(), dur: ZOOM_DESKTOP }
+      onIntent?.(id)
+      zoomRef.current = { i, id, dir: 1, t0: performance.now(), dur: ZOOM_DESKTOP }
       setZooming(true)
       setPhase(cv.current, 'in')
       warp(p.x, p.y, ZOOM_DESKTOP, 1)
       cv.current?._kick?.()
-    }
-    onGo(id)
+    } else onGo(id)
   }
 
   return (
@@ -361,8 +403,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
         const radius = p.r * (active && !reduced ? 1.04 : 1)
         paintOne(el, p.box, (g) => {
           drawSphere(g, c, c, radius, p.phase + spinTime * p.spin, active ? accent : fg, 1, ch, cw, {
-            bands: p.bands,
-            tilt: p.tilt,
+            ...PLANET_STYLES[SECTIONS[p.i].id],
             symmetric: true,
           })
         })
@@ -407,7 +448,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
 
   useEffect(() => { rootRef.current?._kick?.() }, [open, hover, light])
 
-  // zoom curto (~0,7 s) numa camada por cima: o planeta tocado cresce e preenche a tela
+  // zoom curto numa camada por cima: o planeta tocado cresce e preenche a tela
   const runZoom = (z) => {
     const root = rootRef.current, c = zoomCv.current
     if (!root || !c) return
@@ -423,6 +464,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
     const accent = cs.getPropertyValue('--accent').trim() || '#ff5269'
     const m = stackMetrics(innerWidth)
     const p = m.planets[z.i]
+    const bg = cs.getPropertyValue('--bg').trim() || '#000000'
     warp(z.from.x, z.from.y, z.dur, z.dir)
     const frame = (now) => {
       if (zoomRef.current !== z) return
@@ -430,7 +472,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
       g.setTransform(dpr, 0, 0, dpr, 0, 0)
       g.clearRect(0, 0, W, H)
       g.textAlign = 'center'; g.textBaseline = 'middle'
-      drawZoomTarget(g, W, H, z.from, e, m.ch, accent, p.phase, { bands: p.bands, tilt: p.tilt, symmetric: true })
+      drawZoomTarget(g, W, H, z.from, e, m.ch, accent, p.phase, { ...PLANET_STYLES[SECTIONS[z.i].id], symmetric: true, bg })
       if (u < 1) { z.raf = requestAnimationFrame(frame); return }
       endZoom()
     }
@@ -443,7 +485,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
     zoomRef.current = null
     setZoomI(-1)
     zoomCv.current?.getContext('2d')?.clearRect(0, 0, zoomCv.current.width, zoomCv.current.height)
-    if (z.dir > 0) reveal(rootRef.current)
+    if (z.dir > 0 && z.id) { onGo(z.id); reveal(rootRef.current) }
     else setPhase(rootRef.current, null)
   }
   const fromCard = (i) => {
@@ -454,7 +496,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
     return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2, r: m.planets[i].r }
   }
   const prevRoute = useRef(route)
-  useEffect(() => {
+  useLayoutEffect(() => {
     const was = prevRoute.current
     prevRoute.current = route
     const z = zoomRef.current
@@ -470,13 +512,28 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
   }, [open, route]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => () => { if (zoomRef.current) cancelAnimationFrame(zoomRef.current.raf) }, [])
 
+  useEffect(() => {
+    const cancel = (event) => {
+      const z = zoomRef.current
+      if (event.key !== 'Escape' || openRef.current || z?.dir !== 1) return
+      event.preventDefault()
+      const now = performance.now()
+      cancelAnimationFrame(z.raf)
+      runZoom({ ...z, dir: -1, t0: now - (1 - invEase(zoomProgress(z, now).e)) * z.dur })
+    }
+    addEventListener('keydown', cancel, true)
+    return () => removeEventListener('keydown', cancel, true)
+  }, []) // usa o zoom ativo da ref
+
   const enter = (e, i, id) => {
     if (modified(e)) return
     e.preventDefault()
     if (zoomRef.current) return
     const from = !reducedMotion() && fromCard(i)
-    if (from) runZoom({ i, dir: 1, t0: performance.now(), dur: ZOOM_MOBILE, from })
-    onGo(id)
+    if (from) {
+      onIntent?.(id)
+      runZoom({ i, id, dir: 1, t0: performance.now(), dur: ZOOM_MOBILE, from })
+    } else onGo(id)
   }
 
   return (
