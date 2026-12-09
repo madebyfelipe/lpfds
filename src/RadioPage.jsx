@@ -64,7 +64,7 @@ export default function RadioPage({ open, light, portrait }) {
       <div className="item-details radio-page__main" ref={details} tabIndex={0} data-fade-bottom={fadeBottom || undefined}
         aria-label={t('Now playing')}>
         <p className="radio-page__kicker">
-          <span className="radio-page__live"><span className="radio__dot" aria-hidden="true" />{statusText}</span>
+          <span className="radio-page__live">{status === 'live' && <span className="radio__dot" aria-hidden="true" />}{statusText}</span>
           {polled && !st.offline && <span>{t('{n} listening', { n: st.listeners })}</span>}
           {startedAt && !st.offline && <span><span className="sr-only">{t('Elapsed')} </span>{clock(now - startedAt)}</span>}
         </p>
@@ -74,7 +74,6 @@ export default function RadioPage({ open, light, portrait }) {
         <div className="radio-page__controls">
           <button type="button" className="radio-page__play" aria-label={t(active ? 'Pause radio' : 'Play radio')} onClick={() => radioActions.toggle()}>
             <span className="radio-page__icon" aria-hidden="true" />
-            <span className="radio-page__play-text">{t(status === 'loading' ? 'Tuning in…' : active ? 'Pause' : status === 'error' ? 'Try again' : 'Listen live')}</span>
           </button>
           <button type="button" className="radio-page__like" aria-pressed={!!st.now?.liked} disabled={!st.now} onClick={like}
             aria-label={t(st.now?.liked ? 'Unlike this track ({n} likes)' : 'Like this track ({n} likes)', { n: likes })}>
@@ -105,10 +104,6 @@ export default function RadioPage({ open, light, portrait }) {
           ) : <p className="radio-page__quiet">{t('The list fills up as tracks play.')}</p>}
         </div>
 
-        <div className="radio-page__block radio-page__about">
-          <p>{t('Made by Felipe Radio, on air.')}</p>
-          <p>{t('One live stream, the same for everyone: whoever tunes in hears the same track at the same moment. Like the track that is playing and leave a note on the wall.')}</p>
-        </div>
         {portrait && wall}
       </div>
       {!portrait && <div className="radio-wall radio-page__wall">{wall}</div>}

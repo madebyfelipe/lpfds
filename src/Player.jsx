@@ -9,7 +9,7 @@ const RADIO_NAME = 'Rádio Made by Felipe'
 const RAMP = ' .:-=+*#%@'
 const NOISE = '.:-=+*#%@/\\|<>'
 const SPIN = '|/-\\'
-const VIZ_COLS = 12
+const VIZ_COLS = 8
 const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 function setMediaMetadata(title, artist) {
@@ -75,7 +75,8 @@ export default function Player({ onOpen, current }) {
   useEffect(() => {
     const el = titleText.current
     if (!el) return
-    if (reduced() || !title) { el.textContent = title; return }
+    if (!title) return
+    if (reduced()) { el.textContent = title; return }
     let raf
     const t0 = performance.now()
     const noise = () => NOISE[Math.floor(Math.random() * NOISE.length)]
@@ -149,22 +150,20 @@ export default function Player({ onOpen, current }) {
         <span ref={spinEl} className="radio__spin" aria-hidden="true" />
       </button>
       <div className="radio__info">
-        <span className="radio__head">
-          <span className="radio__live" role="status"><span className="radio__dot" aria-hidden="true" />{statusText}</span>
-          <a className="radio__name" href={href} aria-current={current ? 'page' : undefined} onClick={open}>{name}</a>
-        </span>
-        <a ref={titleBox} className="radio__title" href={href} title={title} onClick={open} tabIndex={title ? 0 : -1}
+        <a ref={titleBox} className="radio__title" href={href} title={title || name} onClick={open} aria-current={current ? 'page' : undefined} tabIndex={title ? 0 : -1}
           aria-label={title ? t('Open the radio page: {title}', { title }) : t('Open the radio page')}>
-          <span ref={titleText} className="radio__title-text" />
+          <span ref={titleText} className="radio__title-text">{title ? '' : name}</span>
           {marquee && <span className="radio__marquee" aria-hidden="true"><span>{title}&nbsp;&nbsp;///&nbsp;&nbsp;</span><span>{title}&nbsp;&nbsp;///&nbsp;&nbsp;</span></span>}
         </a>
         <span className="radio__meta" aria-live="polite">
           {message ? <span className="radio__message">{message}</span> : <>
+            {status === 'live' && <span className="radio__dot" aria-hidden="true" />}
             <span ref={vizEl} className="radio__viz" aria-hidden="true">{'.'.repeat(VIZ_COLS)}</span>
             <span ref={elapsedEl} className="radio__elapsed" aria-label={t('Elapsed')} />
             {polled && !radio.state.offline && <span className="radio__listeners">{t('{n} listening', { n: st.listeners })}</span>}
           </>}
         </span>
+        <span className="sr-only" role="status">{statusText}</span>
       </div>
       <button type="button" className="radio__like" aria-pressed={!!st.now?.liked} disabled={!st.now}
         aria-label={t(st.now?.liked ? 'Unlike this track ({n} likes)' : 'Like this track ({n} likes)', { n: likes })} onClick={like}>
