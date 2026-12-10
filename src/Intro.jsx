@@ -1,5 +1,6 @@
 ﻿import { useEffect, useRef, useState } from 'react'
 import { NAME } from './data'
+import { HAND_ALPHABET, HAND_DENSITY, HAND_GAP, HAND_HEIGHT, HAND_STEP } from './intro-hands-data'
 import { readLanguage, useLanguage } from './language.jsx'
 import './intro.css'
 
@@ -17,35 +18,6 @@ const ENTER_AT = 7.78
 const BLAST_S = 2.2
 const REDUCED_FADE_AT = 4.7
 const REDUCED_END_AT = 5
-const GAP = [667, 405]
-
-// Hand-drawn contours and relief planes after Michelangelo's The Creation of Adam.
-const HANDS = [
-  [
-    // Fingers behind the relaxed palm.
-    ['M 452 348 C 480 343 510 351 524 380 C 529 400 517 426 503 445 C 495 454 490 476 480 488 C 470 496 460 488 463 476 C 466 453 475 437 478 423 C 478 406 465 388 452 378 Z', [466, 392, 503, 410, 165, 49]],
-    ['M 482 344 C 513 334 550 346 565 372 C 576 390 568 418 569 435 C 574 451 584 471 575 482 C 568 492 556 484 553 470 C 550 454 539 449 535 432 C 530 410 531 397 520 386 L 487 377 Z', [532, 393, 566, 419, 190, 61]],
-    ['M 512 335 C 542 333 572 341 584 367 C 593 386 590 411 598 435 C 600 448 609 460 612 471 C 616 483 604 487 594 482 C 580 475 578 458 573 444 C 560 425 555 411 554 395 L 523 375 Z', [548, 375, 596, 434, 207, 65]],
-    // Forearm, palm, thumb and the extended index share one outer contour.
-    ['M 0 353 C 92 346 114 310 178 292 C 208 274 224 252 265 254 C 316 251 354 274 402 274 C 457 276 490 273 512 310 C 549 322 586 324 611 352 C 633 371 644 390 657 410 C 669 425 648 430 635 421 C 614 410 600 375 579 372 C 548 372 522 364 502 354 C 484 351 461 352 445 365 C 463 384 466 401 493 418 C 511 430 530 449 524 469 C 519 484 499 485 484 473 C 460 453 439 446 415 432 C 392 418 374 417 351 414 C 320 409 305 393 291 375 C 245 389 222 417 186 451 C 122 507 53 533 0 584 Z', [316, 260, 359, 430, 247, 74]],
-    ['M 115 330 C 178 302 212 278 254 270 C 301 261 307 303 339 325 C 370 350 395 342 420 323 C 447 304 466 303 498 310 C 533 319 585 329 606 352 C 572 345 546 349 515 339 C 475 320 451 333 427 356 C 401 389 370 402 336 382 C 307 365 290 335 258 334 C 211 335 186 384 143 391 Z', [290, 280, 306, 367, 251, 145], 0.54],
-    ['M 445 376 C 460 394 465 405 487 418 C 506 430 519 446 519 458 C 510 452 500 453 489 449 C 469 440 441 425 419 408 C 429 410 442 397 445 376 Z', [467, 403, 457, 443, 221, 106], 0.65],
-    ['M 611 368 C 629 382 640 403 653 414 C 646 423 638 417 630 408 C 622 396 615 379 611 368 Z', [625, 391, 643, 417, 230, 153], 0.69],
-  ],
-  [
-    // Curled little, ring and middle fingers beneath the thumb.
-    ['M 914 424 C 948 422 975 443 971 475 C 969 494 952 504 953 524 C 957 550 950 564 936 564 C 919 564 911 544 915 525 C 911 505 926 486 925 475 L 902 466 Z', [927, 475, 956, 533, 175, 81]],
-    ['M 869 429 C 892 425 923 440 928 462 C 926 480 912 496 901 508 C 889 521 897 544 882 565 C 872 581 853 573 854 559 C 852 535 857 516 863 500 C 867 483 864 468 853 461 Z', [873, 470, 899, 518, 195, 80]],
-    ['M 838 437 C 860 432 881 447 878 471 C 865 491 853 504 855 523 C 858 542 863 567 848 575 C 833 582 824 567 824 553 C 815 526 819 505 824 488 L 815 469 Z', [832, 477, 864, 530, 205, 90]],
-    // Forearm, palm and long index. The thumb crosses the folded fingers.
-    ['M 1400 209 C 1319 229 1276 258 1205 265 C 1150 265 1121 279 1081 286 C 1046 289 1028 304 994 307 C 960 308 937 323 909 334 C 882 344 854 349 834 356 C 810 361 793 356 774 358 C 752 363 735 367 714 376 C 700 382 679 383 676 396 C 671 412 693 413 708 410 C 734 406 753 398 776 397 C 801 400 821 401 837 401 C 848 404 856 414 866 419 C 853 432 830 441 809 457 C 795 467 802 485 820 489 C 839 493 858 481 874 472 L 915 445 C 928 450 939 462 955 472 C 978 485 1004 479 1024 468 C 1057 456 1062 437 1092 423 C 1111 415 1134 420 1175 428 C 1250 443 1329 425 1400 436 Z', [919, 329, 963, 477, 246, 72]],
-    ['M 896 365 C 918 327 960 319 992 320 C 1029 318 1064 297 1106 293 C 1170 287 1221 279 1280 258 L 1291 310 C 1223 330 1150 327 1100 349 C 1040 361 1023 390 974 400 C 945 404 920 385 896 365 Z', [1008, 321, 1047, 386, 251, 148], 0.61],
-    ['M 678 397 C 697 391 720 382 748 377 C 773 369 790 374 816 375 C 826 375 832 372 842 370 C 828 386 840 395 850 403 C 826 405 802 396 776 397 C 740 400 707 413 685 409 Z', [762, 371, 766, 404, 232, 102], 0.63],
-    ['M 862 369 C 876 374 875 388 896 395 C 909 398 918 395 930 390 C 926 410 905 410 891 416 C 876 427 856 438 841 449 C 825 455 821 466 805 467 C 821 448 852 432 866 417 C 854 400 846 383 862 369 Z', [881, 396, 905, 423, 112, 202], 0.53],
-    ['M 915 445 C 931 453 939 466 957 475 C 945 490 928 483 911 473 C 900 466 890 467 879 473 C 893 460 903 453 915 445 Z', [913, 458, 928, 480, 196, 87], 0.81],
-    ['M 805 466 C 816 463 829 457 843 453 C 847 459 847 466 842 473 C 828 484 814 486 805 474 Z', [817, 461, 834, 477, 229, 137], 0.73],
-  ],
-]
 
 const QUOTES = {
   pt: {
@@ -71,62 +43,48 @@ const smooth = (n) => {
 }
 const hash = (n) => ((Math.imul(n ^ (n >>> 16), 0x45d9f3b) >>> 0) % 8191) / 8191
 
-function makeHandGrid(cols, rows, span) {
-  const scale = 3
-  const mask = document.createElement('canvas')
-  mask.width = cols * scale
-  mask.height = rows * scale
-  const ctx = mask.getContext('2d', { willReadFrequently: true })
-  const left = GAP[0] - span / 2
-  ctx.scale(mask.width / span, mask.height / 420)
-  ctx.translate(-left, -198)
-
-  return HANDS.map((contours, hand) => {
-    ctx.clearRect(left, 198, span, 420)
-    ctx.save()
-    for (const [outline, [x1, y1, x2, y2, light, shade], opacity] of contours) {
-      const gradient = ctx.createLinearGradient(x1, y1, x2, y2)
-      gradient.addColorStop(0, `rgb(${light} ${light} ${light})`)
-      gradient.addColorStop(1, `rgb(${shade} ${shade} ${shade})`)
-      const path = new Path2D(outline)
-      ctx.globalAlpha = opacity ?? 1
-      ctx.globalCompositeOperation = opacity ? 'source-atop' : 'source-over'
-      ctx.fillStyle = gradient
-      ctx.fill(path)
-    }
-    ctx.restore()
-
-    // Sample the relief at the glyph grid, as with the planets' luminance ramp.
-    const pixels = ctx.getImageData(0, 0, mask.width, mask.height).data
-    const cells = []
-    for (let y = 0; y < rows; y++) {
-      for (let x = 0; x < cols; x++) {
-        let shade = 0, coverage = 0
-        for (let dy = 0; dy < scale; dy++) {
-          for (let dx = 0; dx < scale; dx++) {
-            const i = ((y * scale + dy) * mask.width + x * scale + dx) * 4
-            const alpha = pixels[i + 3] / 255
-            shade += pixels[i] * alpha
-            coverage += alpha
-          }
+// Supersample the baked relief so a small glyph still picks up narrow fingertips.
+function makeHandGrid(cols, rows, compact, light) {
+  const span = compact ? 770 : 1570
+  const left = HAND_GAP[0] - span / 2
+  const samples = [0.25, 0.75]
+  const minimumLevel = compact ? 4 : 3
+  const hands = [[], []]
+  for (let y = 0; y < rows; y++) {
+    for (let x = 0; x < cols; x++) {
+      const edge = Math.min(x + 0.5, cols - x - 0.5) / cols
+      const fade = smooth((edge - 0.02) / (compact ? 0.21 : 0.16))
+      if (!fade) continue
+      let coverage = 0
+      let shade = 0
+      for (const dy of samples) {
+        const row = HAND_DENSITY[Math.floor((y + dy) / rows * HAND_HEIGHT / HAND_STEP)]
+        for (const dx of samples) {
+          const sourceX = Math.floor((left + (x + dx) / cols * span) / HAND_STEP)
+          const value = HAND_ALPHABET.indexOf(row.charAt(sourceX) || ' ')
+          if (value < 0) continue
+          const alpha = (value >>> 3) / 7
+          coverage += alpha
+          shade += ((value & 7) / 7) * alpha
         }
-        if (coverage < 0.5) continue
-        const i = x + y * cols + hand * 1031
-        const grain = hash(i * 283 + 13)
-        const edge = Math.min(x, cols - 1 - x) / cols
-        cells.push({
-          x, y,
-          level: 2 + (RAMP.length - 3) * clamp01(shade / (255 * coverage) + (grain - 0.5) * 0.16),
-          alpha: Math.min(1, coverage / 5) * smooth(edge / 0.10),
-          grain,
-          delay: 0.11 + hash(i * 397 + 23) * 1.18,
-          driftX: (hash(i * 487 + 11) - 0.5) * 0.31,
-          driftY: (hash(i * 593 + 31) - 0.5) * 0.78,
-        })
       }
+      if (coverage < 0.24) continue
+      const tone = shade / coverage
+      const i = x + y * cols
+      const grain = hash(i * 283 + 13)
+      const relief = (light ? 1 - tone : tone) + (grain - 0.5) * 0.27
+      const hand = x + 0.5 < cols / 2 ? 0 : 1
+      hands[hand].push({
+        x, y, grain,
+        level: minimumLevel + (RAMP.length - 1 - minimumLevel) * clamp01(relief),
+        alpha: fade * Math.min(1, coverage / 2.75),
+        delay: 0.11 + hash(i * 397 + 23) * 1.18,
+        driftX: (hash(i * 487 + 11) - 0.5) * 0.26,
+        driftY: (hash(i * 593 + 31) - 0.5) * 0.66,
+      })
     }
-    return cells
-  })
+  }
+  return hands
 }
 
 function makeNameGrid(W, H, cw, ch) {
@@ -184,7 +142,8 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
     let reduced = motion.matches
     let W, H, dpr, paper, ink, accent, red
-    let art, hands, engravings, waveGrid, gapX, gapY, cellW, cellH, atlas, tile, handSize, handWeight
+    let art, hands, engravings, waveGrid, gapX, gapY, reachDistance, cellW, cellH, atlas, tile, handSize, handWeight
+    let sparkHalo
     let nameSize, nameCell, nameRows
     let phase = 'idle', elapsed = 0, last = null, raf = 0, active = true
     let blast = [], quoteDust = [], pointer = null
@@ -211,7 +170,8 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
         }
       }
       quoteDust = []
-      dpr = Math.min(W <= 640 ? 2 : 2.5, devicePixelRatio || 1)
+      const compact = W <= 640
+      dpr = Math.min(compact ? 2 : 2.5, devicePixelRatio || 1)
       canvas.width = Math.round(W * dpr)
       canvas.height = Math.round(H * dpr)
       ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0)
@@ -227,25 +187,32 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
         nameRows = makeNameGrid(W, H, nameCell, nameSize)
       }
       art = artRef.current.getBoundingClientRect()
-      handSize = Math.max(5, art.width / (W <= 640 ? 72 : 113))
-      handWeight = W <= 640 ? 600 : 400
+      handSize = Math.max(4.5, art.width / (compact ? 82 : 150))
+      handWeight = compact ? 600 : 500
       ctx.font = `${handWeight} ${handSize}px ${MONO}`
       const cols = Math.max(1, Math.floor(art.width / ctx.measureText('M').width))
-      const rows = Math.max(1, Math.floor(art.height / handSize))
+      const rows = Math.max(1, Math.floor(art.height / (handSize * (compact ? 0.78 : 0.90))))
       cellW = art.width / cols
       cellH = art.height / rows
       gapX = art.left + art.width / 2
-      gapY = art.top + art.height * (GAP[1] - 198) / 420
-      hands = makeHandGrid(cols, rows, W <= 640 ? 960 : 1190)
+      gapY = art.top + art.height * HAND_GAP[1] / HAND_HEIGHT
+      reachDistance = Math.min(48, art.width * 0.038)
+      hands = makeHandGrid(cols, rows, compact, light)
       engravings = hands.map((cells, hand) => makeEngraving(cells, hand, cols))
+      const haloRadius = Math.max(42, art.width * 0.078)
+      sparkHalo = ctx.createRadialGradient(gapX, gapY, 0, gapX, gapY, haloRadius)
+      sparkHalo.addColorStop(0, red)
+      sparkHalo.addColorStop(0.24, `${red}9e`)
+      sparkHalo.addColorStop(1, `${red}00`)
       waveGrid = []
-      for (let y = 1; y < rows; y += 2) {
+      for (let y = 1; y < rows; y += 3) {
         for (let x = 1; x < cols; x += 2) {
           const seed = hash((x + y * cols) * 733 + 19)
-          if (seed > 0.33) continue
-          const px = art.left + (x + 0.5) * cellW
-          const py = art.top + (y + 0.5) * cellH
-          waveGrid.push([px, py, Math.hypot(px - gapX, py - gapY), seed])
+          if (seed > 0.52) continue
+          const px = art.left + (x + hash(x * 31 + y * 71)) * cellW
+          const py = art.top + (y + hash(y * 47 + x * 59)) * cellH
+          const edge = Math.min(x / cols, 1 - x / cols, y / rows, 1 - y / rows)
+          waveGrid.push([px, py, Math.hypot(px - gapX, py - gapY), seed, smooth(edge / 0.14)])
         }
       }
 
@@ -300,9 +267,9 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
       }
     }
 
-    function glyph(level, x, y, color, alpha) {
+    function glyph(level, x, y, color, alpha, scale = 1) {
       if (alpha <= 0.01) return
-      const size = tile / dpr
+      const size = tile / dpr * scale
       ctx.globalAlpha = alpha
       ctx.drawImage(atlas, level * tile, color * tile, tile, tile, x - size / 2, y - size / 2, size, size)
     }
@@ -338,25 +305,20 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
     function drawHands(t) {
       const reach = 1 - smooth((t - REACH_START) / (SPARK_AT - REACH_START - 0.03))
       const later = t - SPARK_AT
-      const wave = later * art.width * 0.46
-      const waveWidth = Math.max(12, art.width * 0.045)
-      const resonance = later < 0 ? 0 : Math.sin(Math.PI * smooth(later / 1.55))
+      const resonance = smooth(later / 0.13) * (1 - smooth((later - 0.35) / 1.27))
       const breath = (1 + Math.sin(t * 1.8)) * 0.5
       const dissolve = smooth((t - DISSOLVE_AT) / (ENTER_AT - DISSOLVE_AT))
       ctx.save()
-      ctx.beginPath()
-      ctx.rect(art.left, art.top, art.width, art.height)
-      ctx.clip()
       function drawLayer(layer, x, alpha) {
         ctx.globalAlpha = alpha * (1 - dissolve)
         ctx.drawImage(layer, x, art.top, layer.width / dpr, layer.height / dpr)
       }
       engravings.forEach((hand, h) => {
         const direction = h === 0 ? -1 : 1
-        const shift = direction * art.width * 0.049 * reach
+        const shift = direction * reachDistance * reach
         const x = hand.x + shift
         if (t < FORM_END) {
-          hand.groups.forEach((layer, i) => drawLayer(layer, x, smooth((t - 0.9 - i * 0.28) / 1.05)))
+          hand.groups.forEach((layer, i) => drawLayer(layer, x, smooth((t - 0.57 - i * 0.26) / 0.98)))
           const cells = hands[h]
           for (let i = 0; i < cells.length; i += 4) {
             const cell = cells[i]
@@ -368,31 +330,36 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
             glyph(1 + Math.floor(cell.grain * 6), px, py, 0, alpha)
           }
         } else {
-          const glow = resonance * 0.82
-          drawLayer(hand.neutral, x, (1 - 0.24 * breath) * (1 - glow))
-          drawLayer(hand.dense, x, 0.38 * breath * (1 - glow))
+          const glow = resonance * 0.85
+          drawLayer(hand.neutral, x, (1 - 0.13 * breath) * (1 - glow))
+          drawLayer(hand.dense, x, 0.30 * breath * (1 - glow))
           if (glow > 0.01) drawLayer(hand.pulse, x, glow)
         }
       })
 
-      if (later >= 0 && later < 1.38) {
-        ctx.save()
-        ctx.beginPath()
-        ctx.arc(gapX, gapY, wave + waveWidth, 0, Math.PI * 2)
-        ctx.arc(gapX, gapY, Math.max(0, wave - waveWidth), 0, Math.PI * 2)
-        ctx.clip('evenodd')
-        engravings.forEach((hand) => drawLayer(hand.pulse, hand.x, 0.85 * (1 - later / 1.45)))
-        ctx.restore()
-        for (const [x, y, distance, seed] of waveGrid) {
-          const crest = smooth(1 - Math.abs(distance - wave) / (waveWidth * (1 + seed * 2)))
-          glyph(2 + Math.floor(seed * 18), x, y, seed < 0.19 ? 1 : 2, crest * (1 - smooth((later - 0.61) / 0.77)) * 0.86)
+      if (later >= 0 && later < 1.55) {
+        const wave = later * art.height * 0.79
+        const waveWidth = Math.max(14, art.width * 0.043)
+        const waveFade = 1 - smooth((later - 0.70) / 0.85)
+        for (const [x, y, distance, seed, edge] of waveGrid) {
+          const crest = smooth(1 - Math.abs(distance - wave) / waveWidth)
+          const wake = smooth(1 - Math.abs(distance - wave * 0.47) / (waveWidth * 0.60))
+          const alpha = Math.max(crest, wake * 0.68) * edge * waveFade
+          glyph(2 + Math.floor(seed * 13), x, y, 1, alpha, 1.35 + seed)
         }
+        const core = 1 - smooth((later - 0.76) / 0.72)
+        ctx.globalAlpha = core * (light ? 0.28 : 0.49)
+        ctx.fillStyle = sparkHalo
+        ctx.fillRect(art.left, art.top, art.width, art.height)
         ctx.textAlign = 'center'
         ctx.textBaseline = 'middle'
         ctx.fillStyle = red
-        ctx.font = `${handWeight} ${handSize * (1.45 + 1.25 * Math.exp(-later * 7))}px ${MONO}`
-        ctx.globalAlpha = 1 - smooth((later - 0.62) / 0.76)
-        ctx.fillText(later < 0.19 ? '*' : '+', gapX, gapY)
+        const size = Math.max(34, handSize * 5.2) * (1 + 0.60 * Math.exp(-later * 5))
+        ctx.font = `700 ${size}px ${MONO}`
+        ctx.globalAlpha = core
+        ctx.fillText('+', gapX, gapY)
+        ctx.font = `700 ${size * 0.72}px ${MONO}`
+        ctx.fillText('x', gapX, gapY)
       }
       ctx.restore()
     }
@@ -442,9 +409,9 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
       const diag = Math.hypot(W, H)
       const reach = 1 - smooth((elapsed - REACH_START) / (SPARK_AT - REACH_START - 0.03))
       const max = W <= 640 ? 900 : 2400
-      const step = Math.ceil((hands[0].length + hands[1].length) / max)
-      blast = hands.flatMap((cells, h) => cells.filter((_, i) => i % step === 0).map((cell) => {
-        const x = art.left + (cell.x + 0.5) * cellW + (h === 0 ? -1 : 1) * art.width * 0.049 * reach
+      const step = Math.max(1, Math.ceil((hands[0].length + hands[1].length) / max))
+      blast = hands.flatMap((cells, h) => cells.filter((cell, i) => cell.alpha > 0.2 && i % step === 0).map((cell) => {
+        const x = art.left + (cell.x + 0.5) * cellW + (h === 0 ? -1 : 1) * reachDistance * reach
         const y = art.top + (cell.y + 0.5) * cellH
         const distance = Math.hypot(x - ex, y - ey)
         const angle = Math.atan2(y - ey, x - ex) + (cell.grain - 0.5) * 0.5

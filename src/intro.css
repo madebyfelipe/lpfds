@@ -36,8 +36,8 @@
 }
 
 .name-intro__art {
-  width: min(100%, 1180px, 194dvh);
-  aspect-ratio: 2.83;
+  width: min(100%, 1320px, var(--intro-art-cap, 194dvh));
+  aspect-ratio: 3.16;
 }
 
 .name-intro__quote {
@@ -134,7 +134,8 @@
 
 @media (max-width: 640px) {
   .name-intro__art {
-    aspect-ratio: 2.28;
+    width: min(100%, 80dvh);
+    aspect-ratio: 1.8;
   }
 
   .name-intro__blockquote {
@@ -144,11 +145,11 @@
 
 @media (max-height: 500px) {
   .name-intro__art {
-    width: min(100%, 128dvh);
+    --intro-art-cap: 128dvh;
   }
 
   .name-intro__stage {
-    padding-block: 14px 60px;
+    padding-block: 14px 68px;
   }
 
   .name-intro__blockquote {

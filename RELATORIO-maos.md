@@ -1,25 +1,23 @@
-﻿# Relatório da intro de mãos ASCII
+# Relatório da intro de mãos ASCII · rodada 2
 
-Prévia local em [localhost:3411](http://localhost:3411/). As capturas usam [tema escuro em inglês](http://localhost:3411/?theme=dark&lang=en) no desktop e [tema claro em português](http://localhost:3411/?theme=light&lang=pt) no celular. O servidor Vite permanece em execução.
+Prévia no Vite em [localhost:3411](http://localhost:3411/). As capturas usam [tema escuro em inglês](http://localhost:3411/?theme=dark&lang=en) no desktop e [tema claro em português](http://localhost:3411/?theme=light&lang=pt) no celular.
 
-## O que mudou
+## Arte e animação
 
-- `src/Intro.jsx` desenha as mãos em contornos e planos de relevo pintados à mão. O canvas amostra esse relevo com a mesma família monoespaçada e a mesma rampa de densidade dos planetas. A animação usa apenas glifos visíveis, sem arquivo de imagem.
-- A poeira converge para as mãos, a densidade respira e os indicadores se aproximam. Aos 4,08 s, uma centelha no vão lança uma onda radial de caracteres vermelhos. A citação começa a decodificar aos 4,24 s e permanece visível até a dissolução aos 7,40 s. A explosão final dura 2,2 s.
-- O canvas ajusta a resolução ao DPR e recalcula a arte ao redimensionar. O relógio pausa enquanto a aba está oculta. O modo de movimento reduzido mostra as mãos estáticas e a citação completa. Os controles localizados e o evento `intro-enter` seguem disponíveis.
-- `src/intro.css` reserva espaço para a frase abaixo da arte e organiza o foco e os alvos de toque dos controles do intro.
+- Tracei a silhueta no recorte colorido de *A Criação de Adão* e amostrei a luminância e as bordas internas da versão em preto e branco em blocos de 5 px. A grade resultante está em `src/intro-hands-data.js` e ocupa 3,7 kB em gzip. Os PNGs de referência ficam fora do bundle.
+- A grade mantém o punho de Adão dobrado e os dedos pendentes. Na mão de Deus, o indicador estendido se separa do polegar cruzado e dos dedos recolhidos. Os antebraços se dissolvem nas laterais durante a aproximação. No celular, o enquadramento mais próximo e os glifos mais densos destacam os dedos.
+- Aos 4,08 s, um núcleo maior no vão lança duas frentes radiais de glifos e colore brevemente as duas mãos em `#ff2a4f` no tema escuro e `#d80f2a` no claro. A citação aparece em uma área abaixo da arte e está completa por volta de 4,97 s. A entrada do site começa com `intro-enter` aos 7,78 s, junto da transição final de 2,2 s.
+- O modo de movimento reduzido mostra as mãos estáticas e a citação completa. A introdução pode ser pulada pelos controles existentes.
 
 ## Verificação
 
-- `npm run build` passou. O Vite emitiu um aviso de tamanho do chunk 3D `Scene`.
-- Inspecionei os seis PNGs abaixo. Em ambos os tamanhos, os dedos ficam separados e a arte, a citação e o botão ocupam áreas distintas.
-- O Playwright com Chrome headless verificou a saída automática, teclado, toque, pulo, pausa e retomada com evento de visibilidade simulado, resize durante a sequência e o fallback estático. Confirmei a emissão única de `intro-enter` e inspecionei o voo dos cards na [home clássica](http://localhost:3411/?home=a).
-- As amostras da sequência em tempo real ficaram com percentil 95 de 12,0 ms entre callbacks de animação no desktop e 12,2 ms na emulação móvel. A medição cobre o Chrome local. Dispositivos físicos, Safari e Firefox ficaram fora da verificação.
+- `npm run build` passou com o aviso de tamanho do chunk 3D `Scene`.
+- Inspecionei os seis quadros nos tamanhos finais e revi a sequência normal e a de movimento reduzido no Chrome. O Playwright verificou a área da citação, inclusive em telas baixas, a cor nos dois temas, teclado, toque, pausa com a aba oculta, redimensionamento e emissão única de `intro-enter`.
 
-| Momento | Desktop · 1440 × 900 | Mobile · 390 × 844 |
+| Momento | Desktop · 1440 × 900 | Celular · 390 × 844 |
 | --- | --- | --- |
-| Formação · 1,54 s | [PNG](shots/maos/desktop-formando.png) | [PNG](shots/maos/mobile-formando.png) |
-| Dedos próximos · 3,87 s | [PNG](shots/maos/desktop-dedos-proximos.png) | [PNG](shots/maos/mobile-dedos-proximos.png) |
-| Centelha e frase · 5,00 s | [PNG](shots/maos/desktop-centelha-frase.png) | [PNG](shots/maos/mobile-centelha-frase.png) |
+| Formação · ~1,54 s | [PNG](shots/maos2/desktop-formando.png) | [PNG](shots/maos2/mobile-formando.png) |
+| Dedos próximos · ~3,87 s | [PNG](shots/maos2/desktop-dedos-proximos.png) | [PNG](shots/maos2/mobile-dedos-proximos.png) |
+| Centelha e citação · ~5,00 s | [PNG](shots/maos2/desktop-centelha-frase.png) | [PNG](shots/maos2/mobile-centelha-frase.png) |
 
-Os PNGs ficam em `shots/maos/`, diretório local ignorado pelo Git. O progresso está em `PROGRESSO-maos.md` e o marcador de conclusão em `maos.fim`.
+As capturas estão em `shots/maos2/`, diretório local ignorado pelo Git.
