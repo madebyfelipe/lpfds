@@ -23,3 +23,18 @@ Prévia no Vite da porta 3411. As capturas foram feitas no Firefox, em inglês n
 | Citação completa · 6,30 s | [PNG](shots/maos3/desktop-frase.png) | [PNG](shots/maos3/mobile-frase.png) |
 
 As capturas ficam em `shots/maos3/`, diretório local ignorado pelo Git.
+
+## Rodada 4 · glitch em blocos
+
+- Entre 0,70 s e 1,80 s após a entrada, o nome se parte em placas horizontais e blocos quadrados, com deslocamentos laterais, duplicação de fragmentos, inversões de luminância e saltos de fatias de largura inteira. Uma semente fixa mantém a ordem dos cortes. Alguns quadros ficam retidos por alguns ciclos do relógio de 60 Hz. Os mesmos blocos passam a mostrar trechos deslocados das mãos e encaixam a imagem em cortes secos.
+- Em movimento reduzido, o nome dá lugar às mãos estáticas em um único corte. A citação segue o modo estático da rodada 3.
+- `npm run build` passou com o aviso existente de tamanho do chunk `Scene`. No Chrome, os 66 instantes da transição passaram na verificação de canais RGB nos dois tamanhos. Os oito PNGs inspecionados têm zero pixels saturados. A comparação com a rodada 3 confirmou igualdade pixel a pixel no nome resolvido e em seis momentos após a transição, incluindo a centelha e a citação.
+
+| Momento | Desktop escuro · 1440 × 900 | Celular claro · 390 × 844 |
+| --- | --- | --- |
+| Fragmentação · 0,86 s | [PNG](shots/maos4/desktop-fragmentacao.png) | [PNG](shots/maos4/mobile-fragmentacao.png) |
+| Salto horizontal · 1,16 s | [PNG](shots/maos4/desktop-corte.png) | [PNG](shots/maos4/mobile-corte.png) |
+| Mãos em blocos · 1,42 s | [PNG](shots/maos4/desktop-maos-em-blocos.png) | [PNG](shots/maos4/mobile-maos-em-blocos.png) |
+| Encaixe · 1,62 s | [PNG](shots/maos4/desktop-encaixe.png) | [PNG](shots/maos4/mobile-encaixe.png) |
+
+As capturas ficam em `shots/maos4/`, diretório local ignorado pelo Git.

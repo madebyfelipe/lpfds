@@ -184,6 +184,10 @@
   pointer-events: auto;
 }
 
+.name-intro--handoff .name-intro__skip {
+  filter: grayscale(1);
+}
+
 .name-intro__skip:is(:hover, :focus-visible) {
   opacity: 1;
   color: var(--accent);

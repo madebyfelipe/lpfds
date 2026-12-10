@@ -133,7 +133,7 @@ export function makeHands(host, W, H, dpr, light, columnGlyphs) {
       wrapper.append(pulse.canvas)
       return [{ canvas: pulse.canvas, distance: band * bandWidth, opacity: 0 }]
     })
-    return { ux, uy, side, length, wrapper, pulses, streams, sample }
+    return { ux, uy, side, length, x0, y0, base: mono.canvas, wrapper, pulses, streams, sample }
   })
 
   const overlay = document.createElement('canvas')
@@ -176,7 +176,7 @@ export function makeHands(host, W, H, dpr, light, columnGlyphs) {
     ctx.fillText(char, x, y)
   }
 
-  return (time, fade, reduced) => {
+  return (time, fade, reduced, target) => {
     if (time < ENTER_FROM_CORNER) return
     const t = time - ENTER_FROM_CORNER
     const later = time - CONTACT_AT
@@ -189,18 +189,30 @@ export function makeHands(host, W, H, dpr, light, columnGlyphs) {
     const tick = Math.floor(time * 22)
     const sparkActive = !reduced && later >= 0 && later < 1.6
 
-    host.style.visibility = 'visible'
-    host.style.opacity = fade
-    host.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`
-    ctx.clearRect(0, 0, W, H)
+    if (target) {
+      target.save()
+      target.translate(gapX + panX, gapY + panY)
+      target.scale(zoom, zoom)
+      target.translate(-gapX, -gapY)
+      target.globalAlpha = (0.9 + 0.10 * breath) * fade
+    } else {
+      host.style.visibility = 'visible'
+      host.style.opacity = fade
+      host.style.transform = `translate3d(${panX}px, ${panY}px, 0) scale(${zoom})`
+      ctx.clearRect(0, 0, W, H)
+    }
 
     for (const hand of hands) {
-      const { ux, uy, side, length, wrapper, pulses, streams, sample } = hand
+      const { ux, uy, side, length, x0, y0, base, wrapper, pulses, streams, sample } = hand
       const tremble = reduced ? 0 : Math.sin(t * 32 + side * 1.5) * Math.sin(close * Math.PI)
       const slide = reduced ? 0 : length * (1.04 * entrance + 0.082 * (1 - close)) + tremble * 1.9
       const recoil = sparkActive ? Math.sin(later * 25) * Math.exp(-later * 8) * 5.5 : 0
       const dx = (slide + recoil) * ux - tremble * uy
       const dy = (slide + recoil) * uy + tremble * ux
+      if (target) {
+        target.drawImage(base, x0 + dx, y0 + dy, base.width / dpr, base.height / dpr)
+        continue
+      }
       wrapper.style.opacity = 0.9 + 0.10 * breath
       wrapper.style.transform = `translate3d(${dx}px, ${dy}px, 0)`
       if (reduced) continue
@@ -234,6 +246,10 @@ export function makeHands(host, W, H, dpr, light, columnGlyphs) {
       }
     }
 
+    if (target) {
+      target.restore()
+      return
+    }
     if (sparkActive) {
       const flash = Math.exp(-later * 11)
       ctx.globalAlpha = flash * 0.61 + Math.exp(-later * 3.7) * 0.22

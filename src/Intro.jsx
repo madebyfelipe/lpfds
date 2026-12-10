@@ -21,9 +21,11 @@ const LINES = [['FEL', 0], ['IPE', 0.9], ['SIL', 0.35], ['VA', 1.4]]
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace'
 
 // Marcos da sequência em segundos após o primeiro clique/Enter.
-const T_INVADE_END = 0.70
-const T_INVADE_TAPER = 0.50
-const T_INVADE_TAIL = 1.80
+const T_HANDOFF_START = 0.70
+const T_HANDOFF_END = 1.80
+// Quadros a 60 Hz. Os intervalos maiores seguram a imagem como um frame corrompido.
+const HANDOFF_FRAMES = [0, 3, 7, 9, 13, 14, 17, 21, 26, 27, 29, 34, 37, 42, 46, 49, 54, 58, 62]
+const HANDOFF_SLICES = { 9: [0.52, 0.15], 27: [0.24, -0.19], 42: [0.92, 0.15], 54: [0.08, -0.14] }
 const T_SKIP_SHOW = 0.60
 const T_QUOTE_START = CONTACT_AT + 0.16
 const T_QUOTE_DECODE_END = 4.87
@@ -98,14 +100,14 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
 
   useEffect(() => {
     const canvas = cv.current
+    const root = rootRef.current
     const handsHost = handsRef.current
     const ctx = canvas.getContext('2d')
     const style = getComputedStyle(canvas)
     const paper = style.getPropertyValue('--bg').trim() || (light ? '#f5f2ed' : '#000')
     const ink = style.getPropertyValue('--fg').trim() || (light ? '#211b1b' : '#ece7dc')
     const accent = style.getPropertyValue('--accent').trim() || (light ? '#bc0319' : '#ff5269')
-    const glitchRed = light ? '#d80f2a' : '#ff2a4f'
-    const glitchCyan = light ? '#009eb3' : '#1ef2ff'
+    const blockPaper = light ? '#d8d8d8' : '#242424'
     const spark = light ? accent : ink
     const reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     setReducedMode(reduced)
@@ -118,24 +120,40 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
     let band = { next: 3.75, until: 0 }
     let seq = null
     let blast = null // { at, sparks }
-    let bufs = null // { main, red, cyan }
+    let handoff = null
 
-    const buildNameBuffers = () => {
-      const make = (color) => {
+    const buildHandoff = () => {
+      const makeFrame = () => {
         const c = document.createElement('canvas')
-        c.width = Math.max(1, Math.round(W * dpr))
-        c.height = Math.max(1, Math.round(H * dpr))
+        c.width = canvas.width
+        c.height = canvas.height
         const g = c.getContext('2d')
         g.setTransform(dpr, 0, 0, dpr, 0, 0)
-        g.fillStyle = color
-        g.font = `${ch}px ${MONO}`
-        g.textBaseline = 'top'
-        for (let y = 0; y < rows; y++) {
-          if (grid[y] && grid[y].trim()) g.fillText(grid[y], 0, y * ch)
-        }
-        return c
+        return g
       }
-      bufs = { main: make(ink), red: make(glitchRed), cyan: make(glitchCyan) }
+      const name = makeFrame()
+      name.fillStyle = ink
+      name.font = `${ch}px ${MONO}`
+      name.textBaseline = 'top'
+      for (let y = 0; y < rows; y++) name.fillText(grid[y], 0, y * ch)
+
+      const { width, height } = canvas
+      const tiles = []
+      for (let y = 0, row = 0; y < height; row++) {
+        const seed = row * 113
+        const h = Math.min(height - y, Math.max(1, Math.round(height * (0.027 + hash(seed) * 0.085))))
+        const square = Math.min(Math.round(h * (0.8 + hash(seed + 1) * 0.55)), Math.floor(width / 3))
+        const split = Math.round((width - square) * (0.12 + hash(seed + 2) * 0.76))
+        for (const [x, w] of [[0, split], [split, square], [split + square, width - split - square]]) {
+          if (w === 0) continue
+          const id = tiles.length + 1
+          const reveal = 20 + Math.floor(hash(id * 61) * 28)
+          const snap = reveal + 6 + Math.floor(hash(id * 149) * 9)
+          tiles.push({ x, y, w, h, id, reveal, snap, square: x === split })
+        }
+        y += h
+      }
+      handoff = { name: name.canvas, hands: makeFrame(), tiles, frame: -1 }
     }
 
     const build = () => {
@@ -202,9 +220,8 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
       }
       if (seq) {
         handScene = makeHands(handsHost, W, H, dpr, light, COL_GLYPHS)
-        if (!seq.reduced) buildNameBuffers()
+        if (handoff) buildHandoff()
         seq.staticDrawn = false
-        seq.invasionCleared = true
       }
     }
 
@@ -216,115 +233,54 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
       return h < 550 ? NOISE[(h * 7) % NOISE.length] : ' '
     }
 
-    const glyphLine = (x, y, x2, y2, glyph = '-', size = 10) => {
-      const dx = x2 - x, dy = y2 - y
-      const step = Math.abs(dx) >= Math.abs(dy) ? size * 0.62 : size * 0.88
-      const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / step))
-      ctx.save()
-      ctx.font = `${size}px ${MONO}`
-      ctx.textAlign = 'center'
-      ctx.textBaseline = 'middle'
-      if (Math.abs(dy) < 0.1 && n > 1) {
-        ctx.fillText(glyph.repeat(n), (x + x2) / 2, y)
-      } else {
-        for (let i = 0; i <= n; i++) ctx.fillText(glyph, x + dx * i / n, y + dy * i / n)
-      }
-      ctx.restore()
-    }
+    const drawHandoff = (r) => {
+      const frame = HANDOFF_FRAMES.findLast((f) => f <= (r - T_HANDOFF_START) * 60)
+      if (frame === handoff.frame) return
+      if (handoff.frame < 0) root.classList.add('name-intro--handoff')
+      handoff.frame = frame
 
-    const drawScanlines = (alpha) => {
-      ctx.save()
-      ctx.globalAlpha *= alpha
-      ctx.fillStyle = ink
-      for (let y = 8; y < H; y += 14) glyphLine(0, y, W, y, '.', 9)
-      ctx.restore()
-    }
-
-    const drawInvasionName = (r, nameAlpha, intensity) => {
-      if (!bufs || nameAlpha <= 0.01) return
-      const mobile = W <= 640
-      const tick = Math.floor(r * 28)
-      if (tick !== seq.glitchTick) {
-        seq.glitchTick = tick
-        const count = mobile ? 7 : 12
-        seq.strips = Array.from({ length: count }, (_, idx) => {
-          const h1 = hash(tick * 131 + idx * 17)
-          const h2 = hash(tick * 257 + idx * 31)
-          const h3 = hash(tick * 389 + idx * 53)
-          return {
-            y: Math.floor(h1 * H),
-            h: Math.max(4, Math.floor((mobile ? 6 : 8) + h2 * (mobile ? 28 : 44))),
-            dx: (h3 - 0.5) * 2 * (mobile ? 34 : 74) * intensity,
-          }
-        })
+      const { name, hands, tiles } = handoff
+      const { width, height } = canvas
+      if (frame >= 21) {
+        hands.clearRect(0, 0, width / dpr, height / dpr)
+        // Os primeiros blocos já trazem um pedaço da imagem vindoura.
+        handScene(Math.max(1.68, T_HANDOFF_START + frame / 60), 1, false, hands)
       }
 
-      const shakeAmp = (mobile ? 4.5 : 8) * intensity
-      const shakeX = (hash(tick * 71 + 1) - 0.5) * 2 * shakeAmp
-      const shakeY = (hash(tick * 97 + 2) - 0.5) * 2 * shakeAmp * 0.65
-      const rgbX = ((mobile ? 4.5 : 8) + hash(tick * 43 + 5) * (mobile ? 8 : 16)) * intensity
-      const rgbY = (hash(tick * 61 + 9) - 0.5) * 4 * intensity
-
       ctx.save()
-      ctx.translate(shakeX, shakeY)
-
-      // Separação RGB (vermelho/ciano)
-      ctx.globalCompositeOperation = light ? 'multiply' : 'screen'
-      ctx.globalAlpha = nameAlpha * Math.min(0.88, 0.35 + 0.55 * intensity)
-      ctx.drawImage(bufs.red, -rgbX, -rgbY, W, H)
-      ctx.drawImage(bufs.cyan, rgbX, rgbY, W, H)
-      ctx.globalCompositeOperation = 'source-over'
-      ctx.globalAlpha = nameAlpha
-      ctx.drawImage(bufs.main, 0, 0, W, H)
-
-      // Faixas horizontais deslocadas
-      if (intensity > 0.15) {
-        for (const s of seq.strips) {
-          const sy = Math.max(0, Math.min(H - 2, s.y))
-          const sh = Math.min(s.h, H - sy)
-          if (sh <= 1) continue
-          ctx.globalAlpha = 1
-          ctx.fillStyle = paper
-          glyphLine(0, sy + sh / 2, W, sy + sh / 2, ':', Math.min(20, Math.max(8, sh)))
-          const srcY = sy * dpr
-          const srcH = sh * dpr
-          ctx.globalCompositeOperation = light ? 'multiply' : 'screen'
-          ctx.globalAlpha = nameAlpha * 0.8
-          ctx.drawImage(bufs.red, 0, srcY, W * dpr, srcH, s.dx - rgbX * 0.85, sy, W, sh)
-          ctx.drawImage(bufs.cyan, 0, srcY, W * dpr, srcH, s.dx + rgbX * 0.85, sy, W, sh)
+      ctx.resetTransform()
+      const drawBlock = (source, x, y, w, h, dx, tinted, inverted) => {
+        ctx.fillStyle = tinted ? blockPaper : paper
+        ctx.fillRect(x, y, w, h)
+        ctx.drawImage(source, x - dx, y, w, h, x, y, w, h)
+        if (inverted) {
+          ctx.globalCompositeOperation = 'difference'
+          ctx.fillStyle = '#ccc'
+          ctx.fillRect(x, y, w, h)
           ctx.globalCompositeOperation = 'source-over'
-          ctx.globalAlpha = nameAlpha
-          ctx.drawImage(bufs.main, 0, srcY, W * dpr, srcH, s.dx, sy, W, sh)
-        }
-
-        // Cortes finos de interferência horizontal
-        const barCount = mobile ? 3 : 5
-        for (let b = 0; b < barCount; b++) {
-          const by = hash(tick * 193 + b * 29) * H
-          const bw = (0.18 + hash(tick * 211 + b * 41) * 0.55) * W
-          const bx = hash(tick * 223 + b * 59) * (W - bw)
-          ctx.globalAlpha = (0.28 + 0.45 * intensity) * nameAlpha
-          ctx.fillStyle = b === 0 ? accent : b % 2 ? glitchRed : glitchCyan
-          glyphLine(bx, by, bx + bw, by, b === 0 ? '=' : '-', 9)
         }
       }
+      for (const { x, y, w, h, id, reveal, snap, square } of tiles) {
+        const pulse = hash(frame * 157 + id * 47)
+        const showingHands = frame >= reveal
+        const shifted = showingHands ? frame < snap : pulse > (frame < 7 ? 0.84 : 0.45)
+        const shiftRight = showingHands ? x + w / 2 < width / 2 : id % 2 === 0
+        const distance = Math.round(width * (0.035 + 0.14 * pulse))
+        const dx = shifted ? distance * (shiftRight ? 1 : -1) : 0
+        drawBlock(showingHands ? hands.canvas : name, x, y, w, h, dx,
+          shifted && pulse > 0.63, shifted && pulse > (square ? 0.84 : 0.98))
+      }
+      const slice = HANDOFF_SLICES[frame]
+      if (slice) {
+        const [y, dx] = slice
+        drawBlock(frame >= 42 ? hands.canvas : name, 0, Math.round(height * y), width,
+          Math.round(height * 0.052), Math.round(width * dx), true, false)
+      }
+      // Inclui os glifos do movimento das mãos na mesma paleta do quadro.
+      ctx.globalCompositeOperation = 'saturation'
+      ctx.fillStyle = '#888'
+      ctx.fillRect(0, 0, width, height)
       ctx.restore()
-
-      // Rajadas de ruído ASCII durante a invasão
-      if (intensity > 0.25) {
-        const bursts = Math.round((mobile ? 36 : 75) * intensity)
-        ctx.font = `${ch}px ${MONO}`
-        ctx.textBaseline = 'top'
-        for (let k = 0; k < bursts; k++) {
-          const gx = hash(tick * 317 + k * 13) * W
-          const gy = hash(tick * 353 + k * 23) * H
-          const pick = k % 7
-          ctx.fillStyle = pick === 0 ? glitchRed : pick === 1 ? glitchCyan : pick === 2 ? accent : ink
-          ctx.globalAlpha = (0.2 + 0.5 * hash(tick * 401 + k * 7)) * intensity
-          ctx.fillText(NOISE[(tick + k * 5) % NOISE.length], gx, gy)
-        }
-        ctx.globalAlpha = 1
-      }
     }
 
     const updateQuoteText = (r) => {
@@ -425,7 +381,8 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
     const startBlast = (ex, ey) => {
       if (blast) return
       seq = null
-      bufs = null
+      handoff = null
+      root.classList.remove('name-intro--handoff')
       handScene = null
       handsHost.replaceChildren()
       setShowSkip(false)
@@ -496,26 +453,17 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
         return
       }
 
-      // 1) 0 a 0,7 s: invasão do nome ASCII (com cauda suave até ~1,65 s atrás do HUD)
-      if (r < T_INVADE_TAIL) {
+      if (r < T_HANDOFF_START) {
         ctx.fillStyle = paper
         ctx.fillRect(0, 0, W, H)
-        seq.invasionCleared = false
-        const inv = r <= T_INVADE_END
-          ? clamp01(r / 0.08) * (r < 0.55 ? 1 : 1 - (r - 0.55) / 0.35)
-          : (r > 1.62 ? 0.55 : 0.14)
-        const nameAlpha = r <= T_INVADE_TAPER
-          ? 1
-          : r < 0.78
-            ? 1 - ((r - T_INVADE_TAPER) / 0.28) * 0.72
-            : r < 1.50
-              ? 0.28 - ((r - 0.78) / 0.72) * 0.18
-              : Math.max(0, 0.10 * (1 - (r - 1.50) / 0.22))
-        drawInvasionName(r, nameAlpha, clamp01(inv))
-        drawScanlines(light ? 0.045 : 0.085)
-      } else if (!seq.invasionCleared || seq.dissolvingStarted) {
-        ctx.clearRect(0, 0, W, H)
-        seq.invasionCleared = true
+        ctx.drawImage(handoff.name, 0, 0, canvas.width / dpr, canvas.height / dpr)
+        return
+      }
+      if (r < T_HANDOFF_END) return drawHandoff(r)
+      if (handoff || seq.dissolvingStarted) ctx.clearRect(0, 0, W, H)
+      if (handoff) {
+        handoff = null
+        root.classList.remove('name-intro--handoff')
       }
 
       const dissolve = clamp01((r - T_QUOTE_HOLD_END) / (T_DISSOLVE_END - T_QUOTE_HOLD_END))
@@ -665,13 +613,11 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
         setQuoteVisible(true)
         return
       }
-      buildNameBuffers()
+      buildHandoff()
       seq = {
         at: null,
         last: 0,
         reduced: false,
-        glitchTick: -1,
-        strips: [],
         dust: [],
         quoteActivated: false,
         skipShown: false,
@@ -741,6 +687,7 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
     addEventListener('keydown', onWindowKeyDown, true)
     return () => {
       alive = false
+      root.classList.remove('name-intro--handoff')
       cancelAnimationFrame(raf)
       handsHost.replaceChildren()
       removeEventListener('resize', onResize)
