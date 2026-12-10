@@ -1,0 +1,7 @@
+﻿- Conferi a branch, a intro anterior, a grade ASCII dos planetas e o evento de entrada dos cards.
+- Iniciei o Vite de desenvolvimento na porta 3411 e conferi a animação anterior no navegador.
+- Desenhei as mãos em máscaras de relevo, converti a arte em densidade ASCII e implementei a sequência, a frase e a transição dos cards.
+- Revisei as capturas, reforcei o pulso vermelho e o contraste dos glifos no celular e reutilizei as camadas rasterizadas entre quadros.
+- Salvei e inspecionei seis PNGs finais nos tamanhos de 1440×900 e 390×844.
+- Validei o build, os controles por teclado e toque, os dois temas e idiomas, a pausa, o redimensionamento, o DPR, o movimento reduzido e o evento de entrada.
+- Conferi o voo dos cards da home clássica durante a explosão e finalizei o relatório e o marcador de conclusão.
