@@ -1,23 +1,40 @@
-﻿import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { NAME } from './data'
-import { HAND_ALPHABET, HAND_DENSITY, HAND_GAP, HAND_HEIGHT, HAND_STEP } from './intro-hands-data'
+import { CONTACT_AT, makeHands } from './intro-hands'
 import { readLanguage, useLanguage } from './language.jsx'
 import './intro.css'
 
 const RAMP = ' .:-=+*#%@'
-const DUST = '.:+*'
-const MONO = 'ui-monospace, Menlo, Consolas, monospace'
-const LINES = [['FEL', 0], ['IPE', 0.9], ['SIL', 0.35], ['VA', 1.4]]
-const FORM_END = 2.88
-const REACH_START = 2.32
-const SPARK_AT = 4.08
-const QUOTE_AT = 4.24
-const QUOTE_HOLD_AT = 4.97
-const DISSOLVE_AT = 7.4
-const ENTER_AT = 7.78
+const DENSE = '@#%&$8*+=WM0B'
+const NOISE = '@#%&$8*+=WM0B.:-~'
+const GLYPHS = '@#%&$*+=/<>[]01'
+const COL_GLYPHS = '01.:-=+*#%@/|<>'
+const STAR = '.:-~\'`'
+const RESOLVE = [0.35, 2.95]
 const BLAST_S = 2.2
-const REDUCED_FADE_AT = 4.7
-const REDUCED_END_AT = 5
+const FADE_S = 0.7
+const REPEL = 110
+const MAX_SPARKS_DESKTOP = 2400
+const MAX_SPARKS_MOBILE = 900
+// Escada de linhas, como no original (deslocamento em em por linha).
+const LINES = [['FEL', 0], ['IPE', 0.9], ['SIL', 0.35], ['VA', 1.4]]
+const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace'
+
+// Marcos da sequência em segundos após o primeiro clique/Enter.
+const T_INVADE_END = 0.70
+const T_INVADE_TAPER = 0.50
+const T_INVADE_TAIL = 1.80
+const T_SKIP_SHOW = 0.60
+const T_QUOTE_START = CONTACT_AT + 0.16
+const T_QUOTE_DECODE_END = 4.87
+const T_ATTR_DECODE_START = 4.47
+const T_ATTR_DECODE_END = 4.97
+const T_QUOTE_HOLD_END = 7.40
+const T_DISSOLVE_END = 7.78
+
+// Marcos no modo de movimento reduzido (composição estática e leitura por 5 s).
+const T_REDUCED_FADE_OUT = 4.70
+const T_REDUCED_END = 5.00
 
 const QUOTES = {
   pt: {
@@ -36,583 +53,768 @@ const QUOTES = {
   },
 }
 
-const clamp01 = (n) => Math.max(0, Math.min(1, n))
-const smooth = (n) => {
-  const t = clamp01(n)
-  return t * t * (3 - 2 * t)
-}
-const hash = (n) => ((Math.imul(n ^ (n >>> 16), 0x45d9f3b) >>> 0) % 8191) / 8191
-
-// Supersample the baked relief so a small glyph still picks up narrow fingertips.
-function makeHandGrid(cols, rows, compact, light) {
-  const span = compact ? 770 : 1570
-  const left = HAND_GAP[0] - span / 2
-  const samples = [0.25, 0.75]
-  const minimumLevel = compact ? 4 : 3
-  const hands = [[], []]
-  for (let y = 0; y < rows; y++) {
-    for (let x = 0; x < cols; x++) {
-      const edge = Math.min(x + 0.5, cols - x - 0.5) / cols
-      const fade = smooth((edge - 0.02) / (compact ? 0.21 : 0.16))
-      if (!fade) continue
-      let coverage = 0
-      let shade = 0
-      for (const dy of samples) {
-        const row = HAND_DENSITY[Math.floor((y + dy) / rows * HAND_HEIGHT / HAND_STEP)]
-        for (const dx of samples) {
-          const sourceX = Math.floor((left + (x + dx) / cols * span) / HAND_STEP)
-          const value = HAND_ALPHABET.indexOf(row.charAt(sourceX) || ' ')
-          if (value < 0) continue
-          const alpha = (value >>> 3) / 7
-          coverage += alpha
-          shade += ((value & 7) / 7) * alpha
-        }
-      }
-      if (coverage < 0.24) continue
-      const tone = shade / coverage
-      const i = x + y * cols
-      const grain = hash(i * 283 + 13)
-      const relief = (light ? 1 - tone : tone) + (grain - 0.5) * 0.27
-      const hand = x + 0.5 < cols / 2 ? 0 : 1
-      hands[hand].push({
-        x, y, grain,
-        level: minimumLevel + (RAMP.length - 1 - minimumLevel) * clamp01(relief),
-        alpha: fade * Math.min(1, coverage / 2.75),
-        delay: 0.11 + hash(i * 397 + 23) * 1.18,
-        driftX: (hash(i * 487 + 11) - 0.5) * 0.26,
-        driftY: (hash(i * 593 + 31) - 0.5) * 0.66,
-      })
-    }
-  }
-  return hands
-}
-
-function makeNameGrid(W, H, cw, ch) {
-  const mask = document.createElement('canvas')
-  mask.width = Math.ceil(W / cw)
-  mask.height = Math.ceil(H / ch)
-  const ctx = mask.getContext('2d', { willReadFrequently: true })
-  const aspect = cw / ch
-  ctx.font = '900 100px "Archivo Variable", sans-serif'
-  const widths = LINES.map(([part, offset]) => ctx.measureText(part).width / 100 + offset)
-  const em = Math.min(W / ch * 0.86 / Math.max(...widths), mask.height * 0.92 / (LINES.length * 0.8))
-  const x = (mask.width * aspect - Math.max(...widths) * em) / 2
-  const y = (mask.height - LINES.length * 0.8 * em) / 2
-  ctx.scale(1 / aspect, 1)
-  ctx.font = `900 ${em}px "Archivo Variable", sans-serif`
-  ctx.textBaseline = 'top'
-  LINES.forEach(([part, offset], i) => ctx.fillText(part, x + offset * em, y + (i * 0.8 - 0.1) * em))
-  const pixels = ctx.getImageData(0, 0, mask.width, mask.height).data
-  return Array.from({ length: mask.height }, (_, row) => {
-    let text = ''
-    for (let col = 0; col < mask.width; col++) {
-      text += RAMP[Math.round(pixels[(row * mask.width + col) * 4 + 3] / 255 * (RAMP.length - 1))]
-    }
-    return text
-  })
+const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
+const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t))
+const hash = (n) => {
+  let x = (n | 0) ^ 0x9e3779b9
+  x = Math.imul(x ^ (x >>> 16), 0x85ebca6b)
+  x = Math.imul(x ^ (x >>> 13), 0xc2b2ae35)
+  return ((x ^ (x >>> 16)) >>> 0) / 4294967296
 }
 
 export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
   const langCtx = useLanguage()
-  const quote = (langCtx?.lang ?? readLanguage()) === 'pt' ? QUOTES.pt : QUOTES.en
+  const lang = langCtx?.lang ?? readLanguage()
+  const quote = lang === 'pt' ? QUOTES.pt : QUOTES.en
   const quoteRef = useRef(quote)
   quoteRef.current = quote
 
-  const [stage, setStage] = useState('idle')
-  const [quoteStage, setQuoteStage] = useState('hidden')
+  const [stage, setStage] = useState('idle') // 'idle' | 'seq' | 'blast'
+  const [quoteLive, setQuoteLive] = useState(false)
+  const [quoteVisible, setQuoteVisible] = useState(false)
+  const [dissolving, setDissolving] = useState(false)
   const [showSkip, setShowSkip] = useState(false)
+  const [reducedMode, setReducedMode] = useState(
+    () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  )
 
-  const root = useRef(null)
-  const canvasRef = useRef(null)
-  const artRef = useRef(null)
-  const figure = useRef(null)
+  const rootRef = useRef(null)
+  const cv = useRef(null)
+  const handsRef = useRef(null)
   const go = useRef(null)
-  const quoteVisual = useRef(null)
-  const attrVisual = useRef(null)
-  const advance = useRef(null)
-  const refresh = useRef(null)
+  const quoteBoxRef = useRef(null)
+  const qDoneRef = useRef(null)
+  const qScrambleRef = useRef(null)
+  const aDoneRef = useRef(null)
+  const aScrambleRef = useRef(null)
+  const enter = useRef(() => {})
+  const skipRef = useRef(() => {})
+  const stageRef = useRef('idle')
+  stageRef.current = stage
 
   useEffect(() => {
-    root.current?.focus({ preventScroll: true })
+    rootRef.current?.focus({ preventScroll: true })
   }, [])
 
   useEffect(() => {
-    const canvas = canvasRef.current
+    const canvas = cv.current
+    const handsHost = handsRef.current
     const ctx = canvas.getContext('2d')
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    let reduced = motion.matches
-    let W, H, dpr, paper, ink, accent, red
-    let art, hands, engravings, waveGrid, gapX, gapY, reachDistance, cellW, cellH, atlas, tile, handSize, handWeight
-    let sparkHalo
-    let nameSize, nameCell, nameRows
-    let phase = 'idle', elapsed = 0, last = null, raf = 0, active = true
-    let blast = [], quoteDust = [], pointer = null
-    let quotePhase = 'hidden', skipShown = false
+    const style = getComputedStyle(canvas)
+    const paper = style.getPropertyValue('--bg').trim() || (light ? '#f5f2ed' : '#000')
+    const ink = style.getPropertyValue('--fg').trim() || (light ? '#211b1b' : '#ece7dc')
+    const accent = style.getPropertyValue('--accent').trim() || (light ? '#bc0319' : '#ff5269')
+    const glitchRed = light ? '#d80f2a' : '#ff2a4f'
+    const glitchCyan = light ? '#009eb3' : '#1ef2ff'
+    const spark = light ? accent : ink
+    const reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    setReducedMode(reduced)
 
-    const setQuote = (next) => {
-      if (next === quotePhase) return
-      quotePhase = next
-      setQuoteStage(next)
+    let W = 0, H = 0, dpr = 1, cw = 8, ch = 12, cols = 0, rows = 0
+    let grid = [], bg = [], when = new Float32Array(0), seed = new Float32Array(0)
+    let handScene
+    let hiddenAt = null
+    let raf = 0, t0 = 0, alive = true, ptr = null
+    let band = { next: 3.75, until: 0 }
+    let seq = null
+    let blast = null // { at, sparks }
+    let bufs = null // { main, red, cyan }
+
+    const buildNameBuffers = () => {
+      const make = (color) => {
+        const c = document.createElement('canvas')
+        c.width = Math.max(1, Math.round(W * dpr))
+        c.height = Math.max(1, Math.round(H * dpr))
+        const g = c.getContext('2d')
+        g.setTransform(dpr, 0, 0, dpr, 0, 0)
+        g.fillStyle = color
+        g.font = `${ch}px ${MONO}`
+        g.textBaseline = 'top'
+        for (let y = 0; y < rows; y++) {
+          if (grid[y] && grid[y].trim()) g.fillText(grid[y], 0, y * ch)
+        }
+        return c
+      }
+      bufs = { main: make(ink), red: make(glitchRed), cyan: make(glitchCyan) }
     }
 
-    function resize() {
-      const pastWidth = W
-      const pastHeight = H
-      W = canvas.clientWidth
-      H = canvas.clientHeight
-      if (!W || !H) return
-      if (phase === 'blast' && pastWidth && pastHeight) {
-        for (const spark of blast) {
-          spark.x *= W / pastWidth
-          spark.y *= H / pastHeight
-          spark.vx *= W / pastWidth
-          spark.vy *= H / pastHeight
-        }
-      }
-      quoteDust = []
-      const compact = W <= 640
-      dpr = Math.min(compact ? 2 : 2.5, devicePixelRatio || 1)
+    const build = () => {
+      W = innerWidth
+      H = innerHeight
+      dpr = W <= 640 ? Math.min(1.5, window.devicePixelRatio || 1) : Math.min(2, window.devicePixelRatio || 1)
       canvas.width = Math.round(W * dpr)
       canvas.height = Math.round(H * dpr)
-      ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0)
-      const style = getComputedStyle(canvas)
-      paper = style.getPropertyValue('--bg').trim()
-      ink = style.getPropertyValue('--fg').trim()
-      accent = style.getPropertyValue('--accent').trim()
-      red = style.getPropertyValue('--intro-pulse').trim() || accent
-      if (phase === 'idle') {
-        nameSize = Math.max(7, Math.round(Math.min(W, H * 1.2) / 105))
-        ctx.font = `${nameSize}px ${MONO}`
-        nameCell = ctx.measureText('M').width
-        nameRows = makeNameGrid(W, H, nameCell, nameSize)
-      }
-      art = artRef.current.getBoundingClientRect()
-      handSize = Math.max(4.5, art.width / (compact ? 82 : 150))
-      handWeight = compact ? 600 : 500
-      ctx.font = `${handWeight} ${handSize}px ${MONO}`
-      const cols = Math.max(1, Math.floor(art.width / ctx.measureText('M').width))
-      const rows = Math.max(1, Math.floor(art.height / (handSize * (compact ? 0.78 : 0.90))))
-      cellW = art.width / cols
-      cellH = art.height / rows
-      gapX = art.left + art.width / 2
-      gapY = art.top + art.height * HAND_GAP[1] / HAND_HEIGHT
-      reachDistance = Math.min(48, art.width * 0.038)
-      hands = makeHandGrid(cols, rows, compact, light)
-      engravings = hands.map((cells, hand) => makeEngraving(cells, hand, cols))
-      const haloRadius = Math.max(42, art.width * 0.078)
-      sparkHalo = ctx.createRadialGradient(gapX, gapY, 0, gapX, gapY, haloRadius)
-      sparkHalo.addColorStop(0, red)
-      sparkHalo.addColorStop(0.24, `${red}9e`)
-      sparkHalo.addColorStop(1, `${red}00`)
-      waveGrid = []
-      for (let y = 1; y < rows; y += 3) {
-        for (let x = 1; x < cols; x += 2) {
-          const seed = hash((x + y * cols) * 733 + 19)
-          if (seed > 0.52) continue
-          const px = art.left + (x + hash(x * 31 + y * 71)) * cellW
-          const py = art.top + (y + hash(y * 47 + x * 59)) * cellH
-          const edge = Math.min(x / cols, 1 - x / cols, y / rows, 1 - y / rows)
-          waveGrid.push([px, py, Math.hypot(px - gapX, py - gapY), seed, smooth(edge / 0.14)])
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+      ch = Math.max(7, Math.round(Math.min(W, H * 1.2) / 105))
+      ctx.font = `${ch}px ${MONO}`
+      cw = ctx.measureText('M').width
+      cols = Math.ceil(W / cw)
+      rows = Math.ceil(H / ch)
+      // máscara do nome na resolução da grade
+      const m = document.createElement('canvas')
+      m.width = cols
+      m.height = rows
+      const g = m.getContext('2d', { willReadFrequently: true })
+      if ('fontStretch' in g) g.fontStretch = 'expanded'
+      g.font = `900 100px "Archivo Variable", sans-serif`
+      const aspect = cw / ch // célula não é quadrada: a máscara é desenhada esticada
+      const widths = LINES.map(([t, o]) => g.measureText(t).width / 100 + o)
+      const em = Math.min((cols * aspect * 0.86) / Math.max(...widths), (rows * 0.94) / (LINES.length * 0.8))
+      const totalW = Math.max(...widths) * em
+      const x0 = (cols * aspect - totalW) / 2
+      const y0 = (rows - LINES.length * 0.8 * em) / 2
+      g.save()
+      g.scale(1 / aspect, 1)
+      g.font = `900 ${em}px "Archivo Variable", sans-serif`
+      g.fillStyle = '#fff'
+      g.textBaseline = 'top'
+      LINES.forEach(([t, o], i) => g.fillText(t, x0 + o * em, y0 + i * 0.8 * em - em * 0.1))
+      g.restore()
+      const px = g.getImageData(0, 0, cols, rows).data
+      grid = []
+      bg = []
+      when = new Float32Array(cols * rows)
+      seed = new Float32Array(cols * rows)
+      const waves = Array.from({ length: 4 }, () => [
+        Math.random() * 0.12 + 0.03,
+        Math.random() * 0.12 + 0.03,
+        Math.random() * 6.28,
+        Math.random() * 6.28,
+      ])
+      for (let y = 0; y < rows; y++) {
+        let line = '', back = ''
+        for (let x = 0; x < cols; x++) {
+          const i = y * cols + x
+          const v = Math.round((px[i * 4 + 3] / 255) * (RAMP.length - 1))
+          const chOut = v === RAMP.length - 1
+            ? DENSE[((Math.imul(x + 1, 73856093) ^ Math.imul(y + 1, 19349663)) >>> 0) % DENSE.length]
+            : RAMP[v]
+          line += chOut
+          back += Math.random() < 0.045 ? STAR[Math.floor(Math.random() * STAR.length)] : ' '
+          let n = 0
+          for (const [a, b, c, d] of waves) n += Math.sin(x * a * 0.5 + c) * Math.cos(y * b + d)
+          const k = (n / waves.length + 1) / 2
+          when[i] = RESOLVE[0] + (RESOLVE[1] - RESOLVE[0]) * Math.min(1, Math.max(0, k * 0.8 + Math.random() * 0.2))
+          seed[i] = Math.random()
         }
+        grid.push(line)
+        bg.push(back)
       }
-
-      // Rasterize each glyph once per theme/size. Animation only moves or blends tiles.
-      tile = Math.ceil((handSize + 3) * dpr)
-      atlas = document.createElement('canvas')
-      atlas.width = tile * RAMP.length
-      atlas.height = tile * 3
-      const stamps = atlas.getContext('2d')
-      stamps.font = `${handWeight} ${handSize * dpr}px ${MONO}`
-      stamps.textAlign = 'center'
-      stamps.textBaseline = 'middle'
-      const colors = [ink, red, accent]
-      colors.forEach((color, row) => {
-        stamps.fillStyle = color
-        for (let i = 1; i < RAMP.length; i++) {
-          stamps.fillText(RAMP[i], (i + 0.5) * tile, (row + 0.5) * tile)
-        }
-      })
-      paint()
-    }
-
-    // Cache completed glyphs in arrival groups, plus the two densities and the red pulse.
-    function makeEngraving(cells, hand, cols) {
-      const offset = hand === 0 ? 0 : Math.floor(cols / 2)
-      const width = Math.ceil((Math.ceil(cols / 2) + 1) * cellW * dpr)
-      const height = Math.ceil(art.height * dpr)
-      const makeLayer = (color, density, group) => {
-        const layer = document.createElement('canvas')
-        layer.width = width
-        layer.height = height
-        const g = layer.getContext('2d')
-        g.scale(dpr, dpr)
-        g.font = `${handWeight} ${handSize}px ${MONO}`
-        g.textBaseline = 'middle'
-        g.textAlign = 'center'
-        g.fillStyle = color
-        for (const cell of cells) {
-          if (group !== undefined && Math.floor((cell.delay - 0.11) / 0.4) !== group) continue
-          const level = Math.min(RAMP.length - 1, Math.round(cell.level + density))
-          g.globalAlpha = cell.alpha
-          g.fillText(RAMP[level], (cell.x - offset + 0.5) * cellW, (cell.y + 0.5) * cellH)
-        }
-        return layer
-      }
-      return {
-        x: art.left + offset * cellW,
-        groups: [0, 1, 2].map((i) => makeLayer(ink, 0, i)),
-        neutral: makeLayer(ink, 0),
-        dense: makeLayer(ink, 0.55),
-        pulse: makeLayer(red, 0.45),
+      if (seq) {
+        handScene = makeHands(handsHost, W, H, dpr, light, COL_GLYPHS)
+        if (!seq.reduced) buildNameBuffers()
+        seq.staticDrawn = false
+        seq.invasionCleared = true
       }
     }
 
-    function glyph(level, x, y, color, alpha, scale = 1) {
-      if (alpha <= 0.01) return
-      const size = tile / dpr * scale
-      ctx.globalAlpha = alpha
-      ctx.drawImage(atlas, level * tile, color * tile, tile, tile, x - size / 2, y - size / 2, size, size)
+    const cell = (i, y, x, t) => {
+      const final = grid[y][x] === ' ' ? bg[y][x] : grid[y][x]
+      if (reduced || t >= when[i]) return final
+      const k = Math.floor(t * 16 + seed[i] * 16)
+      const h = ((i * 2654435761 + k * 977) >>> 0) % 1000
+      return h < 550 ? NOISE[(h * 7) % NOISE.length] : ' '
     }
 
-    function drawName() {
-      ctx.fillStyle = ink
-      ctx.font = `${nameSize}px ${MONO}`
-      ctx.textAlign = 'left'
-      ctx.textBaseline = 'top'
-      const repel = 92
-      nameRows.forEach((row, y) => {
-        if (!pointer || reduced || Math.abs(y * nameSize - pointer.y) >= repel) {
-          ctx.fillText(row, 0, y * nameSize)
-          return
-        }
-        let line = ''
-        for (let x = 0; x < row.length; x++) {
-          const dx = x * nameCell + nameCell / 2 - pointer.x
-          const dy = y * nameSize + nameSize / 2 - pointer.y
-          if (row[x] === ' ' || Math.abs(dx) >= repel || Math.hypot(dx, dy) >= repel) {
-            line += row[x]
-            continue
-          }
-          const distance = Math.hypot(dx, dy) || 1
-          const push = (1 - distance / repel) ** 2 * 38 / distance
-          ctx.fillText(row[x], x * nameCell + dx * push, y * nameSize + dy * push)
-          line += ' '
-        }
-        ctx.fillText(line, 0, y * nameSize)
-      })
-    }
-
-    function drawHands(t) {
-      const reach = 1 - smooth((t - REACH_START) / (SPARK_AT - REACH_START - 0.03))
-      const later = t - SPARK_AT
-      const resonance = smooth(later / 0.13) * (1 - smooth((later - 0.35) / 1.27))
-      const breath = (1 + Math.sin(t * 1.8)) * 0.5
-      const dissolve = smooth((t - DISSOLVE_AT) / (ENTER_AT - DISSOLVE_AT))
+    const glyphLine = (x, y, x2, y2, glyph = '-', size = 10) => {
+      const dx = x2 - x, dy = y2 - y
+      const step = Math.abs(dx) >= Math.abs(dy) ? size * 0.62 : size * 0.88
+      const n = Math.max(1, Math.ceil(Math.hypot(dx, dy) / step))
       ctx.save()
-      function drawLayer(layer, x, alpha) {
-        ctx.globalAlpha = alpha * (1 - dissolve)
-        ctx.drawImage(layer, x, art.top, layer.width / dpr, layer.height / dpr)
-      }
-      engravings.forEach((hand, h) => {
-        const direction = h === 0 ? -1 : 1
-        const shift = direction * reachDistance * reach
-        const x = hand.x + shift
-        if (t < FORM_END) {
-          hand.groups.forEach((layer, i) => drawLayer(layer, x, smooth((t - 0.57 - i * 0.26) / 0.98)))
-          const cells = hands[h]
-          for (let i = 0; i < cells.length; i += 4) {
-            const cell = cells[i]
-            const form = smooth((t - cell.delay) / 1.53)
-            const drift = 1 - form
-            const px = art.left + (cell.x + 0.5) * cellW + shift + cell.driftX * art.width * drift
-            const py = art.top + (cell.y + 0.5) * cellH + cell.driftY * art.height * drift
-            const alpha = (0.14 + 0.68 * Math.sin(Math.PI * form)) * drift * smooth((t + 0.3) / 0.7)
-            glyph(1 + Math.floor(cell.grain * 6), px, py, 0, alpha)
-          }
-        } else {
-          const glow = resonance * 0.85
-          drawLayer(hand.neutral, x, (1 - 0.13 * breath) * (1 - glow))
-          drawLayer(hand.dense, x, 0.30 * breath * (1 - glow))
-          if (glow > 0.01) drawLayer(hand.pulse, x, glow)
-        }
-      })
-
-      if (later >= 0 && later < 1.55) {
-        const wave = later * art.height * 0.79
-        const waveWidth = Math.max(14, art.width * 0.043)
-        const waveFade = 1 - smooth((later - 0.70) / 0.85)
-        for (const [x, y, distance, seed, edge] of waveGrid) {
-          const crest = smooth(1 - Math.abs(distance - wave) / waveWidth)
-          const wake = smooth(1 - Math.abs(distance - wave * 0.47) / (waveWidth * 0.60))
-          const alpha = Math.max(crest, wake * 0.68) * edge * waveFade
-          glyph(2 + Math.floor(seed * 13), x, y, 1, alpha, 1.35 + seed)
-        }
-        const core = 1 - smooth((later - 0.76) / 0.72)
-        ctx.globalAlpha = core * (light ? 0.28 : 0.49)
-        ctx.fillStyle = sparkHalo
-        ctx.fillRect(art.left, art.top, art.width, art.height)
-        ctx.textAlign = 'center'
-        ctx.textBaseline = 'middle'
-        ctx.fillStyle = red
-        const size = Math.max(34, handSize * 5.2) * (1 + 0.60 * Math.exp(-later * 5))
-        ctx.font = `700 ${size}px ${MONO}`
-        ctx.globalAlpha = core
-        ctx.fillText('+', gapX, gapY)
-        ctx.font = `700 ${size * 0.72}px ${MONO}`
-        ctx.fillText('x', gapX, gapY)
+      ctx.font = `${size}px ${MONO}`
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'middle'
+      if (Math.abs(dy) < 0.1 && n > 1) {
+        ctx.fillText(glyph.repeat(n), (x + x2) / 2, y)
+      } else {
+        for (let i = 0; i <= n; i++) ctx.fillText(glyph, x + dx * i / n, y + dy * i / n)
       }
       ctx.restore()
     }
 
-    function updateQuote(t) {
-      const { text, attr } = quoteRef.current
-      for (const [node, value, start, duration] of [
-        [quoteVisual.current, text, QUOTE_AT, 0.63],
-        [attrVisual.current, attr, QUOTE_AT + 0.23, 0.50],
-      ]) {
-        if (!node) continue
-        const progress = clamp01((t - start) / duration)
-        const length = Math.floor(progress * value.length)
-        const tail = progress > 0 && progress < 1 ? DUST[Math.floor(t * 23) % DUST.length] : ''
-        const content = value.slice(0, length) + tail
-        if (node.textContent !== content) node.textContent = content
+    const drawScanlines = (alpha) => {
+      ctx.save()
+      ctx.globalAlpha *= alpha
+      ctx.fillStyle = ink
+      for (let y = 8; y < H; y += 14) glyphLine(0, y, W, y, '.', 9)
+      ctx.restore()
+    }
+
+    const drawInvasionName = (r, nameAlpha, intensity) => {
+      if (!bufs || nameAlpha <= 0.01) return
+      const mobile = W <= 640
+      const tick = Math.floor(r * 28)
+      if (tick !== seq.glitchTick) {
+        seq.glitchTick = tick
+        const count = mobile ? 7 : 12
+        seq.strips = Array.from({ length: count }, (_, idx) => {
+          const h1 = hash(tick * 131 + idx * 17)
+          const h2 = hash(tick * 257 + idx * 31)
+          const h3 = hash(tick * 389 + idx * 53)
+          return {
+            y: Math.floor(h1 * H),
+            h: Math.max(4, Math.floor((mobile ? 6 : 8) + h2 * (mobile ? 28 : 44))),
+            dx: (h3 - 0.5) * 2 * (mobile ? 34 : 74) * intensity,
+          }
+        })
+      }
+
+      const shakeAmp = (mobile ? 4.5 : 8) * intensity
+      const shakeX = (hash(tick * 71 + 1) - 0.5) * 2 * shakeAmp
+      const shakeY = (hash(tick * 97 + 2) - 0.5) * 2 * shakeAmp * 0.65
+      const rgbX = ((mobile ? 4.5 : 8) + hash(tick * 43 + 5) * (mobile ? 8 : 16)) * intensity
+      const rgbY = (hash(tick * 61 + 9) - 0.5) * 4 * intensity
+
+      ctx.save()
+      ctx.translate(shakeX, shakeY)
+
+      // Separação RGB (vermelho/ciano)
+      ctx.globalCompositeOperation = light ? 'multiply' : 'screen'
+      ctx.globalAlpha = nameAlpha * Math.min(0.88, 0.35 + 0.55 * intensity)
+      ctx.drawImage(bufs.red, -rgbX, -rgbY, W, H)
+      ctx.drawImage(bufs.cyan, rgbX, rgbY, W, H)
+      ctx.globalCompositeOperation = 'source-over'
+      ctx.globalAlpha = nameAlpha
+      ctx.drawImage(bufs.main, 0, 0, W, H)
+
+      // Faixas horizontais deslocadas
+      if (intensity > 0.15) {
+        for (const s of seq.strips) {
+          const sy = Math.max(0, Math.min(H - 2, s.y))
+          const sh = Math.min(s.h, H - sy)
+          if (sh <= 1) continue
+          ctx.globalAlpha = 1
+          ctx.fillStyle = paper
+          glyphLine(0, sy + sh / 2, W, sy + sh / 2, ':', Math.min(20, Math.max(8, sh)))
+          const srcY = sy * dpr
+          const srcH = sh * dpr
+          ctx.globalCompositeOperation = light ? 'multiply' : 'screen'
+          ctx.globalAlpha = nameAlpha * 0.8
+          ctx.drawImage(bufs.red, 0, srcY, W * dpr, srcH, s.dx - rgbX * 0.85, sy, W, sh)
+          ctx.drawImage(bufs.cyan, 0, srcY, W * dpr, srcH, s.dx + rgbX * 0.85, sy, W, sh)
+          ctx.globalCompositeOperation = 'source-over'
+          ctx.globalAlpha = nameAlpha
+          ctx.drawImage(bufs.main, 0, srcY, W * dpr, srcH, s.dx, sy, W, sh)
+        }
+
+        // Cortes finos de interferência horizontal
+        const barCount = mobile ? 3 : 5
+        for (let b = 0; b < barCount; b++) {
+          const by = hash(tick * 193 + b * 29) * H
+          const bw = (0.18 + hash(tick * 211 + b * 41) * 0.55) * W
+          const bx = hash(tick * 223 + b * 59) * (W - bw)
+          ctx.globalAlpha = (0.28 + 0.45 * intensity) * nameAlpha
+          ctx.fillStyle = b === 0 ? accent : b % 2 ? glitchRed : glitchCyan
+          glyphLine(bx, by, bx + bw, by, b === 0 ? '=' : '-', 9)
+        }
+      }
+      ctx.restore()
+
+      // Rajadas de ruído ASCII durante a invasão
+      if (intensity > 0.25) {
+        const bursts = Math.round((mobile ? 36 : 75) * intensity)
+        ctx.font = `${ch}px ${MONO}`
+        ctx.textBaseline = 'top'
+        for (let k = 0; k < bursts; k++) {
+          const gx = hash(tick * 317 + k * 13) * W
+          const gy = hash(tick * 353 + k * 23) * H
+          const pick = k % 7
+          ctx.fillStyle = pick === 0 ? glitchRed : pick === 1 ? glitchCyan : pick === 2 ? accent : ink
+          ctx.globalAlpha = (0.2 + 0.5 * hash(tick * 401 + k * 7)) * intensity
+          ctx.fillText(NOISE[(tick + k * 5) % NOISE.length], gx, gy)
+        }
+        ctx.globalAlpha = 1
       }
     }
 
-    function drawDust(t) {
-      if (!quoteDust.length) {
-        const rect = figure.current.getBoundingClientRect()
-        const count = W <= 640 ? 66 : 135
-        quoteDust = Array.from({ length: count }, (_, i) => [
-          rect.left + hash(i * 79 + 7) * rect.width,
-          rect.top + hash(i * 131 + 3) * rect.height,
-          hash(i * 263 + 11),
-        ])
+    const updateQuoteText = (r) => {
+      const q = quoteRef.current
+      const qEl = qDoneRef.current
+      const qSc = qScrambleRef.current
+      const aEl = aDoneRef.current
+      const aSc = aScrambleRef.current
+      if (!qEl || !qSc || !aEl || !aSc) return
+
+      const tick = Math.floor(r * 24)
+      if (r < T_QUOTE_HOLD_END) {
+        // Fase 3: decodificação letra a letra + espera limpa para leitura
+        const p = clamp01((r - T_QUOTE_START) / (T_QUOTE_DECODE_END - T_QUOTE_START))
+        const count = Math.floor(p * q.text.length)
+        if (count >= q.text.length) {
+          if (qEl.textContent !== q.text) qEl.textContent = q.text
+          if (qSc.textContent !== '') qSc.textContent = ''
+        } else {
+          // Pequeno glitch ocasional perto da fronteira enquanto decodifica
+          let prefix = q.text.slice(0, count)
+          if (count > 3 && hash(tick * 29 + count) < 0.35) {
+            const gi = Math.max(1, count - 1 - Math.floor(hash(tick * 53) * 3))
+            if (prefix[gi] !== ' ') {
+              prefix = prefix.slice(0, gi) + GLYPHS[(tick + gi) % GLYPHS.length] + prefix.slice(gi + 1)
+            }
+          }
+          qEl.textContent = prefix
+          const rem = Math.min(5, q.text.length - count)
+          let front = ''
+          for (let j = 0; j < rem; j++) {
+            front += GLYPHS[(tick * 3 + j * 7 + count) % GLYPHS.length]
+          }
+          qSc.textContent = front
+        }
+
+        const ap = clamp01((r - T_ATTR_DECODE_START) / (T_ATTR_DECODE_END - T_ATTR_DECODE_START))
+        const aCount = Math.floor(ap * q.attr.length)
+        if (aCount >= q.attr.length) {
+          if (aEl.textContent !== q.attr) aEl.textContent = q.attr
+          if (aSc.textContent !== '') aSc.textContent = ''
+        } else if (ap > 0) {
+          aEl.textContent = q.attr.slice(0, aCount)
+          const rem = Math.min(3, q.attr.length - aCount)
+          let front = ''
+          for (let j = 0; j < rem; j++) front += GLYPHS[(tick * 5 + j * 11 + aCount) % GLYPHS.length]
+          aSc.textContent = front
+        } else {
+          aEl.textContent = ''
+          aSc.textContent = ''
+        }
+      } else {
+        // Fase 4: corrupção progressiva em poeira ASCII
+        const dp = clamp01((r - T_QUOTE_HOLD_END) / (T_DISSOLVE_END - T_QUOTE_HOLD_END))
+        const corrupt = (str, salt) => {
+          let out = ''
+          for (let i = 0; i < str.length; i++) {
+            if (str[i] === ' ') { out += ' '; continue }
+            const h = hash(i * 41 + salt)
+            if (h < dp * 0.72) out += ' '
+            else if (h < dp * 1.15) out += DENSE[(tick + i * 3) % DENSE.length]
+            else out += str[i]
+          }
+          return out
+        }
+        qEl.textContent = corrupt(q.text, 17)
+        qSc.textContent = ''
+        aEl.textContent = corrupt(q.attr, 79)
+        aSc.textContent = ''
       }
-      const p = clamp01((t - DISSOLVE_AT) / (ENTER_AT - DISSOLVE_AT))
-      quoteDust.forEach(([x, y, seed], i) => {
-        glyph(1 + (i % 4), x + (seed - 0.5) * 110 * p, y - (12 + seed * 50) * p, i % 5 ? 0 : 2, Math.sin(p * Math.PI) * 0.78)
+    }
+
+    const spawnQuoteDust = () => {
+      const mobile = W <= 640
+      const rect = quoteBoxRef.current?.getBoundingClientRect()
+      const rx = rect && rect.width > 10 ? rect.left : W * 0.15
+      const ry = rect && rect.height > 10 ? rect.top : H * 0.35
+      const rw = rect && rect.width > 10 ? rect.width : W * 0.7
+      const rh = rect && rect.height > 10 ? rect.height : H * 0.3
+      const count = mobile ? 75 : 160
+      seq.dust = Array.from({ length: count }, (_, i) => {
+        const px = rx + hash(i * 19 + 1) * rw
+        const py = ry + hash(i * 37 + 2) * rh
+        const angle = Math.atan2(py - (ry + rh / 2), px - (rx + rw / 2)) + (hash(i * 53 + 3) - 0.5) * 1.4
+        const spd = (mobile ? 55 : 95) + hash(i * 71 + 4) * (mobile ? 110 : 185)
+        return {
+          x: px,
+          y: py,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd - 24,
+          ch: DENSE[i % DENSE.length],
+          accent: i % 4 === 0,
+          size: (mobile ? 10 : 12) + (i % 3) * 2,
+        }
       })
     }
 
-    function startBlast(ex = gapX, ey = gapY) {
-      if (phase !== 'seq') return
-      phase = 'blast'
-      setStage('blast')
-      setQuote('hidden')
-      window.dispatchEvent(new Event('intro-enter'))
+    const startBlast = (ex, ey) => {
+      if (blast) return
+      seq = null
+      bufs = null
+      handScene = null
+      handsHost.replaceChildren()
+      setShowSkip(false)
+      setQuoteVisible(false)
+      setDissolving(false)
+      dispatchEvent(new Event('intro-enter')) // a cena começa o voo dos cards junto com a explosão
       if (reduced) {
-        finish()
+        alive && onDone()
+        return
+      }
+      setStage('blast')
+      const t = (performance.now() - t0) / 1000
+      const diag = Math.hypot(W, H)
+      const maxSparks = W <= 640 ? MAX_SPARKS_MOBILE : MAX_SPARKS_DESKTOP
+      const name = [], back = []
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const c = cell(y * cols + x, y, x, Math.max(t, RESOLVE[1]))
+          if (c === ' ') continue
+          const px = x * cw + cw / 2, py = y * ch + ch / 2
+          const dx = px - ex, dy = py - ey, d = Math.hypot(dx, dy) || 1
+          const a = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.5
+          const v = (0.12 + 0.5 * (1 - d / diag) ** 2 + Math.random() * 0.18) * diag
+          const s = {
+            ch: c, x: px, y: py,
+            vx: Math.cos(a) * v, vy: Math.sin(a) * v,
+            grow: Math.random() < 0.3 ? 1 + Math.random() * 1.6 : 0.4 + Math.random() * 0.5,
+          }
+          ;(grid[y][x] === ' ' ? back : name).push(s)
+        }
+      }
+      const sparks = name.length > maxSparks
+        ? name.sort(() => Math.random() - 0.5).slice(0, maxSparks)
+        : name.concat(back.sort(() => Math.random() - 0.5).slice(0, maxSparks - name.length))
+      blast = { at: null, sparks } // ancorado no primeiro quadro do rAF (mesma base de tempo do laço)
+      if (go.current) go.current.style.opacity = '0'
+      rootRef.current?.classList.add('name-intro--entering')
+    }
+
+    const drawSeq = (now) => {
+      // Ancora no carimbo do rAF do primeiro quadro: performance.now() e o tempo do rAF
+      // podem divergir (aba em segundo plano, relógio de testes), o que adiantava a sequência.
+      if (seq.at == null) { seq.at = now; seq.last = now }
+      const r = Math.max(0, (now - seq.at) / 1000)
+      const dt = Math.min(0.05, (now - seq.last) / 1000)
+      seq.last = now
+
+      if (!seq.skipShown && r >= T_SKIP_SHOW) {
+        seq.skipShown = true
+        setShowSkip(true)
+      }
+
+      if (seq.reduced) {
+        if (!seq.staticDrawn) {
+          ctx.fillStyle = paper
+          ctx.fillRect(0, 0, W, H)
+          handScene(CONTACT_AT, 1, true)
+          seq.staticDrawn = true
+        }
+        if (!seq.fadingOut && r >= T_REDUCED_FADE_OUT) {
+          seq.fadingOut = true
+          setQuoteVisible(false)
+        }
+        if (r >= T_REDUCED_END) {
+          cancelAnimationFrame(raf)
+          startBlast(W / 2, H / 2)
+        }
         return
       }
 
-      const diag = Math.hypot(W, H)
-      const reach = 1 - smooth((elapsed - REACH_START) / (SPARK_AT - REACH_START - 0.03))
-      const max = W <= 640 ? 900 : 2400
-      const step = Math.max(1, Math.ceil((hands[0].length + hands[1].length) / max))
-      blast = hands.flatMap((cells, h) => cells.filter((cell, i) => cell.alpha > 0.2 && i % step === 0).map((cell) => {
-        const x = art.left + (cell.x + 0.5) * cellW + (h === 0 ? -1 : 1) * reachDistance * reach
-        const y = art.top + (cell.y + 0.5) * cellH
-        const distance = Math.hypot(x - ex, y - ey)
-        const angle = Math.atan2(y - ey, x - ex) + (cell.grain - 0.5) * 0.5
-        const speed = (0.12 + 0.5 * (1 - distance / diag) ** 2 + cell.grain * 0.18) * diag
-        return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, char: RAMP[Math.round(cell.level)], size: Math.floor(cell.grain * 4) }
-      }))
-      elapsed = 0
-      last = null
-      schedule()
+      // 1) 0 a 0,7 s: invasão do nome ASCII (com cauda suave até ~1,65 s atrás do HUD)
+      if (r < T_INVADE_TAIL) {
+        ctx.fillStyle = paper
+        ctx.fillRect(0, 0, W, H)
+        seq.invasionCleared = false
+        const inv = r <= T_INVADE_END
+          ? clamp01(r / 0.08) * (r < 0.55 ? 1 : 1 - (r - 0.55) / 0.35)
+          : (r > 1.62 ? 0.55 : 0.14)
+        const nameAlpha = r <= T_INVADE_TAPER
+          ? 1
+          : r < 0.78
+            ? 1 - ((r - T_INVADE_TAPER) / 0.28) * 0.72
+            : r < 1.50
+              ? 0.28 - ((r - 0.78) / 0.72) * 0.18
+              : Math.max(0, 0.10 * (1 - (r - 1.50) / 0.22))
+        drawInvasionName(r, nameAlpha, clamp01(inv))
+        drawScanlines(light ? 0.045 : 0.085)
+      } else if (!seq.invasionCleared || seq.dissolvingStarted) {
+        ctx.clearRect(0, 0, W, H)
+        seq.invasionCleared = true
+      }
+
+      const dissolve = clamp01((r - T_QUOTE_HOLD_END) / (T_DISSOLVE_END - T_QUOTE_HOLD_END))
+      handScene(r, 1 - dissolve, false)
+
+      if (r >= T_QUOTE_START) {
+        if (!seq.quoteActivated) {
+          seq.quoteActivated = true
+          setQuoteLive(true)
+          setQuoteVisible(true)
+        }
+        updateQuoteText(r)
+      }
+
+      if (r >= T_QUOTE_HOLD_END) {
+        if (!seq.dissolvingStarted) {
+          seq.dissolvingStarted = true
+          setDissolving(true)
+          spawnQuoteDust()
+        }
+        ctx.save()
+        ctx.textAlign = 'center'
+        ctx.textBaseline = 'middle'
+        for (const p of seq.dust) {
+          p.x += p.vx * dt
+          p.y += p.vy * dt
+          ctx.font = `${p.size}px ${MONO}`
+          ctx.fillStyle = p.accent ? accent : ink
+          ctx.globalAlpha = Math.sin(dissolve * Math.PI) * 0.85
+          ctx.fillText(p.ch, p.x, p.y)
+        }
+        ctx.restore()
+      }
+
+      if (r >= T_DISSOLVE_END) {
+        startBlast(W / 2, H / 2)
+      }
     }
 
-    function drawBlast(t) {
-      const p = t / BLAST_S
-      const paperAlpha = Math.max(0, 1 - t / 0.7)
-      if (paperAlpha > 0) {
-        ctx.globalAlpha = paperAlpha
+    const drawBlast = (now) => {
+      if (blast.at == null) blast.at = now
+      const r = Math.max(0, (now - blast.at) / 1000)
+      if (r >= BLAST_S) {
+        cancelAnimationFrame(raf)
+        alive && onDone()
+        return
+      }
+      ctx.clearRect(0, 0, W, H)
+      const k = Math.max(0, 1 - r / FADE_S)
+      if (k > 0) {
+        ctx.globalAlpha = k
         ctx.fillStyle = paper
         ctx.fillRect(0, 0, W, H)
       }
-      const travel = (1 - Math.exp(-1.6 * t)) / 1.6
-      ctx.globalAlpha = (0.25 + 0.75 * Math.exp(-6 * p)) * Math.min(1, (1 - p) / 0.35)
-      ctx.fillStyle = accent
+      const ease = (1 - Math.exp(-1.6 * r)) / 1.6
+      const p = r / BLAST_S
+      ctx.globalAlpha = Math.max(0, (0.25 + 0.75 * Math.exp(-6 * p)) * Math.min(1, (1 - p) / 0.35))
+      ctx.fillStyle = spark
       ctx.textAlign = 'center'
       ctx.textBaseline = 'middle'
-      for (let i = 0; i < 4; i++) {
-        ctx.font = `${Math.round(handSize * (0.8 + i * p * 0.32))}px ${MONO}`
-        for (const spark of blast) {
-          if (spark.size === i) ctx.fillText(spark.char, spark.x + spark.vx * travel, spark.y + spark.vy * travel)
+      for (const sz of [0.5, 0.8, 1.2, 1.8]) {
+        ctx.font = `${Math.round(ch * 1.1 * sz)}px ${MONO}`
+        for (const s of blast.sparks) {
+          const g = 1 + (s.grow - 1) * Math.min(1, p * 1.6)
+          const pick = [0.5, 0.8, 1.2, 1.8].reduce((a, b) => (Math.abs(b - g) < Math.abs(a - g) ? b : a))
+          if (pick === sz) ctx.fillText(s.ch, s.x + s.vx * ease, s.y + s.vy * ease)
         }
+      }
+      ctx.globalAlpha = 1
+      ctx.textAlign = 'left'
+      ctx.textBaseline = 'top'
+    }
+
+    const draw = (now) => {
+      raf = requestAnimationFrame(draw)
+      if (blast) return drawBlast(now)
+      if (seq) return drawSeq(now)
+      const t = (now - t0) / 1000
+      ctx.fillStyle = paper
+      ctx.fillRect(0, 0, W, H)
+      ctx.fillStyle = ink
+      ctx.font = `${ch}px ${MONO}`
+      ctx.textBaseline = 'top'
+      // faixa de glitch depois que o nome assenta
+      if (t >= RESOLVE[1] && t >= band.next && !reduced) {
+        const n = 2 + Math.floor(Math.random() * 5)
+        band = {
+          from: Math.floor(Math.random() * (rows - n)),
+          to: 0,
+          c0: Math.floor(Math.random() * cols * 0.6),
+          shift: (Math.random() < 0.5 ? -1 : 1) * (1 + Math.floor(Math.random() * 4)),
+          until: t + 0.12 + Math.random() * 0.25,
+          next: t + 2 + Math.random() * 3,
+        }
+        band.to = band.from + n
+        band.c1 = band.c0 + Math.floor(cols * (0.15 + Math.random() * 0.35))
+      }
+      const banding = t < band.until
+      const near = []
+      for (let y = 0; y < rows; y++) {
+        let s = ''
+        const inBand = banding && y >= band.from && y < band.to
+        for (let x = 0; x < cols; x++) {
+          const i = y * cols + x
+          if (inBand && x >= band.c0 && x < band.c1) {
+            const sx = x - band.shift
+            const c = sx >= 0 && sx < cols ? grid[y][sx] : ' '
+            s += c === ' ' ? bg[y][x] : DENSE[(i + Math.floor(t * 30)) % DENSE.length]
+            continue
+          }
+          const c = cell(i, y, x, t)
+          if (ptr && c !== ' ') {
+            const dx = x * cw + cw / 2 - ptr.x, dy = y * ch + ch / 2 - ptr.y
+            const d = Math.hypot(dx, dy)
+            if (d < REPEL) { near.push([c, x * cw, y * ch, dx, dy, d]); s += ' '; continue }
+          }
+          s += c
+        }
+        ctx.fillText(s, 0, y * ch)
+      }
+      // empurrão em volta do cursor
+      for (const [c, x, y, dx, dy, d] of near) {
+        const f = ((REPEL - d) / REPEL) ** 1.5 * REPEL * 0.6
+        const ux = d > 0.5 ? dx / d : 1, uy = d > 0.5 ? dy / d : 0
+        ctx.fillText(c, x + ux * f, y + uy * f)
       }
     }
 
-    function paint() {
-      if (!atlas || !active) return
-      ctx.globalAlpha = 1
-      ctx.clearRect(0, 0, W, H)
-      if (phase === 'idle') {
-        drawName()
-      } else if (phase === 'seq') {
-        drawHands(reduced ? SPARK_AT - 0.01 : elapsed)
-        if (!reduced && elapsed >= DISSOLVE_AT) drawDust(elapsed)
-      } else {
-        drawBlast(elapsed)
-      }
-      ctx.globalAlpha = 1
+    const ensureFrame = () => {
+      if (!raf && !document.hidden) raf = requestAnimationFrame((now) => { t0 = now; draw(now) })
     }
 
-    function schedule() {
-      if (active && !raf && !document.hidden && phase !== 'idle') raf = requestAnimationFrame(frame)
-    }
-
-    function finish() {
-      active = false
-      cancelAnimationFrame(raf)
-      onDone()
-    }
-
-    function frame(now) {
-      raf = 0
-      if (last !== null) elapsed += (now - last) / 1000
-      last = now
-      if (phase === 'seq') {
-        if (!skipShown && elapsed >= 0.6) {
-          skipShown = true
-          setShowSkip(true)
-        }
-        if (elapsed >= (reduced ? REDUCED_END_AT : ENTER_AT)) return startBlast()
-        if (elapsed >= (reduced ? REDUCED_FADE_AT : DISSOLVE_AT)) {
-          setQuote('dissolve')
-        } else if (reduced || elapsed >= QUOTE_HOLD_AT) {
-          setQuote('hold')
-        } else if (elapsed >= QUOTE_AT) {
-          setQuote('decode')
-          updateQuote(elapsed)
-        }
-      } else if (elapsed >= BLAST_S) {
-        finish()
+    enter.current = (ex, ey) => {
+      if (blast) return
+      if (seq) {
+        startBlast(ex, ey)
         return
       }
-      if (!reduced || phase === 'blast') paint()
-      schedule()
-    }
-
-    advance.current = (x, y) => {
-      if (!active) return
-      if (phase === 'seq') {
-        startBlast(x, y)
-      } else if (phase === 'idle') {
-        phase = 'seq'
-        setStage('seq')
-        if (reduced) setQuote('hold')
-        paint()
-        schedule()
+      if (go.current) go.current.style.opacity = '0'
+      if (!W || !H) build()
+      ensureFrame()
+      setStage('seq')
+      handScene = makeHands(handsHost, W, H, dpr, light, COL_GLYPHS)
+      if (reduced) {
+        seq = { at: null, last: 0, reduced: true, skipShown: false, fadingOut: false, staticDrawn: false }
+        setQuoteLive(true)
+        setQuoteVisible(true)
+        return
+      }
+      buildNameBuffers()
+      seq = {
+        at: null,
+        last: 0,
+        reduced: false,
+        glitchTick: -1,
+        strips: [],
+        dust: [],
+        quoteActivated: false,
+        skipShown: false,
+        dissolvingStarted: false,
       }
     }
-    refresh.current = resize
+
+    skipRef.current = (ex, ey) => {
+      if (!seq || blast) return
+      startBlast(ex ?? W / 2, ey ?? H / 2)
+    }
+
+    const onMove = (e) => {
+      ptr = { x: e.clientX, y: e.clientY }
+      if (go.current && !blast && !seq && e.pointerType !== 'touch') {
+        const halfW = go.current.offsetWidth / 2 + 4, halfH = go.current.offsetHeight / 2 + 4
+        const x = Math.max(halfW, Math.min(e.clientX, innerWidth - halfW))
+        const y = Math.max(halfH, Math.min(e.clientY, innerHeight - halfH))
+        go.current.classList.add('name-intro__go--following')
+        go.current.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
+        go.current.style.opacity = '1'
+      }
+    }
+    const onLeave = () => { ptr = null; if (go.current) go.current.style.opacity = '0' }
+    const onResize = () => build()
+    const onWindowKeyDown = (e) => {
+      if (!seq || blast) return
+      if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        e.stopPropagation()
+        skipRef.current(W / 2, H / 2)
+      }
+    }
 
     const onVisibility = () => {
-      cancelAnimationFrame(raf)
-      raf = 0
-      last = null
-      schedule()
-    }
-    const onMotion = () => {
-      reduced = motion.matches
-      if (phase === 'seq') {
-        elapsed = 0
-        last = null
-        setQuote(reduced ? 'hold' : 'hidden')
+      if (document.hidden) {
+        if (!raf) return
+        cancelAnimationFrame(raf)
+        raf = 0
+        hiddenAt = performance.now()
+        return
       }
-      if (phase === 'blast' && reduced) finish()
-      paint()
-    }
-    const onMove = (e) => {
-      if (phase !== 'idle' || !go.current || e.pointerType === 'touch') return
-      pointer = { x: e.clientX, y: e.clientY }
-      const halfW = go.current.offsetWidth / 2 + 4
-      const halfH = go.current.offsetHeight / 2 + 4
-      const x = Math.max(halfW, Math.min(pointer.x, W - halfW))
-      const y = Math.max(halfH, Math.min(pointer.y, H - halfH))
-      go.current.classList.add('name-intro__go--following')
-      go.current.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
-      paint()
-    }
-    const onLeave = () => {
-      pointer = null
-      if (phase !== 'idle' || !go.current) return
-      go.current.classList.remove('name-intro__go--following')
-      go.current.style.removeProperty('transform')
-      paint()
-    }
-    const onSkipKey = (e) => {
-      if (phase !== 'seq' || e.repeat || !['Escape', 'Enter', ' '].includes(e.key)) return
-      if (e.target instanceof HTMLButtonElement && e.key !== 'Escape') return
-      e.preventDefault()
-      e.stopPropagation()
-      startBlast()
+      if (hiddenAt !== null) {
+        const paused = performance.now() - hiddenAt
+        t0 += paused
+        if (seq?.at != null) {
+          seq.at += paused
+          seq.last += paused
+        }
+        if (blast?.at != null) blast.at += paused
+        hiddenAt = null
+        raf = requestAnimationFrame(draw)
+      } else if (W && H) {
+        ensureFrame()
+      }
     }
 
-    resize()
-    document.fonts.load('900 100px "Archivo Variable"').then(() => {
-      if (active && phase === 'idle') resize()
-    }, () => {})
-    window.addEventListener('resize', resize)
-    window.addEventListener('pointermove', onMove)
-    window.addEventListener('keydown', onSkipKey, true)
+    document.fonts.load('900 100px "Archivo Variable"').finally(() => {
+      if (!alive || blast) return
+      build()
+      ensureFrame()
+    })
+    addEventListener('resize', onResize)
+    addEventListener('pointermove', onMove)
     document.addEventListener('pointerleave', onLeave)
     document.addEventListener('visibilitychange', onVisibility)
-    motion.addEventListener('change', onMotion)
+    addEventListener('keydown', onWindowKeyDown, true)
     return () => {
-      active = false
+      alive = false
       cancelAnimationFrame(raf)
-      window.removeEventListener('resize', resize)
-      window.removeEventListener('pointermove', onMove)
-      window.removeEventListener('keydown', onSkipKey, true)
+      handsHost.replaceChildren()
+      removeEventListener('resize', onResize)
+      removeEventListener('pointermove', onMove)
       document.removeEventListener('pointerleave', onLeave)
       document.removeEventListener('visibilitychange', onVisibility)
-      motion.removeEventListener('change', onMotion)
+      removeEventListener('keydown', onWindowKeyDown, true)
     }
-  }, [onDone])
+  }, [onDone, light])
 
-  useEffect(() => {
-    refresh.current?.()
-  }, [light, quote])
+  const handleClick = (e) => {
+    if (stageRef.current === 'blast') return
+    enter.current(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2)
+  }
 
-  const onClick = (e) => {
-    advance.current?.(e.detail ? e.clientX : undefined, e.detail ? e.clientY : undefined)
+  const handleKeyDown = (e) => {
+    if (stageRef.current !== 'idle') return
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault()
+      enter.current(innerWidth / 2, innerHeight / 2)
+    }
   }
-  const onKeyDown = (e) => {
-    if (stage !== 'idle' || e.repeat || !['Enter', ' '].includes(e.key)) return
-    e.preventDefault()
-    advance.current?.()
+
+  const handleSkipClick = (e) => {
+    e.stopPropagation()
+    skipRef.current(e.clientX || innerWidth / 2, e.clientY || innerHeight / 2)
   }
-  const quoteHidden = quoteStage === 'hidden'
-  const quoteClass = `name-intro__quote name-intro__quote--${quoteStage}`
+
+  const quoteClasses = [
+    'name-intro__quote',
+    reducedMode ? 'name-intro__quote--reduced' : 'name-intro__quote--animated',
+    quoteVisible ? 'name-intro__quote--visible' : '',
+    dissolving ? 'name-intro__quote--dissolve' : '',
+  ].filter(Boolean).join(' ')
 
   return (
     <div
-      ref={root}
+      ref={rootRef}
       className={`name-intro${stage === 'seq' ? ' name-intro--seq' : ''}${stage === 'blast' ? ' name-intro--entering' : ''}`}
-      style={{ '--intro-pulse': light ? '#d80f2a' : '#ff2a4f' }}
       role={stage === 'idle' ? 'button' : 'region'}
       tabIndex={stage === 'blast' ? -1 : 0}
       aria-label={stage === 'idle' ? `${NAME}. ${enterSiteLabel}` : `${NAME}. ${quote.skipAria}`}
-      onClick={onClick}
-      onKeyDown={onKeyDown}
+      onClick={handleClick}
+      onKeyDown={handleKeyDown}
     >
-      <canvas ref={canvasRef} className="name-intro__canvas" aria-hidden="true" />
+      <canvas ref={cv} className="name-intro__canvas" aria-hidden="true" />
+      <div ref={handsRef} className="name-intro__hands" aria-hidden="true" />
       {stage === 'idle' && <span ref={go} className="name-intro__go">[ {enterLabel} ]</span>}
 
       <div className="name-intro__stage">
-        <div ref={artRef} className="name-intro__art" />
-        <figure ref={figure} className={quoteClass} aria-live="polite" aria-atomic="true" lang={quote.lang}>
-          <blockquote className="name-intro__blockquote">
-            <span className="name-intro__quote-final" aria-hidden={quoteHidden}>{quote.text}</span>
-            <span ref={quoteVisual} className="name-intro__quote-visual" aria-hidden="true" />
-          </blockquote>
-          <figcaption className="name-intro__attr">
-            <span className="name-intro__quote-final" aria-hidden={quoteHidden}>{quote.attr}</span>
-            <span ref={attrVisual} className="name-intro__quote-visual" aria-hidden="true" />
-          </figcaption>
+        <figure ref={quoteBoxRef} className={quoteClasses} aria-live="polite" aria-atomic="true" lang={quote.lang}>
+          {quoteLive && (
+            <>
+              <blockquote className="name-intro__blockquote">
+                <span className="name-intro__quote-final">{quote.text}</span>
+                {!reducedMode && (
+                  <span className="name-intro__quote-visual" aria-hidden="true">
+                    <span ref={qDoneRef} />
+                    <span ref={qScrambleRef} className="name-intro__scramble" />
+                    <span className="name-intro__cursor">_</span>
+                  </span>
+                )}
+              </blockquote>
+              <figcaption className="name-intro__attr">
+                <span className="name-intro__attr-final">{quote.attr}</span>
+                {!reducedMode && (
+                  <span className="name-intro__attr-visual" aria-hidden="true">
+                    <span ref={aDoneRef} />
+                    <span ref={aScrambleRef} className="name-intro__scramble" />
+                  </span>
+                )}
+              </figcaption>
+            </>
+          )}
         </figure>
       </div>
 
@@ -623,10 +825,7 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
           aria-label={quote.skipAria}
           aria-hidden={!showSkip}
           tabIndex={showSkip ? 0 : -1}
-          onClick={(e) => {
-            e.stopPropagation()
-            onClick(e)
-          }}
+          onClick={handleSkipClick}
         >
           [ {quote.skip} ]
         </button>

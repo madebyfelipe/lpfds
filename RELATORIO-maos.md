@@ -1,23 +1,25 @@
-# Relatório da intro de mãos ASCII · rodada 2
+# Intro de mãos ASCII · rodada 3
 
-Prévia no Vite em [localhost:3411](http://localhost:3411/). As capturas usam [tema escuro em inglês](http://localhost:3411/?theme=dark&lang=en) no desktop e [tema claro em português](http://localhost:3411/?theme=light&lang=pt) no celular.
+Prévia no Vite da porta 3411. As capturas foram feitas no Firefox, em inglês no desktop escuro e em português no celular claro. [Desktop](http://localhost:3411/?theme=dark&lang=en) · [Celular](http://localhost:3411/?theme=light&lang=pt)
 
-## Arte e animação
+- A referência `ref-maos/maos-ref3.png` foi amostrada em uma grade de 288 × 96. O script `scripts/bake-intro-hands.py` grava cinco bits de luminância com correção de gama e um bit de acento em `src/intro-hands-data.js`. O mapa ocupa 5,8 kB em gzip e o PNG fica fora do bundle.
+- O antebraço de Adão entra pelo canto inferior esquerdo. O de Deus entra pelo superior direito, com os dedos recolhidos abaixo do indicador. Cada braço segue a diagonal até o contato central, com glifos pequenos, relevo branco e cinza no escuro, tinta escura no claro e acentos no vermelho do tema.
+- Os braços deslizam com desaceleração, glifos percorrem os antebraços e o relevo pulsa com uma oscilação suave de enquadramento. Os indicadores tremem na aproximação e se tocam aos 4,08 s. A centelha lança uma onda radial de glifos e dois pulsos percorrem os antebraços do centro aos cantos. A citação começa a decodificar aos 4,24 s, termina aos 4,97 s e fica legível até a dissolução aos 7,40 s. O evento `intro-enter` é emitido aos 7,78 s.
+- A intro compõe os braços em canvases rasterizados, usa uma camada menor para os efeitos e libera as camadas na saída. A animação dos planetas começa com `intro-enter`, quando a home entra em cena. O movimento reduzido exibe os braços e a citação estáticos.
 
-- Tracei a silhueta no recorte colorido de *A Criação de Adão* e amostrei a luminância e as bordas internas da versão em preto e branco em blocos de 5 px. A grade resultante está em `src/intro-hands-data.js` e ocupa 3,7 kB em gzip. Os PNGs de referência ficam fora do bundle.
-- A grade mantém o punho de Adão dobrado e os dedos pendentes. Na mão de Deus, o indicador estendido se separa do polegar cruzado e dos dedos recolhidos. Os antebraços se dissolvem nas laterais durante a aproximação. No celular, o enquadramento mais próximo e os glifos mais densos destacam os dedos.
-- Aos 4,08 s, um núcleo maior no vão lança duas frentes radiais de glifos e colore brevemente as duas mãos em `#ff2a4f` no tema escuro e `#d80f2a` no claro. A citação aparece em uma área abaixo da arte e está completa por volta de 4,97 s. A entrada do site começa com `intro-enter` aos 7,78 s, junto da transição final de 2,2 s.
-- O modo de movimento reduzido mostra as mãos estáticas e a citação completa. A introdução pode ser pulada pelos controles existentes.
+## Nome e verificação
 
-## Verificação
-
-- `npm run build` passou com o aviso de tamanho do chunk 3D `Scene`.
-- Inspecionei os seis quadros nos tamanhos finais e revi a sequência normal e a de movimento reduzido no Chrome. O Playwright verificou a área da citação, inclusive em telas baixas, a cor nos dois temas, teclado, toque, pausa com a aba oculta, redimensionamento e emissão única de `intro-enter`.
+- Comparei `GLYPHS`, `COL_GLYPHS`, a máscara, os buffers RGB, a reação ao cursor, a invasão e a explosão com `41c166d`. O Firefox confirmou igualdade pixel a pixel no nome resolvido, na reação ao cursor, em dois quadros da invasão e nos três quadros da explosão, usando o mesmo relógio e a mesma semente nas duas versões. [Explosão inicial](shots/maos3/nome-blast-01.png) · [160 ms](shots/maos3/nome-blast-02.png) · [510 ms](shots/maos3/nome-blast-03.png)
+- O teste de layout verificou glifos nos dois cantos e espaço entre a citação e a arte em 1440 × 900 e 390 × 844. Também verificou teclado, toque, pausa com a aba oculta, redimensionamento, composição estática em movimento reduzido e emissão única de `intro-enter`.
+- O desenho mediano por quadro levou 5 ms no desktop e 4 ms no celular no Firefox headless. A taxa variou, com quedas abaixo de 60 fps, sobretudo na invasão RGB e na centelha. O Chrome headless no desktop teve intervalo mediano de 6,1 ms, com média de 52 fps no trecho da centelha.
+- `npm run build` passou com o aviso de tamanho do chunk `Scene`.
+- Uma edição paralela da transição foi preservada em `shots/maos3/.qa/edicao-paralela/`. A rodada usa a invasão de `41c166d`.
 
 | Momento | Desktop · 1440 × 900 | Celular · 390 × 844 |
 | --- | --- | --- |
-| Formação · ~1,54 s | [PNG](shots/maos2/desktop-formando.png) | [PNG](shots/maos2/mobile-formando.png) |
-| Dedos próximos · ~3,87 s | [PNG](shots/maos2/desktop-dedos-proximos.png) | [PNG](shots/maos2/mobile-dedos-proximos.png) |
-| Centelha e citação · ~5,00 s | [PNG](shots/maos2/desktop-centelha-frase.png) | [PNG](shots/maos2/mobile-centelha-frase.png) |
+| Entrada · 2,17 s | [PNG](shots/maos3/desktop-entrada.png) | [PNG](shots/maos3/mobile-entrada.png) |
+| Dedos próximos · 3,89 s | [PNG](shots/maos3/desktop-dedos-proximos.png) | [PNG](shots/maos3/mobile-dedos-proximos.png) |
+| Centelha · 4,24 s | [PNG](shots/maos3/desktop-centelha.png) | [PNG](shots/maos3/mobile-centelha.png) |
+| Citação completa · 6,30 s | [PNG](shots/maos3/desktop-frase.png) | [PNG](shots/maos3/mobile-frase.png) |
 
-As capturas estão em `shots/maos2/`, diretório local ignorado pelo Git.
+As capturas ficam em `shots/maos3/`, diretório local ignorado pelo Git.

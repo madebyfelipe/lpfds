@@ -147,6 +147,7 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
     const canvas = cv.current
     const g = canvas.getContext('2d') // sem canvas: só os links, em posição fixa
     const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+    let waitingForIntro = !!document.querySelector('.name-intro:not(.name-intro--entering)')
     let W = 0, H = 0, m = null, ch = 9, cw = 5.4, raf = 0, last = performance.now(), time = 0
     let fg = '#ece7dc', accent = '#ff5269', red = '#ff2a4f', bg = '#000000'
     const colors = () => {
@@ -245,10 +246,14 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
       draw(now)
       if (zoomRef.current || (!reduced && !document.hidden && !openRef.current)) raf = requestAnimationFrame(loop)
     }
-    const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop) } }
+    const kick = () => {
+      if (!raf && !waitingForIntro) { last = performance.now(); raf = requestAnimationFrame(loop) }
+    }
+    const onIntro = () => { waitingForIntro = false; kick() }
     const onResize = () => { size(); kick() }
     size(); kick()
     addEventListener('resize', onResize)
+    addEventListener('intro-enter', onIntro)
     document.addEventListener('visibilitychange', kick)
     const theme = new MutationObserver(() => { colors(); kick() })
     theme.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
@@ -256,6 +261,7 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
     return () => {
       cancelAnimationFrame(raf)
       removeEventListener('resize', onResize)
+      removeEventListener('intro-enter', onIntro)
       document.removeEventListener('visibilitychange', kick)
       theme.disconnect()
     }
@@ -357,6 +363,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
     const scroller = scrollRef.current
     const motionQuery = matchMedia('(prefers-reduced-motion: reduce)')
     let reduced = motionQuery.matches
+    let waitingForIntro = !!document.querySelector('.name-intro:not(.name-intro--entering)')
     let m = null, dpr = 1, ch = 10, cw = 6, raf = 0, last = performance.now(), time = 0
     let fg = '#ece7dc', accent = '#ff5269'
     let fullPaint = true
@@ -436,8 +443,9 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
     }
     const kick = (paintAll = false) => {
       if (paintAll) fullPaint = true
-      if (!raf) { last = performance.now(); raf = requestAnimationFrame(loop) }
+      if (!raf && !waitingForIntro) { last = performance.now(); raf = requestAnimationFrame(loop) }
     }
+    const onIntro = () => { waitingForIntro = false; kick(true) }
     const onResize = () => { size(); kick(true) }
     const onScroll = () => { if (!reduced) kick(false) }
     const detachDetents = attachDetents(scroller, ".planet-card", "y")
@@ -446,6 +454,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
 
     size(); kick(true)
     addEventListener('resize', onResize)
+    addEventListener('intro-enter', onIntro)
     scroller?.addEventListener('scroll', onScroll, { passive: true })
     document.addEventListener('visibilitychange', onVisibility)
     motionQuery.addEventListener('change', onMotion)
@@ -456,6 +465,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
     return () => {
       cancelAnimationFrame(raf)
       removeEventListener('resize', onResize)
+      removeEventListener('intro-enter', onIntro)
       scroller?.removeEventListener('scroll', onScroll)
       document.removeEventListener('visibilitychange', onVisibility)
       motionQuery.removeEventListener('change', onMotion)
