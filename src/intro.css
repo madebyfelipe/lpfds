@@ -5,13 +5,22 @@
 }
 
 .name-intro .name-intro__go {
-  background: transparent;
+  background: var(--bg);
   color: var(--fg);
   font-family: var(--mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  padding: 2px 4px;
+}
+
+.name-intro__go-bracket {
+  color: var(--accent);
 }
 
 .name-intro--seq {
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
 }
 
 .name-intro__hands,
@@ -173,7 +182,7 @@
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  cursor: pointer;
+  cursor: var(--cursor-pointer, pointer);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.25s ease, color 0.16s ease, border-color 0.16s ease;
@@ -182,10 +191,6 @@
 .name-intro__skip--visible {
   opacity: 0.86;
   pointer-events: auto;
-}
-
-.name-intro--handoff .name-intro__skip {
-  filter: grayscale(1);
 }
 
 .name-intro__skip:is(:hover, :focus-visible) {

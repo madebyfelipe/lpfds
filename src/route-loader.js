@@ -1,9 +1,10 @@
 import { createElement, lazy, useRef } from 'react'
+import { trackBusy } from './cursor.js'
 
 export function lazyRoute(importModule) {
   let loaded
   let pending
-  const load = () => pending ??= importModule().then(({ default: Page }) => {
+  const load = () => pending ??= trackBusy(importModule()).then(({ default: Page }) => {
     loaded = Page
     return { default: Page }
   }, (error) => {

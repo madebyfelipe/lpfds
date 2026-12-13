@@ -151,17 +151,28 @@ export function makeHands(host, W, H, dpr, light, columnGlyphs) {
   host.style.transformOrigin = `${gapX}px ${gapY}px`
   host.replaceChildren(...hands.map(({ wrapper }) => wrapper), overlay)
 
-  const radius = Math.min(H, W) * 0.18
-  const halo = ctx.createRadialGradient(gapX, gapY, 0, gapX, gapY, radius)
-  halo.addColorStop(0, red)
-  halo.addColorStop(0.24, `${red}7d`)
-  halo.addColorStop(1, `${red}00`)
-  const burst = Array.from({ length: compact ? 125 : 200 }, (_, i) => {
-    const angle = i * 2.399963
-    const speed = (0.37 + 0.18 * noise(i * 661 + 6)) * Math.hypot(W, H)
-    const seed = noise(i * 483 + 7)
-    return { i, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, seed, scale: 1 + Math.floor(seed * 4) * 0.4 }
-  }).sort((a, b) => a.scale - b.scale)
+  // A estrela que nasce no toque: o mesmo "*" do cursor do site, desenhado em traço (sem brilho).
+  const starHalf = Math.max(21, Math.round(Math.min(W, H * 1.2) / 105) * 3) / 2
+  const drawStar = (scale, opacity) => {
+    if (opacity <= 0.01) return
+    const r = starHalf * scale
+    ctx.globalAlpha = opacity
+    ctx.strokeStyle = red
+    ctx.lineWidth = Math.max(2, r / 6)
+    ctx.lineCap = 'square'
+    ctx.beginPath()
+    for (const a of [Math.PI / 2, Math.PI / 6, -Math.PI / 6]) {
+      const dx = Math.cos(a) * r, dy = Math.sin(a) * r
+      ctx.moveTo(gapX - dx, gapY - dy)
+      ctx.lineTo(gapX + dx, gapY + dy)
+    }
+    ctx.stroke()
+  }
+  const easeStar = (t) => 1 - (1 - clamp(t)) ** 3
+  // Um pulso só: 0.6 → 1.3 em 220ms, volta a 1 em 380ms.
+  const starScale = (later) => later < 0.22
+    ? 0.6 + 0.7 * easeStar(later / 0.22)
+    : 1.3 - 0.3 * easeStar((later - 0.22) / 0.16)
 
   let stampSize = 0
   const stamp = (char, x, y, color, opacity, scale = 1) => {
@@ -250,31 +261,6 @@ export function makeHands(host, W, H, dpr, light, columnGlyphs) {
       target.restore()
       return
     }
-    if (sparkActive) {
-      const flash = Math.exp(-later * 11)
-      ctx.globalAlpha = flash * 0.61 + Math.exp(-later * 3.7) * 0.22
-      ctx.fillStyle = halo
-      ctx.fillRect(gapX - radius, gapY - radius, radius * 2, radius * 2)
-      ctx.globalAlpha = flash * 0.09
-      ctx.fillStyle = red
-      ctx.fillRect(-8, -8, W + 16, H + 16)
-      for (const { i, vx, vy, seed, scale } of burst) {
-        const age = later - (i % 4 === 0 ? seed * 0.24 : 0)
-        if (age < 0) continue
-        const travel = age + 0.012
-        const alpha = (0.52 + seed * 0.46) * (1 - smooth((age - 0.22) / 1.12))
-        const char = columnGlyphs[(i + (tick >> 1)) % columnGlyphs.length]
-        stamp(char, gapX + vx * travel, gapY + vy * travel, red, alpha, scale)
-      }
-      const core = Math.exp(-later * 3.3)
-      stamp('+', gapX, gapY, red, core, 4.7 + flash * 3.8)
-      for (let i = 0; i < 4; i++) {
-        const spread = (8 + later * 79) * (compact ? 0.68 : 1)
-        const x = gapX + (i & 1 ? -spread : spread)
-        const y = gapY + (i & 2 ? -spread : spread)
-        stamp(i === 0 || i === 3 ? '\\' : '/', x, y, red, core * 0.9, 1.4 + flash)
-      }
-      stamp('+', gapX, gapY, ink, Math.exp(-later * 4.2), 2.2 + flash * 1.5)
-    }
+    if (later >= 0) drawStar(reduced ? 1 : starScale(later), reduced ? 1 : clamp(later / 0.22))
   }
 }

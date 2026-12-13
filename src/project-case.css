@@ -91,7 +91,7 @@
 .site-frame__tabs::-webkit-scrollbar { display: none; }
 .site-frame__tab {
   flex: none; min-height: 40px; padding: 0 14px; border: 1px solid transparent; border-bottom: 0; border-radius: 4px 4px 0 0;
-  background: none; color: var(--paper-muted); font: 500 12px/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer;
+  background: none; color: var(--paper-muted); font: 500 12px/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; cursor: var(--cursor-pointer, pointer);
 }
 .site-frame__tab:hover { color: var(--paper-ink); }
 .site-frame__tab[aria-selected='true'] { background: var(--paper); border-color: var(--line); border-top: 2px solid var(--paper-accent); color: var(--paper-ink); }
@@ -129,7 +129,7 @@
   width: 100%; height: 100%; min-height: 44px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; align-content: start;
   padding: 12px; border: 1px solid var(--line); border-radius: 4px; background: none; color: var(--paper-ink); font: inherit; text-align: start;
 }
-button.site-frame__index-item { cursor: pointer; transition: border-color 0.2s; }
+button.site-frame__index-item { cursor: var(--cursor-pointer, pointer); transition: border-color 0.2s; }
 button.site-frame__index-item:hover, .site-frame__index-item[aria-pressed='true'] { border-color: var(--paper-accent); }
 .site-frame__index-number { grid-row: span 2; font: 500 12px/1.6 var(--mono); color: var(--paper-accent); }
 .site-frame__index-label { font-weight: 500; }
@@ -149,7 +149,7 @@ button.site-frame__index-item:hover, .site-frame__index-item[aria-pressed='true'
 .case-board__toggle {
   margin: 14px auto 0; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 16px;
   border: 1px solid var(--control-line); border-radius: 4px; background: var(--paper); color: var(--paper-ink);
-  font: 500 13px/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; cursor: pointer; transition: border-color 0.2s, color 0.2s;
+  font: 500 13px/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; cursor: var(--cursor-pointer, pointer); transition: border-color 0.2s, color 0.2s;
 }
 .case-board__toggle span { color: var(--paper-accent); }
 .case-board__toggle:hover { border-color: var(--paper-accent); }

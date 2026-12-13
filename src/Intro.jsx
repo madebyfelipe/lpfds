@@ -13,7 +13,19 @@ const STAR = '.:-~\'`'
 const RESOLVE = [0.35, 2.95]
 const BLAST_S = 2.2
 const FADE_S = 0.7
-const REPEL = 110
+// Caos do cursor: raio com queda na probabilidade de troca (borda pontilhada, nada se desloca).
+const CHAOS_R = 80
+const CHAOS_CORE = 30
+const CHAOS_ACCENT = 0.08
+const CHAOS_HOLD = 0.25 // re-decodificação depois que o raio passa
+const CHAOS_JITTER = 0.12
+const CHAOS_IDLE = 1.5 // ponteiro parado: o caos encolhe
+const CHAOS_SHRINK = 0.6
+// textura do caos: só glifos pesados ou vazio, para contrastar com o nome
+const NOISE_SOLID = '#@%8  '
+const HEAVY = '#@%8'
+const DENSE_FIELD = '@#%&8WM'
+const SETTLE_RAMP = '@#%=+-:.'
 const MAX_SPARKS_DESKTOP = 2400
 const MAX_SPARKS_MOBILE = 900
 // Escada de linhas, como no original (deslocamento em em por linha).
@@ -21,11 +33,11 @@ const LINES = [['FEL', 0], ['IPE', 0.9], ['SIL', 0.35], ['VA', 1.4]]
 const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace'
 
 // Marcos da sequência em segundos após o primeiro clique/Enter.
-const T_HANDOFF_START = 0.70
-const T_HANDOFF_END = 1.80
-// Quadros a 60 Hz. Os intervalos maiores seguram a imagem como um frame corrompido.
-const HANDOFF_FRAMES = [0, 3, 7, 9, 13, 14, 17, 21, 26, 27, 29, 34, 37, 42, 46, 49, 54, 58, 62]
-const HANDOFF_SLICES = { 9: [0.52, 0.15], 27: [0.24, -0.19], 42: [0.92, 0.15], 54: [0.08, -0.14] }
+// O clique espalha o caos: onda a partir do ponto, campo denso, e o ruído assenta nas mãos.
+const T_WAVE_END = 0.35
+const T_DENSE_END = 0.70
+const T_SETTLE_END = 1.80
+const SETTLE_STEP = 0.35 // tempo de cada célula descer a rampa até sumir
 const T_SKIP_SHOW = 0.60
 const T_QUOTE_START = CONTACT_AT + 0.16
 const T_QUOTE_DECODE_END = 4.87
@@ -56,7 +68,7 @@ const QUOTES = {
 }
 
 const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v)
-const easeOutExpo = (t) => (t >= 1 ? 1 : 1 - 2 ** (-10 * t))
+const easeOutQuart = (t) => 1 - (1 - clamp01(t)) ** 4
 const hash = (n) => {
   let x = (n | 0) ^ 0x9e3779b9
   x = Math.imul(x ^ (x >>> 16), 0x85ebca6b)
@@ -107,13 +119,14 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
     const paper = style.getPropertyValue('--bg').trim() || (light ? '#f5f2ed' : '#000')
     const ink = style.getPropertyValue('--fg').trim() || (light ? '#211b1b' : '#ece7dc')
     const accent = style.getPropertyValue('--accent').trim() || (light ? '#bc0319' : '#ff5269')
-    const blockPaper = light ? '#d8d8d8' : '#242424'
     const spark = light ? accent : ink
     const reduced = !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
     setReducedMode(reduced)
 
     let W = 0, H = 0, dpr = 1, cw = 8, ch = 12, cols = 0, rows = 0
-    let grid = [], bg = [], when = new Float32Array(0), seed = new Float32Array(0)
+    let grid = [], bg = [], when = new Float32Array(0), seed = new Float32Array(0), stir = new Float32Array(0)
+    let still = 0 // instante do último movimento do ponteiro (segundos do laço)
+    let lastT = 0
     let handScene
     let hiddenAt = null
     let raf = 0, t0 = 0, alive = true, ptr = null
@@ -122,38 +135,14 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
     let blast = null // { at, sparks }
     let handoff = null
 
+    // Camada fora da tela onde as mãos são desenhadas enquanto o ruído ainda as cobre.
     const buildHandoff = () => {
-      const makeFrame = () => {
-        const c = document.createElement('canvas')
-        c.width = canvas.width
-        c.height = canvas.height
-        const g = c.getContext('2d')
-        g.setTransform(dpr, 0, 0, dpr, 0, 0)
-        return g
-      }
-      const name = makeFrame()
-      name.fillStyle = ink
-      name.font = `${ch}px ${MONO}`
-      name.textBaseline = 'top'
-      for (let y = 0; y < rows; y++) name.fillText(grid[y], 0, y * ch)
-
-      const { width, height } = canvas
-      const tiles = []
-      for (let y = 0, row = 0; y < height; row++) {
-        const seed = row * 113
-        const h = Math.min(height - y, Math.max(1, Math.round(height * (0.027 + hash(seed) * 0.085))))
-        const square = Math.min(Math.round(h * (0.8 + hash(seed + 1) * 0.55)), Math.floor(width / 3))
-        const split = Math.round((width - square) * (0.12 + hash(seed + 2) * 0.76))
-        for (const [x, w] of [[0, split], [split, square], [split + square, width - split - square]]) {
-          if (w === 0) continue
-          const id = tiles.length + 1
-          const reveal = 20 + Math.floor(hash(id * 61) * 28)
-          const snap = reveal + 6 + Math.floor(hash(id * 149) * 9)
-          tiles.push({ x, y, w, h, id, reveal, snap, square: x === split })
-        }
-        y += h
-      }
-      handoff = { name: name.canvas, hands: makeFrame(), tiles, frame: -1 }
+      const c = document.createElement('canvas')
+      c.width = canvas.width
+      c.height = canvas.height
+      const g = c.getContext('2d')
+      g.setTransform(dpr, 0, 0, dpr, 0, 0)
+      handoff = { hands: g }
     }
 
     const build = () => {
@@ -193,6 +182,7 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
       bg = []
       when = new Float32Array(cols * rows)
       seed = new Float32Array(cols * rows)
+      stir = new Float32Array(cols * rows)
       const waves = Array.from({ length: 4 }, () => [
         Math.random() * 0.12 + 0.03,
         Math.random() * 0.12 + 0.03,
@@ -227,60 +217,114 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
 
     const cell = (i, y, x, t) => {
       const final = grid[y][x] === ' ' ? bg[y][x] : grid[y][x]
+      if (final !== ' ' && t < stir[i]) {
+        const k = Math.floor(t * 16 + seed[i] * 16)
+        return NOISE_SOLID[((i * 2654435761 + k * 977) >>> 0) % NOISE_SOLID.length]
+      }
       if (reduced || t >= when[i]) return final
       const k = Math.floor(t * 16 + seed[i] * 16)
       const h = ((i * 2654435761 + k * 977) >>> 0) % 1000
       return h < 550 ? NOISE[(h * 7) % NOISE.length] : ' '
     }
 
-    const drawHandoff = (r) => {
-      const frame = HANDOFF_FRAMES.findLast((f) => f <= (r - T_HANDOFF_START) * 60)
-      if (frame === handoff.frame) return
-      if (handoff.frame < 0) root.classList.add('name-intro--handoff')
-      handoff.frame = frame
-
-      const { name, hands, tiles } = handoff
-      const { width, height } = canvas
-      if (frame >= 21) {
-        hands.clearRect(0, 0, width / dpr, height / dpr)
-        // Os primeiros blocos já trazem um pedaço da imagem vindoura.
-        handScene(Math.max(1.68, T_HANDOFF_START + frame / 60), 1, false, hands)
-      }
-
-      ctx.save()
-      ctx.resetTransform()
-      const drawBlock = (source, x, y, w, h, dx, tinted, inverted) => {
-        ctx.fillStyle = tinted ? blockPaper : paper
-        ctx.fillRect(x, y, w, h)
-        ctx.drawImage(source, x - dx, y, w, h, x, y, w, h)
-        if (inverted) {
-          ctx.globalCompositeOperation = 'difference'
-          ctx.fillStyle = '#ccc'
-          ctx.fillRect(x, y, w, h)
-          ctx.globalCompositeOperation = 'source-over'
+    // Marca as células sob o ponteiro como ruído. A chance de troca cai do centro à borda.
+    const stirChaos = (t) => {
+      if (!ptr || reduced) return
+      const idle = t - still - CHAOS_IDLE
+      const R = CHAOS_R * (idle <= 0 ? 1 : 1 - easeOutQuart(idle / CHAOS_SHRINK))
+      if (R < 2) return
+      const tick = Math.floor(t * 20)
+      const x0 = Math.max(0, Math.floor((ptr.x - R) / cw)), x1 = Math.min(cols - 1, Math.ceil((ptr.x + R) / cw))
+      const y0 = Math.max(0, Math.floor((ptr.y - R) / ch)), y1 = Math.min(rows - 1, Math.ceil((ptr.y + R) / ch))
+      for (let y = y0; y <= y1; y++) {
+        for (let x = x0; x <= x1; x++) {
+          const d = Math.hypot(x * cw + cw / 2 - ptr.x, y * ch + ch / 2 - ptr.y)
+          if (d >= R) continue
+          const i = y * cols + x
+          if (hash(i * 31 + tick * 7919) < (1 - d / R) ** 1.4) {
+            stir[i] = Math.max(stir[i], t + CHAOS_HOLD + seed[i] * CHAOS_JITTER)
+          }
         }
       }
-      for (const { x, y, w, h, id, reveal, snap, square } of tiles) {
-        const pulse = hash(frame * 157 + id * 47)
-        const showingHands = frame >= reveal
-        const shifted = showingHands ? frame < snap : pulse > (frame < 7 ? 0.84 : 0.45)
-        const shiftRight = showingHands ? x + w / 2 < width / 2 : id % 2 === 0
-        const distance = Math.round(width * (0.035 + 0.14 * pulse))
-        const dx = shifted ? distance * (shiftRight ? 1 : -1) : 0
-        drawBlock(showingHands ? hands.canvas : name, x, y, w, h, dx,
-          shifted && pulse > 0.63, shifted && pulse > (square ? 0.84 : 0.98))
+    }
+
+    // Onda → campo denso → assentamento nas mãos. O nome nunca volta limpo.
+    const drawChaos = (r) => {
+      const { origin } = seq
+      const t = (seq.at - t0) / 1000 + r // relógio do nome: o caos do hover segue fora da onda
+      const tick = Math.floor(r * 16)
+      const far = Math.max(
+        Math.hypot(origin.x, origin.y), Math.hypot(W - origin.x, origin.y),
+        Math.hypot(origin.x, H - origin.y), Math.hypot(W - origin.x, H - origin.y),
+      )
+      const front = 2 * ch
+      const radius = (far + front) * (1 - (1 - clamp01(r / T_WAVE_END)) ** 2.2)
+      const dense = r >= T_WAVE_END
+      const settling = r >= T_DENSE_END
+      const tx = W * 0.5, ty = H * 0.48 // ponto de toque das mãos
+      const touchFar = Math.hypot(Math.max(tx, W - tx), Math.max(ty, H - ty))
+      const span = T_SETTLE_END - T_DENSE_END - SETTLE_STEP
+
+      ctx.globalAlpha = 1
+      ctx.fillStyle = paper
+      ctx.fillRect(0, 0, W, H)
+      if (settling) {
+        const g = handoff.hands
+        g.clearRect(0, 0, W, H)
+        handScene(r, 1, false, g)
+        ctx.drawImage(g.canvas, 0, 0, W, H)
+        ctx.fillStyle = paper
       }
-      const slice = HANDOFF_SLICES[frame]
-      if (slice) {
-        const [y, dx] = slice
-        drawBlock(frame >= 42 ? hands.canvas : name, 0, Math.round(height * y), width,
-          Math.round(height * 0.052), Math.round(width * dx), true, false)
+      const names = [], noises = [], hots = []
+      for (let y = 0; y < rows; y++) {
+        let name = '', noise = '', hot = '', run = -1
+        for (let x = 0; x <= cols; x++) {
+          let a = ' ', b = ' ', c = ' ', covered = false
+          if (x < cols) {
+            const i = y * cols + x
+            const h = hash(i * 131 + tick * 7)
+            const pick = (set) => set[Math.floor(hash(i * 17 + tick * 3) * set.length)]
+            if (settling) {
+              // As células de fora somem primeiro; o ponto de toque, por último.
+              const dt = Math.hypot(x * cw + cw / 2 - tx, y * ch + ch / 2 - ty) / touchFar
+              const gone = T_DENSE_END + SETTLE_STEP + span * ((1 - dt) * 0.9 + seed[i] * 0.1)
+              if (r < gone) {
+                covered = true
+                if (h < 0.85) {
+                  const k = (r - (gone - SETTLE_STEP)) / SETTLE_STEP
+                  b = k > 0 ? SETTLE_RAMP[Math.min(SETTLE_RAMP.length - 1, Math.floor(k * SETTLE_RAMP.length))] : pick(DENSE_FIELD)
+                }
+              }
+            } else if (dense) {
+              if (h < 0.85 * 0.04) c = pick(DENSE_FIELD)
+              else if (h < 0.85) b = pick(DENSE_FIELD)
+            } else {
+              const d = Math.hypot(x * cw + cw / 2 - origin.x, y * ch + ch / 2 - origin.y)
+              if (d < radius - front) { if (h < 0.6) b = pick(NOISE) }
+              else if (d < radius) c = HEAVY[Math.floor(hash(i * 23 + tick) * HEAVY.length)]
+              else a = cell(i, y, x, t)
+            }
+            name += a; noise += b; hot += c
+          }
+          // Enquanto assenta, o papel cobre as mãos onde o ruído ainda não saiu.
+          if (covered && run < 0) run = x
+          else if (!covered && run >= 0) {
+            ctx.fillRect(run * cw, y * ch, (x - run) * cw, ch)
+            run = -1
+          }
+        }
+        names.push(name)
+        noises.push(noise)
+        hots.push(hot)
       }
-      // Inclui os glifos do movimento das mãos na mesma paleta do quadro.
-      ctx.globalCompositeOperation = 'saturation'
-      ctx.fillStyle = '#888'
-      ctx.fillRect(0, 0, width, height)
-      ctx.restore()
+      ctx.font = `${ch}px ${MONO}`
+      ctx.textBaseline = 'top'
+      for (const [lines, color, alpha] of [[names, ink, 1], [noises, ink, dense ? 0.9 : 0.7], [hots, accent, 1]]) {
+        ctx.fillStyle = color
+        ctx.globalAlpha = alpha
+        for (let y = 0; y < rows; y++) ctx.fillText(lines[y], 0, y * ch)
+      }
+      ctx.globalAlpha = 1
     }
 
     const updateQuoteText = (r) => {
@@ -382,7 +426,6 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
       if (blast) return
       seq = null
       handoff = null
-      root.classList.remove('name-intro--handoff')
       handScene = null
       handsHost.replaceChildren()
       setShowSkip(false)
@@ -453,18 +496,9 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
         return
       }
 
-      if (r < T_HANDOFF_START) {
-        ctx.fillStyle = paper
-        ctx.fillRect(0, 0, W, H)
-        ctx.drawImage(handoff.name, 0, 0, canvas.width / dpr, canvas.height / dpr)
-        return
-      }
-      if (r < T_HANDOFF_END) return drawHandoff(r)
+      if (r < T_SETTLE_END) return drawChaos(r)
       if (handoff || seq.dissolvingStarted) ctx.clearRect(0, 0, W, H)
-      if (handoff) {
-        handoff = null
-        root.classList.remove('name-intro--handoff')
-      }
+      handoff = null
 
       const dissolve = clamp01((r - T_QUOTE_HOLD_END) / (T_DISSOLVE_END - T_QUOTE_HOLD_END))
       handScene(r, 1 - dissolve, false)
@@ -562,7 +596,9 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
         band.c1 = band.c0 + Math.floor(cols * (0.15 + Math.random() * 0.35))
       }
       const banding = t < band.until
-      const near = []
+      stirChaos(t)
+      lastT = t
+      const hot = []
       for (let y = 0; y < rows; y++) {
         let s = ''
         const inBand = banding && y >= band.from && y < band.to
@@ -575,21 +611,19 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
             continue
           }
           const c = cell(i, y, x, t)
-          if (ptr && c !== ' ') {
-            const dx = x * cw + cw / 2 - ptr.x, dy = y * ch + ch / 2 - ptr.y
-            const d = Math.hypot(dx, dy)
-            if (d < REPEL) { near.push([c, x * cw, y * ch, dx, dy, d]); s += ' '; continue }
+          // ~8% do núcleo do caos sai no acento
+          if (ptr && c !== ' ' && t < stir[i] && seed[i] < CHAOS_ACCENT
+            && Math.hypot(x * cw + cw / 2 - ptr.x, y * ch + ch / 2 - ptr.y) < CHAOS_CORE) {
+            hot.push([c, x * cw, y * ch])
+            s += ' '
+            continue
           }
           s += c
         }
         ctx.fillText(s, 0, y * ch)
       }
-      // empurrão em volta do cursor
-      for (const [c, x, y, dx, dy, d] of near) {
-        const f = ((REPEL - d) / REPEL) ** 1.5 * REPEL * 0.6
-        const ux = d > 0.5 ? dx / d : 1, uy = d > 0.5 ? dy / d : 0
-        ctx.fillText(c, x + ux * f, y + uy * f)
-      }
+      ctx.fillStyle = accent
+      for (const [c, x, y] of hot) ctx.fillText(c, x, y)
     }
 
     const ensureFrame = () => {
@@ -615,6 +649,7 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
       }
       buildHandoff()
       seq = {
+        origin: { x: ex, y: ey }, // a onda de caos parte daqui
         at: null,
         last: 0,
         reduced: false,
@@ -632,18 +667,27 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
 
     const onMove = (e) => {
       ptr = { x: e.clientX, y: e.clientY }
+      still = lastT
       if (go.current && !blast && !seq && e.pointerType !== 'touch') {
-        const halfW = go.current.offsetWidth / 2 + 4, halfH = go.current.offsetHeight / 2 + 4
-        const x = Math.max(halfW, Math.min(e.clientX, innerWidth - halfW))
-        const y = Math.max(halfH, Math.min(e.clientY, innerHeight - halfH))
+        // rótulo ao lado do ponto quente, sem cobri-lo; vira para dentro perto das bordas
+        const w = go.current.offsetWidth, h = go.current.offsetHeight
+        const x = e.clientX + 20 + w + 4 > innerWidth ? e.clientX - 20 - w : e.clientX + 20
+        const y = e.clientY + 16 + h + 4 > innerHeight ? e.clientY - 16 - h : e.clientY + 16
         go.current.classList.add('name-intro__go--following')
-        go.current.style.transform = `translate(${x}px, ${y}px) translate(-50%, -50%)`
+        go.current.style.transform = `translate(${Math.max(4, x)}px, ${Math.max(4, y)}px)`
         go.current.style.opacity = '1'
       }
     }
-    const onLeave = () => { ptr = null; if (go.current) go.current.style.opacity = '0' }
+    // Teclado ou ponteiro fora: o rótulo volta ao lugar fixo (base da tela)
+    const releaseLabel = () => {
+      if (!go.current) return
+      go.current.classList.remove('name-intro__go--following')
+      go.current.style.transform = ''
+    }
+    const onLeave = () => { ptr = null; if (go.current) go.current.style.opacity = '0'; releaseLabel() }
     const onResize = () => build()
     const onWindowKeyDown = (e) => {
+      if (e.key === 'Tab') releaseLabel()
       if (!seq || blast) return
       if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ') {
         e.preventDefault()
@@ -687,7 +731,6 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
     addEventListener('keydown', onWindowKeyDown, true)
     return () => {
       alive = false
-      root.classList.remove('name-intro--handoff')
       cancelAnimationFrame(raf)
       handsHost.replaceChildren()
       removeEventListener('resize', onResize)
@@ -735,7 +778,11 @@ export default function Intro({ onDone, enterLabel, enterSiteLabel, light }) {
     >
       <canvas ref={cv} className="name-intro__canvas" aria-hidden="true" />
       <div ref={handsRef} className="name-intro__hands" aria-hidden="true" />
-      {stage === 'idle' && <span ref={go} className="name-intro__go">[ {enterLabel} ]</span>}
+      {stage === 'idle' && (
+        <span ref={go} className="name-intro__go">
+          <span className="name-intro__go-bracket">[</span> {enterLabel} <span className="name-intro__go-bracket">]</span>
+        </span>
+      )}
 
       <div className="name-intro__stage">
         <figure ref={quoteBoxRef} className={quoteClasses} aria-live="polite" aria-atomic="true" lang={quote.lang}>

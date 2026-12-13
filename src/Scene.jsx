@@ -152,7 +152,7 @@ export default function Scene({ open, paused, onPick, light }) {
       }
       if (e.pointerType !== 'touch') {
         st.hover = hit(e)
-        el.style.cursor = st.hover ? 'pointer' : st.drag ? 'grabbing' : 'grab'
+        el.style.cursor = st.hover ? 'var(--cursor-pointer, pointer)' : st.drag ? 'grabbing' : 'grab'
       }
     }
     const up = (e) => {
