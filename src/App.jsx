@@ -4,7 +4,8 @@ import Glitch from './Glitch.jsx'
 import Player from './Player.jsx'
 import SectionIcon from './SectionIcon.jsx'
 import { ComingSoon, MediaPanel, Strip, WhitePage } from './Pages.jsx'
-import { DESIGN, NAME, SECTIONS } from './data'
+import { DESIGN, NAME, SECTIONS, projectText } from './data'
+import { pageMeta, SITE_URL } from './seo.js'
 import { LanguageContext, LanguageSwitch, readLanguage, translate } from './language.jsx'
 import { decodeText } from './decodeText.js'
 import { onIntent, prefetchProjectModule, ProjectPage } from './project-route.js'
@@ -158,7 +159,18 @@ export default function App() {
   const sectionOpen = !!section || designView
   const currentSection = project ? 'design' : route
   const title = t(titleOf(route))
-  useEffect(() => { document.title = route ? `${title} — ${NAME}` : NAME }, [route, title])
+  // título, descrição e canonical por rota (mesma fonte do HTML estático: src/seo.js)
+  useEffect(() => {
+    const meta = pageMeta(route, lang, projectText)
+    document.title = meta.title
+    const set = (sel, attr, value) => document.head.querySelector(sel)?.setAttribute(attr, value)
+    set('meta[name="description"]', 'content', meta.description)
+    set('meta[property="og:title"]', 'content', meta.title)
+    set('meta[property="og:description"]', 'content', meta.description)
+    set('link[rel="canonical"]', 'href', `${SITE_URL}${meta.canonical === '/' ? '/' : meta.canonical}`)
+    set('meta[property="og:url"]', 'content', `${SITE_URL}${meta.canonical === '/' ? '/' : meta.canonical}`)
+    set('meta[name="robots"]', 'content', meta.index ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' : 'noindex, follow')
+  }, [route, lang])
   useEffect(() => {
     if (!project) setHasScene(true)
     if (route === 'design' || designView) prefetchProjectModule()

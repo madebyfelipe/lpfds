@@ -86,7 +86,7 @@ const CODING = [
 
 ]
 
-const LOGS = {
+export const LOGS = {
   en: { experience: EXPERIENCE, coding: { entries: CODING } },
   pt: {
     experience: {

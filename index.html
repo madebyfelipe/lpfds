@@ -10,6 +10,8 @@
     <style>
       :root { --bg: #000; background: var(--bg); color-scheme: dark; }
       :root[data-theme="light"] { --bg: #f5f2ed; color-scheme: light; }
+      /* conteúdo em texto para bots (scripts/seo-build.mjs); o React troca ao montar */
+      .seo-static { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     </style>
     <script>
       (() => {
