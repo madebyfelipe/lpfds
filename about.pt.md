@@ -1,4 +1,4 @@
-Sou Felipe, criativo e web designer no Brasil, com foco em design. Nos últimos sete anos, venho trabalhando com design, branding, experiências digitais e marketing, em parceria com empresas e agências de áreas que vão de tecnologia e finanças a alimentação e agronegócio.
+Sou Felipe, diretor criativo e diretor de arte com foco em soluções web, no Brasil. Nos últimos sete anos, venho trabalhando com design, branding, experiências digitais e marketing, em parceria com empresas e agências de áreas que vão de tecnologia e finanças a alimentação e agronegócio.
 
 Meu trabalho passa por estratégia, design e tecnologia. Me interessa entender como as marcas se comunicam, como as pessoas interagem com produtos digitais e como um design bem pensado pode transformar ideias complexas em experiências claras e envolventes. De identidades visuais e sites a landing pages e campanhas digitais, penso tanto na estética quanto na funcionalidade de cada projeto.
 

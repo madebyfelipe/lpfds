@@ -1,4 +1,4 @@
-I’m Felipe, a design-focused creative and web designer based in Brazil. I’ve spent the past seven years working across design, branding, digital experiences, and marketing, collaborating with companies and agencies across industries ranging from technology and finance to food and agribusiness.
+I’m Felipe, a creative director and art director focused on web solutions, based in Brazil. I’ve spent the past seven years working across design, branding, digital experiences, and marketing, collaborating with companies and agencies across industries ranging from technology and finance to food and agribusiness.
 
 My work sits at the intersection of strategy, design, and technology. I’m particularly interested in how brands communicate, how people interact with digital products, and how thoughtful design can turn complex ideas into clear, engaging experiences. From visual identities and websites to landing pages and digital campaigns, I approach every project with an emphasis on both aesthetics and functionality.
 

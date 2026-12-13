@@ -22,7 +22,7 @@ export const ABOUT = {
   pt: aboutPtMd.trim().split(/\n\s*\n/),
 }
 
-export const ABOUT_TITLES = ['Web designer', 'Digital designer', 'Art director', 'Motion designer', 'Creative'] // cargos do experience.md
+export const ABOUT_TITLES = ['Creative director', 'Art director', 'Web solutions', 'Creative'] // posicionamento atual do Felipe
 
 // ---------- Media (viewer + strip + anel da home) ----------
 // capas em public/assets/albums (ver MANIFEST.md), na ordem de albums.json
