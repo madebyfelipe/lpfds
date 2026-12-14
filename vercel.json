@@ -3,6 +3,18 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "installCommand": "npm install --no-audit --no-fund",
+  "redirects": [
+    {
+      "source": "/en/portfolio",
+      "destination": "/design?lang=en",
+      "permanent": true
+    },
+    {
+      "source": "/en/portfolio/:path*",
+      "destination": "/design?lang=en",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
       "source": "/radio",
