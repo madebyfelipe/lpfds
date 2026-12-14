@@ -14,8 +14,15 @@ const hasTodo = (v) => typeof v === 'string' && v.includes('TODO')
 export const visible = (x) => x && !x.todo && !Object.values(x).some(hasTodo)
 
 export const NAME = 'Felipe Silva' // nome do perfil público do GitHub
-// TODO: e-mail de contato. Enquanto vazio, a página Contact mostra só o "go back".
-export const EMAIL = ''
+// contato: mesmas fontes do currículo (cv/) e do JSON-LD (src/seo.js)
+export const EMAIL = 'alo@madebyfelipe.com.br'
+export const PHONE = { label: '+55 15 99171-8747', href: 'tel:+5515991718747' }
+export const SOCIAL = [
+  { label: 'LinkedIn', href: 'https://www.linkedin.com/in/madebyfelipe/' },
+  { label: 'Behance', href: 'https://www.behance.net/madebyfelipe' },
+  { label: 'GitHub', href: 'https://github.com/madebyfelipe' },
+  { label: 'Instagram', href: 'https://www.instagram.com/madebyfelipe.com.br' },
+]
 
 export const ABOUT = {
   en: aboutMd.trim().split(/\n\s*\n/),

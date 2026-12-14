@@ -19,6 +19,8 @@ const [LogPage, prefetchLog] = lazyRoute(() => import('./LogPage.jsx'))
 const logIntent = onIntent(prefetchLog)
 const [DesignView] = lazyRoute(() => import('./DesignView.jsx'))
 const DESIGN_VIEW = 'design-view' // ASCII Design selection; does not replace /design
+const [NotFound] = lazyRoute(() => import('./NotFound.jsx'))
+const NOT_FOUND = 'not-found' // rota interna: qualquer caminho que não existe (a URL digitada fica)
 const [RadioPage, prefetchRadioPage] = lazyRoute(() => import('./RadioPage.jsx'))
 const prefetchRadio = () => { prefetchRadioPage(); ensureRadio().catch(() => {}) }
 const radioIntent = onIntent(prefetchRadio)
@@ -32,14 +34,15 @@ const prefetchSection = (id) => {
 
 const EXTRA = [{ id: 'about', label: 'About' }, { id: 'contact', label: 'Contact' }]
 const PAGES = EXTRA.map((page) => page.id)
-const MOBILE_NAV = '(aspect-ratio <= 1), (max-width: 900px), (max-height: 500px) and (pointer: coarse)'
+const MOBILE_NAV = '(aspect-ratio <= 1), (max-width: 1120px), (max-height: 500px) and (pointer: coarse)' // abaixo disso as seções ficam < 13px com About/Contact no header
 const pathRoute = () => {
   const p = location.pathname.replace(/^\/|\/$/g, '')
+  if (!p) return ''
   const ok = SECTIONS.some((s) => s.id === p) || PAGES.includes(p) || p === DESIGN_VIEW || DESIGN.some((d) => `design/${d.project.slug}` === p)
-  return ok ? p : ''
+  return ok ? p : NOT_FOUND
 }
 const projectOf = (r) => DESIGN.find((d) => `design/${d.project.slug}` === r)
-const titleOf = (r) => projectOf(r)?.title ?? (r === DESIGN_VIEW ? 'Design' : undefined) ?? [...SECTIONS, ...EXTRA].find((s) => s.id === r)?.label ?? NAME
+const titleOf = (r) => projectOf(r)?.title ?? (r === DESIGN_VIEW ? 'Design' : r === NOT_FOUND ? 'Page not found' : undefined) ?? [...SECTIONS, ...EXTRA].find((s) => s.id === r)?.label ?? NAME
 
 const useMediaQuery = (q) => {
   const [p, setP] = useState(() => matchMedia(q).matches)
@@ -55,10 +58,11 @@ const useMediaQuery = (q) => {
 export default function App() {
   const [lang, setLang] = useState(readLanguage)
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme)
-  const [intro, setIntro] = useState(true)
+  const [intro, setIntro] = useState(() => pathRoute() !== NOT_FOUND) // link quebrado vai direto à 404
   const [route, setRoute] = useState(pathRoute)
   const project = projectOf(route)
-  const [hasScene, setHasScene] = useState(() => !project)
+  const notFound = route === NOT_FOUND
+  const [hasScene, setHasScene] = useState(() => !project && !notFound)
   const [items, setItems] = useState({}) // item escolhido por seção de mídia
   const [menuOpen, setMenuOpen] = useState(false)
   const [radioSeen, setRadioSeen] = useState(() => pathRoute() === 'radio')
@@ -161,7 +165,9 @@ export default function App() {
   const title = t(titleOf(route))
   // título, descrição e canonical por rota (mesma fonte do HTML estático: src/seo.js)
   useEffect(() => {
-    const meta = pageMeta(route, lang, projectText)
+    const meta = notFound
+      ? { ...pageMeta('', lang), title: `${t('Page not found')} — ${NAME}`, index: false }
+      : pageMeta(route, lang, projectText)
     document.title = meta.title
     const set = (sel, attr, value) => document.head.querySelector(sel)?.setAttribute(attr, value)
     set('meta[name="description"]', 'content', meta.description)
@@ -170,11 +176,11 @@ export default function App() {
     set('link[rel="canonical"]', 'href', `${SITE_URL}${meta.canonical === '/' ? '/' : meta.canonical}`)
     set('meta[property="og:url"]', 'content', `${SITE_URL}${meta.canonical === '/' ? '/' : meta.canonical}`)
     set('meta[name="robots"]', 'content', meta.index ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' : 'noindex, follow')
-  }, [route, lang])
+  }, [route, lang]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!project) setHasScene(true)
+    if (!project && !notFound) setHasScene(true)
     if (route === 'design' || designView) prefetchProjectModule()
-  }, [project, route, designView])
+  }, [project, route, designView, notFound])
 
   useLayoutEffect(() => {
     const url = new URL(location.href)
@@ -226,7 +232,7 @@ export default function App() {
   return (
     <LanguageContext.Provider value={{ lang, t, changeLanguage }}><div
       ref={homeRef}
-      className={`home${white ? ' home--white' : ''}${project ? ' home--project' : ''}${mobileNav ? ' home--mobile-nav' : ''}${HOME_B && !route ? ' home--b-home' : ''}`}
+      className={`home${white ? ' home--white' : ''}${project ? ' home--project' : ''}${mobileNav ? ' home--mobile-nav' : ''}${HOME_B && !route ? ' home--b-home' : ''}${notFound ? ' home--not-found' : ''}`}
     >
       <main ref={contentRef} className="site-content" tabIndex={-1} inert={intro}>
         <header ref={headerRef} className="menu-line tag-bar" data-menu-open={showMenu || undefined}>
@@ -235,6 +241,9 @@ export default function App() {
             {SECTIONS.map((s) => <Tag key={s.id} href={`/${s.id}`} label={t(s.label)} current={currentSection === s.id}
               {...sectionIntent(s)} onClick={() => go(route === s.id ? '' : s.id)} />)}
           </nav>
+          {!mobileNav && <nav className="header-pages" aria-label={t('Site')}>
+            {EXTRA.map((p) => <Tag key={p.id} href={`/${p.id}`} label={t(p.label)} current={route === p.id} onClick={() => go(route === p.id ? '' : p.id)} />)}
+          </nav>}
           <div className="header-controls">
             {mobileNav && <button ref={menuButtonRef} type="button" className="mobile-menu-button" aria-controls="section-menu" aria-expanded={showMenu}
               aria-label={showMenu ? t('Close menu') : undefined} onClick={() => setMenuOpen(!showMenu)}>
@@ -265,10 +274,21 @@ export default function App() {
                 }}>{t(s.label)}</a>
             </li>)}
           </ul>
+          <ul className="section-menu__pages">
+            {EXTRA.map((p, i) => <li key={p.id} style={{ '--order': SECTIONS.length + i }}>
+              <a href={`/${p.id}${location.search}`} aria-current={route === p.id ? 'page' : undefined}
+                onClick={(e) => {
+                  if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
+                  e.preventDefault()
+                  if (p.id === route) closeMenu()
+                  else go(p.id)
+                }}>{t(p.label)}</a>
+            </li>)}
+          </ul>
         </nav>
         <div inert={showMenu}>
           <h1 className="sr-only" id="page-title" tabIndex={-1}>{title}</h1>
-          {(hasScene || !project) && <Suspense fallback={null}>
+          {!notFound && (hasScene || !project) && <Suspense fallback={null}>
             {HOME_B
               ? <Planets open={sectionOpen || white} route={route} onGo={go} onIntent={prefetchSection} light={light} />
               : <Scene open={sectionOpen || white} paused={!!project} onPick={select} light={light} />}
@@ -286,7 +306,7 @@ export default function App() {
             <RadioPage open={section?.type === 'radio'} light={light} portrait={portrait} />
           </Suspense>}
           <MediaPanel section={media} item={item} onSelect={select} onOpen={(it) => go(`design/${it.project.slug}`)} light={light} paused={!!project} />
-          {(hasScene || !project) && <Strip route={route} item={item} onSelect={(it) => (it.project && it.id === item?.id ? go(`design/${it.project.slug}`) : select(it))} hidden={!sectionOpen || (portrait && section?.type === 'log')} light={light} />}
+          {!notFound && (hasScene || !project) && <Strip route={route} item={item} onSelect={(it) => (it.project && it.id === item?.id ? go(`design/${it.project.slug}`) : select(it))} hidden={!sectionOpen || (portrait && section?.type === 'log')} light={light} />}
 
           <WhitePage route={route} onBack={() => go('')} portrait={portrait} />
           {project && <div className="white-page white-page--open white-page--project">
@@ -295,10 +315,10 @@ export default function App() {
             </Suspense>
           </div>}
 
-          <footer className="menu-line footer-bar" aria-label={t('Site')}>
-            <Tag href="/about" label={t('About')} current={route === 'about'} onClick={() => go(route === 'about' ? '' : 'about')} />
+          {notFound && <Suspense fallback={null}><NotFound onGo={go} /></Suspense>}
+
+          <footer className="menu-line footer-bar" aria-label={t('Radio player')}>
             <Player onOpen={() => go('radio')} current={route === 'radio'} />
-            <Tag href="/contact" label={t('Contact')} current={route === 'contact'} onClick={() => go(route === 'contact' ? '' : 'contact')} />
           </footer>
         </div>
       </main>

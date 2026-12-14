@@ -1,9 +1,10 @@
 import { attachDetents } from './scroll-detents.js'
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ABOUT, ABOUT_TITLES, EMAIL, MEDIA, SECTIONS, mediaNote, projectText } from './data'
+import { ABOUT, ABOUT_TITLES, EMAIL, MEDIA, PHONE, SOCIAL, SECTIONS, mediaNote, projectText } from './data'
 import { drawItem, itemAspect } from './art'
 import { projectPosition } from './design-focus'
 import SectionIcon from './SectionIcon.jsx'
+import Glitch from './Glitch.jsx'
 import DesignFrame from './DesignFrame.jsx'
 import { coverSource, FRAME_SIZES, STRIP_SIZES } from './design-images.js'
 import { mediaThumbnail } from './media-thumbnail.js'
@@ -267,7 +268,22 @@ export function WhitePage({ route, onBack, portrait }) {
       </div>
       <div className={cls('contact', 'right')} inert={live('contact')} aria-hidden={live('contact')}>
         <div className="contact-page">
-          {EMAIL && <a className="contact-page__email" href={`mailto:${EMAIL}`}>{EMAIL}</a>}
+          <div className="contact-page__group">
+            <p className="contact-page__label" id="contact-email">{t('Email')}</p>
+            <ContactEmail />
+          </div>
+          <div className="contact-page__group contact-page__group--phone">
+            <p className="contact-page__label" id="contact-phone">{t('Phone')}</p>
+            <a className="contact-page__phone" href={PHONE.href} aria-describedby="contact-phone">{PHONE.label}</a>
+          </div>
+          <ul className="contact-page__social" aria-label={t('Social profiles')}>
+            {SOCIAL.map((s) => <li key={s.label}>
+              <a href={s.href} target="_blank" rel="noopener noreferrer">
+                {s.label}<span className="contact-page__arrow" aria-hidden="true">↗</span>
+                <span className="sr-only"> {t('(opens in new tab)')}</span>
+              </a>
+            </li>)}
+          </ul>
           <p className="contact-page__radio">
             {t('On air now: {name}.', { name: t('Made by Felipe Radio') })}{' '}
             <button type="button" onClick={() => dispatchEvent(new Event('radio-toggle'))}>{t('Listen live')}</button>
@@ -276,6 +292,42 @@ export function WhitePage({ route, onBack, portrait }) {
         </div>
       </div>
     </div>
+  )
+}
+
+// E-mail principal: link mailto com o glitch do site + botão de copiar (feedback por 1,8s;
+// se o clipboard falhar, seleciona o endereço para o Ctrl+C manual).
+function ContactEmail() {
+  const { t } = useLanguage()
+  const link = useRef(null)
+  const [copied, setCopied] = useState(false)
+  useEffect(() => {
+    if (!copied) return
+    const id = setTimeout(() => setCopied(false), 1800)
+    return () => clearTimeout(id)
+  }, [copied])
+  const copy = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL)
+      setCopied(true)
+    } catch {
+      const range = document.createRange()
+      range.selectNodeContents(link.current)
+      getSelection().removeAllRanges()
+      getSelection().addRange(range)
+    }
+  }
+  return (
+    <>
+      <a ref={link} className="contact-page__email" href={`mailto:${EMAIL}`} aria-describedby="contact-email">
+        <Glitch text={EMAIL} hoverRef={link} />
+      </a>
+      <button type="button" className="page-back contact-page__copy" data-copied={copied || undefined} onClick={copy}>
+        <span className="contact-page__copy-sizer" aria-hidden="true">{t('Copy email')}</span>
+        <span className="contact-page__copy-label">{copied ? t('Copied') : t('Copy email')}</span>
+      </button>
+      <span className="sr-only" role="status" aria-live="polite">{copied ? t('Email copied') : ''}</span>
+    </>
   )
 }
 
