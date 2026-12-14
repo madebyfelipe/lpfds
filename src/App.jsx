@@ -294,7 +294,7 @@ export default function App() {
               : <Scene open={sectionOpen || white} paused={!!project} onPick={select} light={light} />}
           </Suspense>}
 
-          <SectionIcon id={media || section?.type === 'radio' ? null : section?.id} open={sectionOpen && !media} light={light} className={route === 'experience' ? 'section-icon--compact' : ''} />
+          <SectionIcon id={media || section?.type === 'radio' || section?.type === 'soon' ? null : section?.id} open={sectionOpen && !media} light={light} className={route === 'experience' ? 'section-icon--compact' : ''} />
           {section?.type === 'log' && <Suspense fallback={null}>
             <LogPage key={section.id} id={section.id} label={t(section.label)} portrait={portrait} />
           </Suspense>}

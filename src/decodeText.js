@@ -22,7 +22,7 @@ export function decodeText(home) {
   const records = []
   for (let node; (node = walker.nextNode());) {
     const el = node.parentElement
-    if (!node.data.trim() || el.closest('[inert], .sr-only, .language-switch, .glitch, .about-titles, svg, [aria-hidden="true"]:not(.coming-soon__line span)')) continue
+    if (!node.data.trim() || el.closest('[inert], .sr-only, .language-switch, .glitch, .about-titles, svg, [aria-hidden="true"]')) continue
     if (!el.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue
     let left = 0, top = 0, right = width, bottom = height
     for (let parent = el; parent && parent !== home; parent = parent.parentElement) {

@@ -43,8 +43,8 @@ const PAGES = {
     pt: [`Experiência — ${NAME}, ${TAG_PT}`, `Histórico e habilidades de ${NAME}: V4 Company, Know How Experience, Contu Comunicação e direção de arte freelancer desde 2019.`],
   },
   coding: {
-    en: [`Coding projects — ${NAME}`, `Software and AI projects by ${NAME}: Harness, Health Score, black berry, black berry Inbox and the Designer's Belt website.`],
-    pt: [`Projetos de código — ${NAME}`, `Projetos de software e IA de ${NAME}: Harness, Health Score, black berry, black berry Inbox e o site do Designer's Belt.`],
+    en: [`Coding projects — ${NAME}`, `Software and AI projects by ${NAME}: Harness, Health Score, black berry, black berry Inbox and Designer's Belt.`],
+    pt: [`Projetos de código — ${NAME}`, `Projetos de software e IA de ${NAME}: Harness, Health Score, black berry, black berry Inbox e Designer's Belt.`],
   },
   design: {
     en: [`Design: websites, landing pages and brands — ${NAME}`, `Landing pages, websites, brand identities and content by ${NAME} for ${DESIGN.slice(0, 2).map((d) => d.title).join(', ')}, PrismaPay and more.`],

@@ -50,8 +50,9 @@ export const codingText = {
     'Conversas individuais e em grupo com chamadas no LiveKit, incluindo áudio, câmera e compartilhamento de tela via TURN. O chat mostra em tempo real quem está na chamada. As chamadas recebidas tocam até alguém atender e todas ficam no histórico.',
     'Sem um provedor de mídia, os controles continuam visíveis, mas ficam desativados com uma explicação. A sala, o cronômetro e o histórico continuam funcionando.',
   ],
-  "Designer's Belt website": [
-    'Landing page estática de produto com camada de movimento própria, em HTML, CSS e JavaScript puros.',
-    "Página de pré-lançamento responsiva do Designer's Belt, um app de ferramentas para designers. Feita sem dependências e sem etapa de build, com arte em CSS original e conceitos de produto interativos. Uma camada de movimento traz glifos que flutuam e seguem o cursor, títulos com letras que sobem, um dock que amplia e cards que inclinam em 3D, e tudo desliga com prefers-reduced-motion. Inclui páginas de preços e legais, publicada como hospedagem estática na Vercel.",
+  "Designer's Belt": [
+    'Um canivete para designers no Windows: dez ferramentas pequenas a um atalho de distância.',
+    'App nativo para Windows, em desenvolvimento, que resolve os pequenos atritos do dia de um designer. Um ícone na bandeja e alguns atalhos abrem ferramentas flutuantes: descobrir a fonte de qualquer trecho da tela, capturar uma cor em qualquer lugar em HEX, RGB, HSL ou OKLCH, ver a prévia de um arquivo com Espaço, buscar seus assets com Ctrl+Espaço, converter imagens em lote, conferir a cobertura de glifos de uma fonte e corrigir o alinhamento óptico de um conjunto de ícones SVG.',
+    'Tudo fica no Bunker, um índice local de arquivos, fontes, cores, logos e brand kits que funciona offline e foi pensado para arrastar direto para o Photoshop, o Illustrator e o Figma. Uma camada de nuvem opcional traz um CDN de assets e o FixedLink, um endereço fixo cujo arquivo você troca sem quebrar o link. A regra é velocidade: o processo principal roda sem timers e mediu cerca de 30 MB de memória em repouso.',
   ],
 }

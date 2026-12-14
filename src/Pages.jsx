@@ -6,31 +6,103 @@ import { projectPosition } from './design-focus'
 import SectionIcon from './SectionIcon.jsx'
 import Glitch from './Glitch.jsx'
 import DesignFrame from './DesignFrame.jsx'
-import { coverSource, FRAME_SIZES, STRIP_SIZES } from './design-images.js'
+import { coverSource, STRIP_SIZES, WIDE_SIZES } from './design-images.js'
 import { mediaThumbnail } from './media-thumbnail.js'
 import { projectIntent } from './project-route.js'
 import { translate, useLanguage } from './language.jsx'
 
 // ---------- coming soon ----------
+// Wordmark quicando nas bordas da área de conteúdo, como o descanso de tela dos DVD players:
+// troca de cor a cada batida e comemora quando acerta um canto em cheio.
+const SOON_COLORS = 6
+// disco achatado em ASCII com "fs" vazado no centro (espírito do logo do DVD, sem copiar a marca)
+const SOON_DISC = [' .:-=+*+=-:. ', ':=*++ fs ++*=:', "  '-=+*=-'   "].join('\n')
 export function ComingSoon({ open }) {
   const { t } = useLanguage()
-  const [n, setN] = useState(0)
-  const text = t('Coming soon')
+  const box = useRef(null)
+  const mark = useRef(null)
+  const [hue, setHue] = useState(0)
+  const [corners, setCorners] = useState(0)
+  const [flash, setFlash] = useState(0)
+  const [paused, setPaused] = useState(false)
+  const [reduced, setReduced] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
   useEffect(() => {
-    if (!open) { setN(0); return }
-    const max = Math.max('Coming soon'.length, translate('pt', 'Coming soon').length)
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setN(max); return }
-    let i = 0, timer
-    const type = () => { i++; setN(i); if (i < max) timer = setTimeout(type, 70 + Math.random() * 90) }
-    timer = setTimeout(type, 1300)
-    return () => clearTimeout(timer)
-  }, [open])
+    const m = matchMedia('(prefers-reduced-motion: reduce)')
+    const f = () => setReduced(m.matches)
+    m.addEventListener('change', f)
+    return () => m.removeEventListener('change', f)
+  }, [])
+  const still = reduced || paused
+  useEffect(() => {
+    const el = box.current, wm = mark.current
+    if (!open || !el || !wm) return
+    if (still) { wm.style.transform = ''; delete wm.dataset.moving; return }
+    let W = 0, H = 0, w = 0, h = 0, top = 0, x = 0, y = 0, raf = 0, last = 0, visible = true, started = false
+    const speed = () => (innerWidth < 700 ? 70 : 90) // px/s, linear como o original
+    let vx = 1, vy = 1
+    const measure = () => {
+      W = el.clientWidth; H = el.clientHeight; w = wm.offsetWidth; h = wm.offsetHeight
+      top = el.querySelector('.soon-hud')?.offsetHeight ?? 0 // a faixa do contador/pausa fica fora do quique
+      if (!started) { x = Math.random() * Math.max(0, W - w); y = top + Math.random() * Math.max(0, H - h - top); vx = Math.random() < 0.5 ? -1 : 1; vy = Math.random() < 0.5 ? -1 : 1; started = true }
+      x = Math.min(Math.max(0, x), Math.max(0, W - w)); y = Math.min(Math.max(top, y), Math.max(top, H - h))
+      wm.style.transform = `translate3d(${x}px, ${y}px, 0)`
+    }
+    // canto em cheio: faíscas * em mono que se afastam e somem (sem flash de tela)
+    const burst = (cx, cy) => {
+      for (let k = 0; k < 7; k++) {
+        const a = (k / 7) * Math.PI * 2, sp = document.createElement('span')
+        sp.className = 'soon-spark'; sp.textContent = '*'
+        sp.style.left = `${cx}px`; sp.style.top = `${cy}px`
+        sp.style.setProperty('--dx', `${Math.cos(a) * 24}px`); sp.style.setProperty('--dy', `${Math.sin(a) * 24}px`)
+        el.append(sp); setTimeout(() => sp.remove(), 450)
+      }
+    }
+    wm.dataset.moving = ''
+    measure()
+    const step = (now) => {
+      raf = requestAnimationFrame(step)
+      if (!visible || document.hidden) { last = 0; return }
+      const dt = last ? Math.min(0.05, (now - last) / 1000) : 0
+      last = now
+      const v = speed()
+      x += vx * v * dt; y += vy * v * dt
+      let hitX = false, hitY = false
+      if (x <= 0) { x = 0; vx = 1; hitX = true } else if (x >= W - w) { x = Math.max(0, W - w); vx = -1; hitX = true }
+      if (y <= top) { y = top; vy = 1; hitY = true } else if (y >= H - h) { y = Math.max(top, H - h); vy = -1; hitY = true }
+      if (hitX || hitY) setHue((c) => (c + 1) % SOON_COLORS)
+      if (hitX && hitY) { setCorners((c) => c + 1); setFlash((f) => f + 1); burst(x + (vx < 0 ? w : 0), y + (vy < 0 ? h : 0)) }
+      wm.style.transform = `translate3d(${x}px, ${y}px, 0)`
+    }
+    raf = requestAnimationFrame(step)
+    const ro = new ResizeObserver(measure)
+    ro.observe(el); ro.observe(wm)
+    const io = new IntersectionObserver(([e]) => { visible = e.isIntersecting })
+    io.observe(el)
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); io.disconnect(); delete wm.dataset.moving }
+  }, [open, still])
+  useEffect(() => { if (!open) { setCorners(0); setPaused(false) } }, [open])
+  const text = t('Coming soon')
+  const [first, ...rest] = text.toUpperCase().split(' ')
   return (
-    <div className={`coming-soon${open ? ' coming-soon--open' : ''}`} aria-hidden={!open}>
-      <span className="coming-soon__line" aria-label={text}>
-        <span className="log-block" />
-        <span aria-hidden="true">{text.slice(0, n)}</span>
-      </span>
+    <div ref={box} className={`coming-soon${open ? ' coming-soon--open' : ''}`} aria-hidden={!open} inert={!open || undefined}>
+      <h2 className="sr-only">{text}</h2>
+      <div ref={mark} className="soon-mark" data-hue={hue} aria-hidden="true"
+        onClick={still ? () => setHue((c) => (c + 1) % SOON_COLORS) : undefined}>
+        <span key={flash} className={`soon-mark__body${flash ? ' soon-mark__body--flash' : ''}`}>
+          <span className="soon-mark__word">{first}</span>
+          {rest.length > 0 && <span className="soon-mark__word soon-mark__word--small">{rest.join(' ')}</span>}
+          <span className="soon-mark__disc">{SOON_DISC}</span>
+        </span>
+      </div>
+      <div className="soon-hud">
+        {corners > 0 && <span key={corners} className="soon-hud__corners" role="status">{t('corners: {n}', { n: String(corners).padStart(3, '0') })}</span>}
+        {!reduced && (
+          <button type="button" className="soon-hud__pause" aria-pressed={paused} onClick={() => setPaused((p) => !p)}>
+            <span aria-hidden="true">[ {paused ? 'play' : 'pause'} ]</span>
+            <span className="sr-only">{paused ? t('Resume animation') : t('Pause animation')}</span>
+          </button>
+        )}
+      </div>
     </div>
   )
 }
@@ -77,10 +149,19 @@ export function MediaPanel({ section, item, onSelect, onOpen, light, paused }) {
         <>
           <div className="item-details" ref={details} tabIndex={0} data-fade-bottom={fadeBottom || undefined} aria-label={t('{title} details', { title: current.title })}>
             <div className="item-details__item" key={current.id}>
-              <h2>{current.rank ? `#${current.rank} ` : ''}{current.title}</h2>
-              {(subtitle || current.worst) && <p className="item-details__meta">{subtitle || t('Among the worst')}</p>}
+              {current.project && (() => {
+                const n = group.items.indexOf(current) + 1, total = group.items.length
+                return (
+                  <p className="item-details__eyebrow">
+                    <span aria-label={t('Project {n} of {total}', { n, total })}>{String(n).padStart(2, '0')} / {String(total).padStart(2, '0')}</span>
+                    {subtitle && <span>{subtitle}</span>}
+                  </p>
+                )
+              })()}
+              <h2>{current.rank ? <span className="item-details__rank">#{current.rank}</span> : null}{current.title}</h2>
+              {!current.project && (subtitle || current.worst) && <p className="item-details__meta">{subtitle || t('Among the worst')}</p>}
               {note && <p className="item-details__summary">{note}</p>}
-              {projectHref && <a className="project-link" href={projectHref} {...intent} onClick={openProject}>{t('Open project')}</a>}
+              {projectHref && <a className="project-link" href={projectHref} {...intent} onClick={openProject}>{t('Open project')}<span className="project-link__arrow" aria-hidden="true">↗</span></a>}
             </div>
             {group.chapter.length > 0 && <div className="item-details__chapter">
               {group.chapter.map((p) => <p key={p}>{t(p)}</p>)}
@@ -100,9 +181,13 @@ export function MediaPanel({ section, item, onSelect, onOpen, light, paused }) {
           {/* mesma moldura quadrada nas três seções: Design e Energy Drinks seguem o grid das Albums */}
           <div className="item-view">
             {projectHref ? (
-              <DesignFrame as="a" className="media-frame design-frame" href={projectHref} {...intent} onClick={openProject} aria-label={t('Open {title}', { title: current.title })} tabIndex={-1}>
-                <Art key={current.id} item={current} size={900} light={light} />
-              </DesignFrame>
+              <div className="crop-marks" style={{ '--art-ratio': current.aspect }}>
+                {/* moldura na proporção real do print; os + nos cantos são marcas de corte */}
+                {['tl', 'tr', 'bl', 'br'].map((c) => <span key={c} className={`crop-marks__mark crop-marks__mark--${c}`} aria-hidden="true">+</span>)}
+                <DesignFrame as="a" className="design-frame design-frame--wide" href={projectHref} {...intent} onClick={openProject} aria-label={t('Open {title}', { title: current.title })} tabIndex={-1}>
+                  <Art key={current.id} item={current} size={900} light={light} />
+                </DesignFrame>
+              </div>
             ) : (
               <DesignFrame key={current.id} className="media-frame media-frame--object" objectMotion
                 reflectionImage={current.image?.startsWith('/assets/cans/') ? current.image : undefined}>
@@ -119,10 +204,12 @@ export function MediaPanel({ section, item, onSelect, onOpen, light, paused }) {
 function Board({ rows, item, onSelect }) {
   return (
     <ol className="leaderboard">
-      {rows.map((r) => (
+      {rows.map((r, i) => (
         <li key={r.id}>
           <button type="button" className="leaderboard__row" aria-current={item.id === r.id} onClick={() => onSelect(r)}>
-            <span className="leaderboard__rank">{r.rank ?? '×'}</span>
+            <span className="log-block leaderboard__marker" aria-hidden="true" />
+            {/* os piores viram um ranking invertido (−1, −2…), sem o × que parecia botão de fechar */}
+            <span className="leaderboard__rank" aria-hidden={!r.rank || undefined}>{r.rank ?? `−${i + 1}`}</span>
             <span className="leaderboard__name">{r.title}</span>
           </button>
         </li>
@@ -142,7 +229,7 @@ export const Art = memo(function Art({ item, size, light }) {
     c.getContext('2d').drawImage(src, 0, 0)
   }, [item, size, light])
   const height = item.project?.h ?? (item.kind === 'cd' ? 1600 : 1000)
-  const source = item.project && coverSource(item, size === 200 ? STRIP_SIZES : FRAME_SIZES)
+  const source = item.project && coverSource(item, size === 200 ? STRIP_SIZES : WIDE_SIZES)
   return item.image
     ? <img src={source?.src ?? (size === 200 ? mediaThumbnail(item) : item.image)} srcSet={source?.srcSet} sizes={source?.sizes}
         alt={item.title} draggable="false" width={item.project?.w ?? Math.round(itemAspect(item) * height)} height={height}

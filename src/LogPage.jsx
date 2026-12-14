@@ -75,13 +75,14 @@ const CODING = [
     links: [],
   },
   {
-    head: "Designer's Belt website",
-    meta: 'A static product landing page with its own motion layer, in plain HTML, CSS and JavaScript.',
+    head: "Designer's Belt",
+    meta: 'A multitool for designers on Windows: ten small tools, one shortcut away.',
     text: [
-      "Responsive pre-launch page for Designer's Belt, a designer's toolkit app. Built with no dependencies and no build step, with original CSS artwork and interactive product concepts. A motion layer adds drifting glyphs that follow the pointer, split-letter headings, a magnifying dock and 3D card tilt, and it switches off completely with prefers-reduced-motion. Includes pricing and legal pages, deployed as static hosting on Vercel.",
+      "A native Windows app, in development, that clears the small frictions of a designer's day. One tray icon and a few hotkeys open floating tools: find a font from any region of the screen, pick a color anywhere in HEX, RGB, HSL or OKLCH, preview a file with Space, search your assets with Ctrl+Space, batch-convert images, check a font's glyph coverage and fix the optical alignment of a set of SVG icons.",
+      'Everything sits on the Bunker, a local index of files, fonts, colors, logos and brand kits that works offline and is meant to drag straight into Photoshop, Illustrator and Figma. An optional cloud layer adds an asset CDN and FixedLink, a stable address whose file you can swap without breaking the link. Speed is the rule: the host runs without timers and was measured at about 30 MB of memory at rest.',
     ],
-    tags: ['HTML', 'CSS', 'JavaScript'],
-    links: [['GitHub', 'https://github.com/madebyfelipe/designerbelt-site']],
+    tags: ['C#', '.NET', 'WinUI 3', 'Cloudflare Workers'],
+    links: [],
   },
 
 ]
@@ -137,7 +138,9 @@ const li0 = (lis) => lis[0] ?? document.body
 export default function LogPage({ id, label, portrait }) {
   const { lang } = useLanguage()
   const data = LOGS[lang][id]
-  const [openIdx, setOpenIdx] = useState(-1)
+  const coding = id === 'coding'
+  // Coding abre o primeiro projeto no desktop: mostra de cara o que a expansão revela
+  const [openIdx, setOpenIdx] = useState(coding && !portrait ? 0 : -1) // no celular a lista inteira vem primeiro
   const [closing, setClosing] = useState(-1)
   const toggle = (i) => {
     if (openIdx >= 0) {
@@ -178,18 +181,24 @@ export default function LogPage({ id, label, portrait }) {
             <li
               key={i}
               className={`log-entry${openIdx === i ? ' log-entry--open' : ''}${closing === i ? ' log-entry--closing' : ''}`}
-              style={{ ...delay(i), marginLeft: portrait ? 0 : `${INDENT[i % INDENT.length]}%` }}
+              style={{ ...delay(i), marginLeft: portrait || coding ? 0 : `${INDENT[i % INDENT.length]}%` }}
             >
               {e.text.length === 0 ? (
                 <div className="log-entry__head"><span className="log-block" /><span className="log-entry__text">{e.head}<span className="log-entry__meta">{e.meta}</span></span></div>
-              ) : <button type="button" className="log-entry__head" aria-expanded={openIdx === i} onClick={() => toggle(i)}>
+              ) : <button type="button" className="log-entry__head" aria-expanded={openIdx === i} aria-controls={`${id}-entry-${i}`} onClick={() => toggle(i)}>
                 <span className="log-block" />
                 <span className="log-entry__text">
                   <span>{e.head}</span>
                   {e.meta && <span className={`log-entry__meta${e.meta.length > 40 ? ' log-entry__meta--long' : ''}`}>{e.meta}</span>}
+                  {coding && e.tags?.length > 0 && openIdx !== i && (
+                    <span className="log-entry__stack" aria-hidden="true">
+                      {e.tags.slice(0, 3).join(' / ')}{e.tags.length > 3 && ` / +${e.tags.length - 3}`}
+                    </span>
+                  )}
                 </span>
+                {coding && <span className="log-entry__toggle" aria-hidden="true">{openIdx === i ? '−' : '+'}</span>}
               </button>}
-              <div className="log-entry__details">
+              <div className="log-entry__details" id={`${id}-entry-${i}`}>
                 <div className="log-entry__print">
                   <div className="log-entry__text-block">
                     {e.text.map((p) => <p key={p}>{p}</p>)}
