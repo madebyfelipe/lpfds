@@ -260,7 +260,7 @@ export function createGlyphField(canvas, { reduced = false } = {}) {
         if (u <= 0) continue
         const e = ease(u)
         x = g.sx + (g.tx - g.sx) * e; y = g.sy + (g.ty - g.sy) * e
-        alpha = reduced ? 0.14 : 0.9 * e
+        alpha = reduced ? 0.1 : 0.9 * e
         color = reduced ? colors.muted : colors.fg
       } else if (g.state === 'wait') {
         x = g.tx; y = g.ty; alpha = 0.9; color = colors.fg

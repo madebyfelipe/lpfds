@@ -300,21 +300,22 @@ export function WhitePage({ route, onBack, portrait }) {
 function ContactEmail() {
   const { t } = useLanguage()
   const link = useRef(null)
-  const [copied, setCopied] = useState(false)
+  const [copied, setCopied] = useState(false) // false | 'copied' | 'selected'
   useEffect(() => {
     if (!copied) return
-    const id = setTimeout(() => setCopied(false), 1800)
+    const id = setTimeout(() => setCopied(false), copied === 'selected' ? 4000 : 1800)
     return () => clearTimeout(id)
   }, [copied])
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(EMAIL)
-      setCopied(true)
+      setCopied('copied')
     } catch {
       const range = document.createRange()
       range.selectNodeContents(link.current)
       getSelection().removeAllRanges()
       getSelection().addRange(range)
+      setCopied('selected')
     }
   }
   return (
@@ -324,9 +325,9 @@ function ContactEmail() {
       </a>
       <button type="button" className="page-back contact-page__copy" data-copied={copied || undefined} onClick={copy}>
         <span className="contact-page__copy-sizer" aria-hidden="true">{t('Copy email')}</span>
-        <span className="contact-page__copy-label">{copied ? t('Copied') : t('Copy email')}</span>
+        <span className="contact-page__copy-label">{copied === 'copied' ? t('Copied') : copied ? t('Selected, press Ctrl+C') : t('Copy email')}</span>
       </button>
-      <span className="sr-only" role="status" aria-live="polite">{copied ? t('Email copied') : ''}</span>
+      <span className="sr-only" role="status" aria-live="polite">{copied === 'copied' ? t('Email copied') : copied ? t('Email selected, press Ctrl+C to copy') : ''}</span>
     </>
   )
 }

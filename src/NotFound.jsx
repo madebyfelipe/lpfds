@@ -36,6 +36,7 @@ export default function NotFound({ onGo }) {
   const { t } = useLanguage()
   const [lines, setLines] = useState([])
   const [help, setHelp] = useState(false)
+  const [helpEcho, setHelpEcho] = useState('') // `$ make help` fica junto da lista, não no log
   const [busy, setBusy] = useState(true)
   const [value, setValue] = useState('')
   const [hint, setHint] = useState(false)
@@ -53,6 +54,8 @@ export default function NotFound({ onGo }) {
   const histAt = useRef(-1)
   const pointer = useRef(null)
   const tRef = useRef(t)
+  const helpShown = useRef(false)
+  helpShown.current = help
   tRef.current = t
 
   useEffect(() => {
@@ -119,7 +122,10 @@ export default function NotFound({ onGo }) {
         field.current.release()
         await wait(token, 400)
       }
-      await type(token, 'make help', HELP_MS)
+      if (!helpShown.current) {
+        if (reduced) setHelpEcho('make help')
+        else for (let i = 1; i <= 9; i++) { await wait(token, HELP_MS); setHelpEcho('make help'.slice(0, i)) }
+      }
       setHelp(true)
     } catch (stopped) {
       if (stopped !== token) return
@@ -131,7 +137,8 @@ export default function NotFound({ onGo }) {
   const skip = () => {
     const token = ++run.current
     const out = failLines(path)
-    setLines([line('cmd', `make ${path}`), ...out, line('cmd', 'make help')])
+    setLines([line('cmd', `make ${path}`), ...out])
+    setHelpEcho('make help')
     setAnnounce(tRef.current('Error: the page {path} does not exist.', { path }))
     requestAnimationFrame(() => {
       if (run.current !== token) return
@@ -185,10 +192,11 @@ export default function NotFound({ onGo }) {
       e.preventDefault()
       if (value) setValue('')
       else onGo('')
-    } else if (e.key === 'Tab' && value.trim()) {
+    } else if (e.key === 'Tab' && !e.shiftKey && value.trim()) {
       const q = value.trim().toLowerCase().replace(/^make\s+/, '')
       const match = TARGETS.find((x) => x.id.startsWith(q))
-      if (match) { e.preventDefault(); setValue(`make ${match.id}`) }
+      // completa uma vez; já completo, o Tab segue o fluxo normal de foco
+      if (match && value.trim().toLowerCase() !== `make ${match.id}`) { e.preventDefault(); setValue(`make ${match.id}`) }
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       const h = history.current
       if (!h.length) return
@@ -203,8 +211,9 @@ export default function NotFound({ onGo }) {
   // como num terminal: tecla imprimível fora do input vai para o prompt (só com teclado físico)
   useEffect(() => {
     const f = (e) => {
-      if (e.key.length !== 1 || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return
-      if (e.target.closest?.('input, textarea, [contenteditable], dialog')) return
+      if (e.key.length !== 1 || e.key === ' ' || e.metaKey || e.ctrlKey || e.altKey || e.defaultPrevented) return
+      // só redireciona com o foco "solto" (body/main/terminal); controles mantêm suas teclas
+      if (e.target.closest?.('input, textarea, select, [contenteditable], dialog, button, a, summary, [role="button"], [role="link"]')) return
       inputRef.current?.focus({ preventScroll: true })
     }
     addEventListener('keydown', f)
@@ -235,7 +244,7 @@ export default function NotFound({ onGo }) {
     <section className="nf" aria-labelledby="nf-title">
       <div className="nf__window">
         <div className="nf__bar">
-          <h1 id="nf-title" className="nf__title" tabIndex={-1}>404 — {t('Page not found')}</h1>
+          <h2 id="nf-title" className="nf__title">404 — {t('Page not found')}</h2>
           <a className="nf__close" href={`/${location.search}`} aria-label={t('Close and go home')}
             onClick={(e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return; e.preventDefault(); onGo('') }}>
             <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m3 3 10 10m0-10L3 13" /></svg>
@@ -251,6 +260,7 @@ export default function NotFound({ onGo }) {
           </div>
           <p className="sr-only" role="status" aria-live="polite">{announce}</p>
           <div className="nf__foot">
+            {helpEcho && <p className="nf__line nf__line--cmd nf__echo" aria-hidden="true"><span className="nf__ps1">$ </span>{helpEcho}</p>}
             {help && <ul ref={helpRef} className="nf__help" aria-label={t('Targets')}>
               {TARGETS.map((x, i) => <li key={x.id} style={{ '--order': i }}>
                 <Target id={x.id} desc={t(x.desc)} onRun={() => exec(`make ${x.id}`)} />

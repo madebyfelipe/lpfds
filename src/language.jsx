@@ -147,6 +147,8 @@ const PT = {
   'Copy email': 'Copiar e-mail',
   Copied: 'Copiado',
   'Email copied': 'E-mail copiado',
+  'Selected, press Ctrl+C': 'Selecionado, tecle Ctrl+C',
+  'Email selected, press Ctrl+C to copy': 'E-mail selecionado, tecle Ctrl+C para copiar',
 }
 
 export const LanguageContext = createContext(null)
