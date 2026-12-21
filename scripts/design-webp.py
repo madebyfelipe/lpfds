@@ -19,7 +19,7 @@ def variants(src, width, widths):
 if __name__ == "__main__":
     projects = json.loads(Path("src/design.json").read_text(encoding="utf-8"))
     for project in projects:
-        variants(project["image"], project["w"], (128, 256, 384, 768, 1024))
+        variants(project["image"], project["w"], (128, 256, 384, 768, 1024, 1600))
         for image in project["gallery"]:
             variants(image["src"], image["w"], (192, 384, 768))
     for image in Path("public/assets/mockups").glob("*.png"):

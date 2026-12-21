@@ -2,7 +2,7 @@ export const FRAME_SIZES = '(aspect-ratio <= 1) clamp(136px, 25dvh, 205px), clam
 // moldura larga do viewer de Design (proporção real do print, até 560 px; celular em largura total)
 export const WIDE_SIZES = '(aspect-ratio <= 1) calc(100vw - 40px), min(560px, 46vw)'
 export const STRIP_SIZES = '(aspect-ratio <= 1) clamp(50px, calc(7.5dvh - 10px), 66px), clamp(54px, calc(10dvh - 10px), 90px)'
-const COVER_WIDTHS = [128, 256, 384, 768, 1024]
+const COVER_WIDTHS = [128, 256, 384, 768, 1024, 1600]
 const GALLERY_WIDTHS = [192, 384, 768]
 
 const webp = (src, width) => src.replace(/\.jpg$/, `-${width}.webp`)
