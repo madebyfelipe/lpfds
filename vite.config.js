@@ -26,4 +26,4 @@ const designIndex = () => {
 
 // A rádio manda CORS aberto: o player usa o cliente oficial direto em https://radio.madebyfelipe.agency
 // (sem proxy /radio).
-export default defineConfig({ plugins: [react(), designIndex()], server: { host: '127.0.0.1' } })
+export default defineConfig({ plugins: [react(), designIndex()], server: { host: '127.0.0.1' }, build: { rollupOptions: { input: ['index.html', 'novo.html'] } } }) // novo.html: estudo da estética nova

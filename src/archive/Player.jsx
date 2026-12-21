@@ -5,7 +5,7 @@ import { clock, radioActions, radioError, readLevels, useRadio, warmRadio } from
 // Mini player do rodapé: rádio real ao vivo via cliente oficial (src/radio-client.js).
 // Tudo que aparece vem do servidor (nome, faixa, início, ouvintes, curtidas); antes da primeira
 // resposta o player mostra só o nome da rádio e o play.
-const RADIO_NAME = 'Rádio Made by Felipe'
+const RADIO_NAME = 'Rádio Felipe'
 const RAMP = ' .:-=+*#%@'
 const NOISE = '.:-=+*#%@/\\|<>'
 const SPIN = '|/-\\'

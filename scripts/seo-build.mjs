@@ -288,7 +288,7 @@ Sitemap: ${SITE_URL}/sitemap.xml
 // ---------- llms.txt / llms-full.txt ----------
 const aboutShort = ABOUT.en[0]
 const faq = [
-  [`Who is ${NAME}?`, `${NAME} (Made by Felipe) is a creative director and art director focused on web solutions, based in Brazil. ${aboutShort.split('. ').slice(1).join('. ')}`],
+  [`Who is ${NAME}?`, `${NAME} is a creative director and art director focused on web solutions, based in Brazil. ${aboutShort.split('. ').slice(1).join('. ')}`],
   [`What does ${NAME} do?`, `Creative direction and art direction for the web: websites, high-converting landing pages, brand identities, key visuals, digital campaigns and motion. Also builds software and AI agents (React, Next.js, Claude).`],
   [`Which clients and projects has ${NAME} worked on?`, DESIGN.map((d) => `${d.title} (${d.project.category})`).join(', ') + '.'],
   [`Where is ${NAME} based, and in which languages?`, 'Brazil. English (fluent, C2) and Portuguese (native).'],
@@ -300,7 +300,7 @@ const llmsLinks = INDEXABLE.map((r) => {
 })
 write('llms.txt', `# ${NAME}
 
-> ${PERSON.description} Also known as "Made by Felipe". Bilingual site (English / Portuguese).
+> ${PERSON.description} Bilingual site (English / Portuguese).
 
 - Role: ${PERSON.jobTitle.join(' & ')} (focused on web solutions) / diretor criativo e diretor de arte (foco em soluções web)
 - Location: Brazil

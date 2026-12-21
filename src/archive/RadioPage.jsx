@@ -71,7 +71,7 @@ export default function RadioPage({ open, light, portrait }) {
           {startedAt && !st.offline && <span><span className="sr-only">{t('Elapsed')} </span>{clock(now - startedAt)}</span>}
         </p>
         <h2 className="radio-page__track" aria-live="polite">{polled ? st.now?.title || t('Nothing on air right now') : radio.failed ? t('Off air') : t('Tuning in…')}</h2>
-        <p className="item-details__meta">{(polled && st.name) || t('Made by Felipe Radio')}</p>
+        <p className="item-details__meta">{(polled && st.name) || t('Felipe Radio')}</p>
 
         <div className="radio-page__controls">
           <button type="button" className="radio-page__play" aria-label={t(active ? 'Pause radio' : 'Play radio')} onClick={() => radioActions.toggle()}>

@@ -9,7 +9,7 @@ export const OG_IMAGE = '/og.png'
 
 export const PERSON = {
   name: NAME,
-  alternateName: 'Made by Felipe',
+  alternateName: 'Felipe',
   jobTitle: ['Creative Director', 'Art Director'],
   jobTitlePt: ['Diretor criativo', 'Diretor de arte'],
   description: 'Creative director and art director focused on web solutions, based in Brazil. Seven years across design, branding, digital experiences and marketing.',

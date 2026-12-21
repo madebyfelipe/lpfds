@@ -205,7 +205,7 @@ def wall_states(browser):
         page.context.close()
 
         # mural fechado (now simulado com commentsOpen false) + historico vazio
-        now = {"name": "Rádio Made by Felipe", "now": {"id": "x1", "title": "Faixa simulada", "startedAt": int(time.time() * 1000) - 75_000, "likes": 2, "liked": False},
+        now = {"name": "Rádio Felipe", "now": {"id": "x1", "title": "Faixa simulada", "startedAt": int(time.time() * 1000) - 75_000, "likes": 2, "liked": False},
                "listeners": 3, "history": [], "commentsOpen": False}
         page = open_page(browser, w, h, "radio", theme=theme, lang=lang, now=now, wall=lambda url: {"total": 0, "open": False, "comments": [], "next": None})
         wait_radio_page(page)
