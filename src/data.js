@@ -7,8 +7,8 @@ import copyPt from '../copy-longa.pt.json'
 import albumsJson from '../albums.json'
 import aboutMd from '../about.md?raw'
 import aboutPtMd from '../about.pt.md?raw'
-import designJson from './design.json'
-import designPt from './design.pt.json'
+// índice leve (card, rota, SEO); o case completo fica em project-full.js, só no chunk da página de projeto
+import { designIndex as designJson, designIndexPt as designPt } from 'virtual:design-index'
 
 const hasTodo = (v) => typeof v === 'string' && v.includes('TODO')
 export const visible = (x) => x && !x.todo && !Object.values(x).some(hasTodo)
@@ -28,8 +28,6 @@ export const ABOUT = {
   en: aboutMd.trim().split(/\n\s*\n/),
   pt: aboutPtMd.trim().split(/\n\s*\n/),
 }
-
-export const ABOUT_TITLES = ['Creative director', 'Art director', 'Web solutions', 'Creative'] // posicionamento atual do Felipe
 
 // ---------- Media (viewer + strip + anel da home) ----------
 // capas em public/assets/albums (ver MANIFEST.md), na ordem de albums.json
@@ -96,6 +94,12 @@ export const SECTIONS = [
   { id: 'radio', label: 'Radio', type: 'radio' },
   { id: 'favorites', label: 'Favorites', type: 'soon' },
 ]
+
+// seções com conteúdo: só elas entram no menu, no mapa de planetas e na 404 (as vazias seguem acessíveis pela URL)
+export const LIVE_SECTIONS = SECTIONS.filter((s) => s.type !== 'soon' && (s.type !== 'media' || s.items.length > 0))
+// hierarquia do menu: o trabalho primeiro, o pessoal depois
+export const NAV_WORK = ['design', 'coding', 'experience'].map((id) => SECTIONS.find((s) => s.id === id))
+export const NAV_LIFE = LIVE_SECTIONS.filter((s) => !NAV_WORK.includes(s))
 
 export const MEDIA = SECTIONS.filter((s) => s.type === 'media').flatMap((s) => s.items)
 export const mediaNote = (item, lang) => {

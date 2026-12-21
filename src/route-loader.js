@@ -16,6 +16,6 @@ export function lazyRoute(importModule) {
     const Target = useRef(loaded ?? LazyPage).current
     return createElement(Target, props)
   }
-  const prefetch = () => { load().catch(() => {}) }
+  const prefetch = () => load().catch(() => {})
   return [Page, prefetch]
 }

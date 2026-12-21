@@ -1,7 +1,6 @@
-import { attachDetents } from './scroll-detents.js'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { deathEggCell, planetTexture, PLANET_STYLES } from './planet-textures.js'
-import { SECTIONS } from './data'
+import { LIVE_SECTIONS as SECTIONS } from './data'
 import { useLanguage } from './language.jsx'
 import { coreRadius, isMobileStack, metrics, OMEGA, place, stackMetrics } from './planets-layout.js'
 
@@ -84,6 +83,8 @@ const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - (-2 * u + 2) ** 3 / 2)
 const clamp01 = (u) => Math.min(1, Math.max(0, u))
 const invEase = (k) => { let a = 0, b = 1; for (let n = 0; n < 20; n++) { const m = (a + b) / 2; if (easeInOut(m) < k) a = m; else b = m } return (a + b) / 2 }
 const modified = (e) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button > 0
+// só há voo de volta se os planetas estiverem na tela (na home com rolagem eles podem estar longe)
+const onScreen = (el) => { const r = el?.getBoundingClientRect(); return !!r && r.bottom > innerHeight * 0.35 && r.top < innerHeight * 0.65 }
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 // progresso eased do zoom: 0 = planeta na órbita, 1 = câmera dentro dele
 const zoomProgress = (z, now) => {
@@ -129,7 +130,7 @@ function reveal(el) {
   el._revealTimer = setTimeout(() => { if (el.closest('.home')?.dataset.zoom === 'reveal') setPhase(el, null) }, 600)
 }
 
-function DesktopPlanets({ open, route, onGo, onIntent, light }) {
+function DesktopPlanets({ open, idle, route, onGo, onIntent, light }) {
   const { t } = useLanguage()
   const cv = useRef(null)
   const links = useRef([])
@@ -138,6 +139,8 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
   hoverRef.current = hover
   const openRef = useRef(open)
   openRef.current = open
+  const idleRef = useRef(idle)
+  idleRef.current = idle
   const rootRef = useRef(null)
   const zoomRef = useRef(null) // { i, dir, t0, dur, from }
   const lastPs = useRef([])
@@ -244,7 +247,7 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
     const loop = (now) => {
       raf = 0
       draw(now)
-      if (zoomRef.current || (!reduced && !document.hidden && !openRef.current)) raf = requestAnimationFrame(loop)
+      if (zoomRef.current || (!reduced && !document.hidden && !openRef.current && !idleRef.current)) raf = requestAnimationFrame(loop)
     }
     const kick = () => {
       if (!raf && !waitingForIntro) { last = performance.now(); raf = requestAnimationFrame(loop) }
@@ -267,7 +270,7 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
     }
   }, [])
   // retoma o laço ao voltar para a home e redesenha o destaque parado (movimento reduzido)
-  useEffect(() => { cv.current?._kick?.() }, [open, hover, light])
+  useEffect(() => { cv.current?._kick?.() }, [open, idle, hover, light])
 
   // voltar: a página se fecha e a câmera sai do planeta da seção, que volta à órbita
   const prevRoute = useRef(route)
@@ -278,7 +281,7 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
     const now = performance.now()
     if (!open && was) {
       const i = BODIES.findIndex((b) => b.id === was.split('/')[0])
-      if (i < 0 || reducedMotion()) { if (z) cv.current?._finishZoom?.(); setPhase(cv.current, null); return }
+      if (i < 0 || reducedMotion() || !onScreen(cv.current)) { if (z) cv.current?._finishZoom?.(); setPhase(cv.current, null); return }
       // cancelado no meio do zoom de entrada: volta do ponto em que estava
       const k = z ? zoomProgress(z, now).e : 1
       zoomRef.current = { i, dir: -1, t0: now - (1 - invEase(k)) * ZOOM_DESKTOP * 0.85, dur: ZOOM_DESKTOP * 0.85 }
@@ -340,7 +343,7 @@ function DesktopPlanets({ open, route, onGo, onIntent, light }) {
   )
 }
 
-function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
+function MobilePlanetsStack({ open, idle, route, onGo, onIntent, light }) {
   const { t } = useLanguage()
   const rootRef = useRef(null)
   const scrollRef = useRef(null)
@@ -350,6 +353,8 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
   hoverRef.current = hover
   const openRef = useRef(open)
   openRef.current = open
+  const idleRef = useRef(idle)
+  idleRef.current = idle
   const zoomCv = useRef(null)
   const zoomRef = useRef(null) // { i, dir, t0, dur, from: {x, y, r} }
   const [zoomI, setZoomI] = useState(-1)
@@ -417,7 +422,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
       const dt = Math.min(50, now - last) / 1000
       last = now
       if (!reduced) time += dt
-      const bounds = fullPaint ? null : scroller?.getBoundingClientRect()
+      const bounds = fullPaint ? null : { top: 0, bottom: innerHeight }
       const spinTime = reduced ? 0 : time
 
       for (const p of m.planets) {
@@ -439,7 +444,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
     const loop = (now) => {
       raf = 0
       draw(now)
-      if (!reduced && !document.hidden && !openRef.current) raf = requestAnimationFrame(loop)
+      if (!reduced && !document.hidden && !openRef.current && !idleRef.current) raf = requestAnimationFrame(loop)
     }
     const kick = (paintAll = false) => {
       if (paintAll) fullPaint = true
@@ -448,7 +453,6 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
     const onIntro = () => { waitingForIntro = false; kick(true) }
     const onResize = () => { size(); kick(true) }
     const onScroll = () => { if (!reduced) kick(false) }
-    const detachDetents = attachDetents(scroller, ".planet-card", "y")
     const onMotion = () => { reduced = motionQuery.matches; kick(true) }
     const onVisibility = () => { if (!document.hidden) kick(true) }
 
@@ -470,11 +474,10 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
       document.removeEventListener('visibilitychange', onVisibility)
       motionQuery.removeEventListener('change', onMotion)
       theme.disconnect()
-      detachDetents()
     }
   }, [])
 
-  useEffect(() => { rootRef.current?._kick?.() }, [open, hover, light])
+  useEffect(() => { rootRef.current?._kick?.() }, [open, idle, hover, light])
 
   // zoom curto numa camada por cima: o planeta tocado cresce e preenche a tela
   const runZoom = (z) => {
@@ -485,7 +488,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
     setZoomDir(z.dir)
     setPhase(root, z.dir > 0 ? 'in' : 'out')
     const dpr = Math.min(1.5, devicePixelRatio || 1)
-    const W = root.clientWidth, H = root.clientHeight
+    const W = innerWidth, H = innerHeight // a camada do zoom é fixa na tela
     c.width = Math.round(W * dpr); c.height = Math.round(H * dpr)
     const g = c.getContext('2d')
     const cs = getComputedStyle(root)
@@ -520,9 +523,9 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
   const fromCard = (i) => {
     const el = canvases.current[i], root = rootRef.current
     if (!el || !root) return null
-    const a = el.getBoundingClientRect(), b = root.getBoundingClientRect()
+    const a = el.getBoundingClientRect()
     const m = stackMetrics(innerWidth)
-    return { x: a.left - b.left + a.width / 2, y: a.top - b.top + a.height / 2, r: m.planets[i].r }
+    return { x: a.left + a.width / 2, y: a.top + a.height / 2, r: m.planets[i].r }
   }
   const prevRoute = useRef(route)
   useLayoutEffect(() => {
@@ -531,7 +534,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
     const z = zoomRef.current
     if (!open && was) {
       const i = SECTIONS.findIndex((s) => s.id === was.split('/')[0])
-      const from = i >= 0 && !reducedMotion() ? fromCard(i) : null
+      const from = i >= 0 && !reducedMotion() && onScreen(canvases.current[i]) ? fromCard(i) : null
       if (!from) { endZoom(); setPhase(rootRef.current, null); return }
       const now = performance.now()
       const k = z ? zoomProgress(z, now).e : 1
@@ -593,7 +596,7 @@ function MobilePlanetsStack({ open, route, onGo, onIntent, light }) {
   )
 }
 
-export default function Planets({ open, route = '', onGo, onIntent, light }) {
+export default function Planets({ open, idle = false, route = '', onGo, onIntent, light }) {
   const [mobileStack, setMobileStack] = useState(() => isMobileStack(innerWidth, innerHeight))
 
   useEffect(() => {
@@ -603,6 +606,6 @@ export default function Planets({ open, route = '', onGo, onIntent, light }) {
   }, [])
 
   return mobileStack
-    ? <MobilePlanetsStack open={open} route={route} onGo={onGo} onIntent={onIntent} light={light} />
-    : <DesktopPlanets open={open} route={route} onGo={onGo} onIntent={onIntent} light={light} />
+    ? <MobilePlanetsStack open={open} idle={idle} route={route} onGo={onGo} onIntent={onIntent} light={light} />
+    : <DesktopPlanets open={open} idle={idle} route={route} onGo={onGo} onIntent={onIntent} light={light} />
 }

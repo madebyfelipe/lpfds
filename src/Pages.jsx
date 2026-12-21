@@ -1,6 +1,6 @@
 import { attachDetents } from './scroll-detents.js'
 import { memo, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { ABOUT, ABOUT_TITLES, EMAIL, MEDIA, PHONE, SOCIAL, SECTIONS, mediaNote, projectText } from './data'
+import { ABOUT, EMAIL, MEDIA, PHONE, SOCIAL, SECTIONS, mediaNote, projectText } from './data'
 import { drawItem, itemAspect } from './art'
 import { projectPosition } from './design-focus'
 import SectionIcon from './SectionIcon.jsx'
@@ -330,7 +330,7 @@ export function Strip({ route, item, onSelect, hidden, light }) {
 }
 
 // ---------- página branca: About (face esquerda) e Contact (face direita) ----------
-export function WhitePage({ route, onBack, portrait }) {
+export function WhitePage({ route, onBack }) {
   const { lang, t } = useLanguage()
   const open = route === 'about' || route === 'contact'
   const [face, setFace] = useState(route === 'contact' ? 'contact' : 'about')
@@ -348,25 +348,21 @@ export function WhitePage({ route, onBack, portrait }) {
           </section>
           <div className="about-page__actions">
             <Resume />
-            <button type="button" className="page-back" onClick={onBack}>{t('Go back')}</button>
+            <button type="button" className="btn" onClick={onBack}>{t('Go back')}</button>
           </div>
         </div>
-        {!portrait && <AboutTitles active={open && face === 'about'} />}
       </div>
       <div className={cls('contact', 'right')} inert={live('contact')} aria-hidden={live('contact')}>
         <div className="contact-page">
-          <div className="contact-page__group">
-            <p className="contact-page__label" id="contact-email">{t('Email')}</p>
-            <ContactEmail />
-          </div>
-          <div className="contact-page__group contact-page__group--phone">
-            <p className="contact-page__label" id="contact-phone">{t('Phone')}</p>
-            <a className="contact-page__phone" href={PHONE.href} aria-describedby="contact-phone">{PHONE.label}</a>
-          </div>
-          <ul className="contact-page__social" aria-label={t('Social profiles')}>
+          <h2 className="closing__title">{t('Hiring? Write to me.')}</h2>
+          <ContactEmail>
+            <Resume />
+            <a className="btn" href={PHONE.href} aria-label={`${t('Phone')}: ${PHONE.label}`}>{PHONE.label}</a>
+          </ContactEmail>
+          <ul className="closing__social" aria-label={t('Social profiles')}>
             {SOCIAL.map((s) => <li key={s.label}>
               <a href={s.href} target="_blank" rel="noopener noreferrer">
-                {s.label}<span className="contact-page__arrow" aria-hidden="true">↗</span>
+                {s.label}<span aria-hidden="true"> ↗</span>
                 <span className="sr-only"> {t('(opens in new tab)')}</span>
               </a>
             </li>)}
@@ -375,7 +371,7 @@ export function WhitePage({ route, onBack, portrait }) {
             {t('On air now: {name}.', { name: t('Made by Felipe Radio') })}{' '}
             <button type="button" onClick={() => dispatchEvent(new Event('radio-toggle'))}>{t('Listen live')}</button>
           </p>
-          <button type="button" className="page-back" onClick={onBack}>{t('Go back')}</button>
+          <button type="button" className="btn" onClick={onBack}>{t('Go back')}</button>
         </div>
       </div>
     </div>
@@ -384,7 +380,7 @@ export function WhitePage({ route, onBack, portrait }) {
 
 // E-mail principal: link mailto com o glitch do site + botão de copiar (feedback por 1,8s;
 // se o clipboard falhar, seleciona o endereço para o Ctrl+C manual).
-function ContactEmail() {
+function ContactEmail({ children }) {
   const { t } = useLanguage()
   const link = useRef(null)
   const [copied, setCopied] = useState(false) // false | 'copied' | 'selected'
@@ -407,13 +403,16 @@ function ContactEmail() {
   }
   return (
     <>
-      <a ref={link} className="contact-page__email" href={`mailto:${EMAIL}`} aria-describedby="contact-email">
+      <a ref={link} className="closing__email" href={`mailto:${EMAIL}`}>
         <Glitch text={EMAIL} hoverRef={link} />
       </a>
-      <button type="button" className="page-back contact-page__copy" data-copied={copied || undefined} onClick={copy}>
-        <span className="contact-page__copy-sizer" aria-hidden="true">{t('Copy email')}</span>
-        <span className="contact-page__copy-label">{copied === 'copied' ? t('Copied') : copied ? t('Selected, press Ctrl+C') : t('Copy email')}</span>
-      </button>
+      <div className="closing__row">
+        <button type="button" className="btn contact-page__copy" data-copied={copied || undefined} onClick={copy}>
+          <span className="contact-page__copy-sizer" aria-hidden="true">{t('Copy email')}</span>
+          <span className="contact-page__copy-label">{copied === 'copied' ? t('Copied') : copied ? t('Selected, press Ctrl+C') : t('Copy email')}</span>
+        </button>
+        {children}
+      </div>
       <span className="sr-only" role="status" aria-live="polite">{copied === 'copied' ? t('Email copied') : copied ? t('Email selected, press Ctrl+C to copy') : ''}</span>
     </>
   )
@@ -435,7 +434,7 @@ function Resume() {
   }
   return (
     <>
-      <button type="button" className="page-back resume-btn" aria-haspopup="dialog" onClick={() => dlg.current.showModal()}>{t('Download résumé')}</button>
+      <button type="button" className="btn btn--solid" aria-haspopup="dialog" onClick={() => dlg.current.showModal()}>{t('Download résumé')}</button>
       <dialog ref={dlg} className="resume-modal" aria-labelledby="resume-title" onClick={(e) => e.target === dlg.current && close()} onKeyDown={trap}>
         <div className="resume-modal__box">
           <p id="resume-title">{t('Which format?')}</p>
@@ -449,66 +448,3 @@ function Resume() {
   )
 }
 
-// Palavras que se digitam e apagam nas laterais do About (mesmos tempos do original).
-function AboutTitles({ active }) {
-  const { t } = useLanguage()
-  const [titles, setTitles] = useState([])
-  const idRef = useRef(0)
-  useEffect(() => {
-    setTitles([])
-    if (!active || matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const options = ABOUT_TITLES.map((title) => t(title))
-    let timer
-    const spawn = () => {
-      setTitles((cur) => {
-        const next = place(cur, idRef.current++, options)
-        return next ? [...cur, next] : cur
-      })
-      timer = setTimeout(spawn, 1100 + Math.random() * 1500)
-    }
-    timer = setTimeout(spawn, 1200)
-    return () => clearTimeout(timer)
-  }, [active, t])
-  return (
-    <div className="about-titles" aria-hidden="true">
-      {titles.map((ti) => <AboutTitle key={ti.id} title={ti} onDone={() => setTitles((c) => c.filter((x) => x.id !== ti.id))} />)}
-    </div>
-  )
-}
-
-function place(cur, id, titles) {
-  if (cur.length >= 3) return null
-  const pool = titles.filter((t) => !cur.some((c) => c.text === t))
-  const text = pool[Math.floor(Math.random() * pool.length)]
-  const col = document.querySelector('.about-page__text')?.clientWidth ?? 300
-  const fs = Math.min(18, Math.max(15, innerWidth * 0.0115))
-  const w = text.length * fs * 0.72 + fs * 1.2, h = fs * 1.1
-  const W = innerWidth, H = innerHeight
-  const ranges = [[24, W / 2 - col / 2 - 40 - w], [W / 2 + col / 2 + 40, W - 24 - w]].filter(([a, b]) => b > a)
-  for (let k = 0; k < 12 && ranges.length; k++) {
-    const [a, b] = ranges[Math.floor(Math.random() * ranges.length)]
-    const x = a + Math.random() * (b - a), y = H * (0.2 + Math.random() * 0.58)
-    if (cur.every((c) => x + w + 16 < c.x || c.x + c.w + 16 < x || y + h + 12 < c.y || c.y + h + 12 < y)) return { id, text, x, y, w }
-  }
-  return null
-}
-
-function AboutTitle({ title, onDone }) {
-  const [n, setN] = useState(0)
-  const done = useRef(onDone)
-  done.current = onDone
-  useEffect(() => {
-    const L = title.text.length
-    let t
-    const erase = (i) => { setN(i); t = setTimeout(() => (i > 0 ? erase(i - 1) : done.current()), i > 0 ? 35 : 400) }
-    const type = (i) => { setN(i); t = setTimeout(() => (i < L ? type(i + 1) : erase(L - 1)), i < L ? 45 + Math.random() * 85 : 1600 + Math.random() * 1000) }
-    t = setTimeout(() => type(1), 700)
-    return () => clearTimeout(t)
-  }, [title])
-  return (
-    <span className="about-title" style={{ left: title.x, top: title.y }}>
-      <span>{title.text.toUpperCase().slice(0, n)}</span>
-      <span className="log-block" />
-    </span>
-  )
-}

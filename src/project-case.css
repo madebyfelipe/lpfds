@@ -1,13 +1,12 @@
-/* Case completo da página de projeto (Design). Papel claro (--paper*), acento vermelho, rótulos mono em [ COLCHETES ].
+/* Case completo da página de projeto (Design). Papel do tema (--paper*), acento vermelho, rótulos em caixa normal.
    Só tokens do styles.css; raio pequeno; nada de sombra decorativa. */
-.project-page.project-case { max-width: 1120px; }
 .project-case .project-page__scroll { padding-bottom: clamp(24px, 4vw, 48px); scrollbar-width: none; }
 .project-case .project-page__scroll::-webkit-scrollbar { display: none; }
 
-/* rótulo técnico: [ ESCOPO ] 07 */
+/* rótulo: Escopo 07 */
 .case-label {
   margin: 0 0 clamp(12px, 1.6vw, 20px); display: flex; align-items: baseline; gap: 0.75em;
-  font: 500 12px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--paper-accent);
+  font: 500 16px/1.4 var(--sans); letter-spacing: -0.01em; color: var(--paper-accent);
 }
 .case-label__count { color: var(--paper-muted); letter-spacing: 0.02em; }
 .case-section { margin-top: clamp(56px, 9vw, 120px); }
@@ -17,14 +16,12 @@
 
 /* 1. cabeçalho + hero */
 .case-head { padding-top: 4px; }
-.case-head__row { margin: 0 0 clamp(8px, 1.2vw, 14px); display: flex; justify-content: space-between; gap: 16px; font: 500 12px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.case-head__row { margin: 0 0 clamp(8px, 1.2vw, 14px); display: flex; justify-content: space-between; gap: 16px; font: 500 16px/1.4 var(--sans); letter-spacing: -0.01em; }
 .case-head .project-page__meta { margin: 0; color: var(--paper-accent); }
-.case-head .project-page__meta::before { content: '[ '; }
-.case-head .project-page__meta::after { content: ' ]'; }
 .case-head__index { color: var(--paper-muted); font-variant-numeric: tabular-nums; }
 .case-head__display {
   margin: clamp(4px, 1vw, 12px) 0 clamp(14px, 2vw, 24px); display: flex; flex-direction: column;
-  font: 600 clamp(46px, 10.4vw, 150px)/0.86 var(--sans); letter-spacing: -0.055em; text-transform: uppercase; overflow-wrap: anywhere;
+  font: 900 clamp(36px, 11.7vw, 250px)/0.84 var(--sans); letter-spacing: -0.04em; text-transform: uppercase; overflow-wrap: anywhere;
 }
 .case-head__display span:last-child:not(:first-child) { color: var(--paper-accent); }
 .case-head__line { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 24px; border-top: 1px solid var(--line); padding-top: 8px; }
@@ -32,8 +29,8 @@
 .case-head .project-link { margin: 0; min-height: 44px; font: 500 13px/1.3 var(--mono); letter-spacing: 0.02em; }
 
 .case-hero {
-  position: relative; margin-top: clamp(8px, 1.4vw, 16px); overflow: hidden; border-radius: 4px;
-  aspect-ratio: 16 / 9; max-height: 72dvh; width: 100%; background: color-mix(in srgb, var(--paper-ink) 6%, var(--paper));
+  position: relative; margin-top: clamp(8px, 1.4vw, 16px); overflow: hidden; 
+  aspect-ratio: 16 / 9; width: 100%; background: color-mix(in srgb, var(--paper-ink) 6%, var(--paper));
 }
 .case-hero img { width: 100%; height: 100%; display: block; object-fit: cover; }
 
@@ -44,7 +41,7 @@
 /* 3. galeria: quadros quadrados (DesignFrame) em grade que preenche a largura */
 .project-case .project-page__gallery {
   margin-top: 0; justify-content: stretch; gap: clamp(8px, 1vw, 14px);
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 150px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr));
 }
 .project-case .project-page__thumbnail { width: 100%; }
 @media (aspect-ratio <= 1) {
@@ -91,7 +88,7 @@
 .site-frame__tabs::-webkit-scrollbar { display: none; }
 .site-frame__tab {
   flex: none; min-height: 40px; padding: 0 14px; border: 1px solid transparent; border-bottom: 0; border-radius: 4px 4px 0 0;
-  background: none; color: var(--paper-muted); font: 500 12px/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; cursor: var(--cursor-pointer, pointer);
+  background: none; color: var(--paper-muted); font: 500 12px/1 var(--mono); letter-spacing: 0.04em; cursor: var(--cursor-pointer, pointer);
 }
 .site-frame__tab:hover { color: var(--paper-ink); }
 .site-frame__tab[aria-selected='true'] { background: var(--paper); border-color: var(--line); border-top: 2px solid var(--paper-accent); color: var(--paper-ink); }
@@ -149,7 +146,7 @@ button.site-frame__index-item:hover, .site-frame__index-item[aria-pressed='true'
 .case-board__toggle {
   margin: 14px auto 0; min-height: 44px; display: flex; align-items: center; gap: 10px; padding: 0 16px;
   border: 1px solid var(--control-line); border-radius: 4px; background: var(--paper); color: var(--paper-ink);
-  font: 500 13px/1 var(--mono); letter-spacing: 0.04em; text-transform: uppercase; cursor: var(--cursor-pointer, pointer); transition: border-color 0.2s, color 0.2s;
+  font: 500 13px/1 var(--mono); letter-spacing: 0.04em; cursor: var(--cursor-pointer, pointer); transition: border-color 0.2s, color 0.2s;
 }
 .case-board__toggle span { color: var(--paper-accent); }
 .case-board__toggle:hover { border-color: var(--paper-accent); }
@@ -160,8 +157,9 @@ button.site-frame__index-item:hover, .site-frame__index-item[aria-pressed='true'
   aspect-ratio: 21 / 9; min-height: 220px; color: #fff; text-decoration: none; background: var(--paper-ink);
 }
 .case-next img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.62; transition: scale 0.8s var(--ease-out), opacity 0.4s; }
-.case-next__body { position: absolute; inset: auto clamp(16px, 3vw, 40px) clamp(14px, 2.6vw, 36px); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 16px; }
-.case-next__kicker { grid-column: 1 / -1; font: 500 12px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; }
+.case-next::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0000 10%, #000d 88%); }
+.case-next__body { z-index: 1; color: #fff; position: absolute; inset: auto clamp(16px, 3vw, 40px) clamp(14px, 2.6vw, 36px); display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 6px 16px; }
+.case-next__kicker { grid-column: 1 / -1; font: 500 16px/1.4 var(--sans); letter-spacing: -0.01em; }
 .case-next__client { font: 600 clamp(32px, 6.6vw, 96px)/0.92 var(--sans); letter-spacing: -0.05em; text-wrap: balance; transition: color 0.3s; }
 .case-next__arrow { font: 400 clamp(32px, 5vw, 72px)/1 var(--sans); transition: translate 0.4s var(--ease-out), color 0.3s; }
 .case-next:hover img, .case-next:focus-visible img { scale: 1.04; opacity: 0.5; }

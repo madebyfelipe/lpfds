@@ -13,7 +13,7 @@ export const onIntent = (prefetch) => ({
 export function projectIntent(item) {
   if (!item?.project) return
   return onIntent(() => {
-    const first = item.project.gallery[0]
+    const first = item.project.first
     if (!first || prefetched.has(first.src)) return
     prefetched.add(first.src)
     prefetchProjectModule()

@@ -17,11 +17,15 @@ const vite = await createServer({ root: ROOT, server: { middlewareMode: true }, 
 const load = (p) => vite.ssrLoadModule(p)
 const data = await load('/src/data.js')
 const seo = await load('/src/seo.js')
-const { LOGS } = await load('/src/LogPage.jsx')
+const { LOGS } = await load('/src/logs.js')
 const { translate } = await load('/src/language.jsx')
+const { fullProject, fullText } = await load('/src/project-full.js')
 await vite.close()
 
-const { ABOUT, DESIGN, SECTIONS, NAME, projectText, mediaNote } = data
+const { ABOUT, SECTIONS, NAME, mediaNote } = data
+// data.js traz só o índice leve; aqui entra o case completo
+const DESIGN = data.DESIGN.map((d) => ({ ...d, project: fullProject(d.project.slug) }))
+const projectText = (p, lang) => fullText(p.slug, lang)
 const { SITE_URL, OG_IMAGE, PERSON, pageMeta, INDEXABLE, ALL_ROUTES } = seo
 const TODAY = new Date().toISOString().slice(0, 10)
 const abs = (p) => (p.startsWith('http') ? p : `${SITE_URL}${p}`)

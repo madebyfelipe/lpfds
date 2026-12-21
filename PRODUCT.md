@@ -1,0 +1,11 @@
+# Produto: portfólio de Felipe Silva
+
+Site: madebyfelipe.com.br. Fontes: `about.md`, `experience.md`, `src/design.json`, `CLAUDE.md`.
+
+- **Para quem:** recrutadores e líderes de design ou produto que avaliam candidaturas, quase sempre com pouco tempo.
+- **Objetivo:** ver o trabalho, baixar o currículo ou escrever para o Felipe, em poucos segundos.
+- **Posicionamento:** diretor criativo e diretor de arte com foco em soluções web, no Brasil.
+- **Registro:** a peça é o portfólio, então a marca aparece forte; o trabalho aparece primeiro.
+- **Identidade:** ASCII como matéria, preto, vermelho de acento, Neue Haas Grotesk. Mono só para dado (número, data, stack).
+- **Voz:** direta, frases curtas, caixa normal. Caixa alta só no nome e no título dos cases.
+- **Regras:** nenhum número, depoimento ou resultado sem fonte. EN e PT sempre juntos. Movimento reduzido, teclado e tema claro funcionam em todas as telas.

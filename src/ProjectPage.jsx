@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import CasePresentation from './CasePresentation.jsx'
-import { DESIGN, projectText } from './data'
+import { DESIGN } from './data'
+import { fullProject, fullText } from './project-full.js'
 import DesignFrame from './DesignFrame.jsx'
 import { coverSource, gallerySource, largeSource } from './design-images.js'
 import { projectPosition } from './design-focus'
@@ -15,7 +16,7 @@ const pad = (n) => String(n).padStart(2, '0')
 function Label({ id, children, count }) {
   return (
     <h3 className="case-label" id={id}>
-      <span><span aria-hidden="true">[ </span>{children}<span aria-hidden="true"> ]</span></span>
+      <span>{children}</span>
       {count > 0 && <span className="case-label__count" aria-hidden="true">{pad(count)}</span>}
     </h3>
   )
@@ -40,12 +41,12 @@ export default function ProjectPage({ item, onBack, onGo }) {
     root.querySelectorAll('[data-image]').forEach((frame) => observer.observe(frame))
     return () => observer.disconnect()
   }, [])
-  const p = item.project
-  const text = projectText(p, lang)
+  const p = fullProject(item.project.slug)
+  const text = fullText(p.slug, lang)
   const i = DESIGN.indexOf(item)
   const prev = DESIGN[(i - 1 + DESIGN.length) % DESIGN.length], next = DESIGN[(i + 1) % DESIGN.length]
   const image = (src) => p.gallery.find((g) => g.src === src)
-  const hero = p.hero ? largeSource(image(p.hero), '(max-width: 1120px) 100vw, 1080px') : coverSource(item, '(max-width: 1120px) 100vw, 1080px')
+  const hero = p.hero ? largeSource(image(p.hero), '95vw') : coverSource(item, '95vw')
   const heroSize = p.hero ? image(p.hero) : p
   const about = p.aboutImage && image(p.aboutImage)
   const website = p.website && {
@@ -176,10 +177,10 @@ export default function ProjectPage({ item, onBack, onGo }) {
         {/* 9. Próximo projeto */}
         <a className="case-next case-reveal" href={`/design/${next.project.slug}${location.search}`} {...projectIntent(next)} onClick={go(next)}
           aria-label={t('Next project: {title}', { title: next.title })}>
-          <img {...coverSource(next, '(max-width: 1120px) 100vw, 1080px')} width={next.project.w} height={next.project.h}
+          <img {...coverSource(next, '95vw')} width={next.project.w} height={next.project.h}
             loading="lazy" decoding="async" draggable="false" alt="" />
           <span className="case-next__body" aria-hidden="true">
-            <span className="case-next__kicker">[ {t('Next project')} ]</span>
+            <span className="case-next__kicker">{t('Next project')}</span>
             <span className="case-next__client">{next.title}</span>
             <span className="case-next__arrow">↗</span>
           </span>

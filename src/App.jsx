@@ -1,10 +1,9 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import Intro from './Intro.jsx'
+import { flushSync } from 'react-dom'
 import Glitch from './Glitch.jsx'
 import Player from './Player.jsx'
-import SectionIcon from './SectionIcon.jsx'
-import { ComingSoon, MediaPanel, Strip, WhitePage } from './Pages.jsx'
-import { DESIGN, NAME, SECTIONS, projectText } from './data'
+import Landing from './Landing.jsx'
+import { DESIGN, NAME, NAV_LIFE, NAV_WORK, SECTIONS, projectText } from './data'
 import { pageMeta, SITE_URL } from './seo.js'
 import { LanguageContext, LanguageSwitch, readLanguage, translate } from './language.jsx'
 import { decodeText } from './decodeText.js'
@@ -12,9 +11,9 @@ import { onIntent, prefetchProjectModule, ProjectPage } from './project-route.js
 import { lazyRoute } from './route-loader.js'
 import { ensureRadio } from './radio-client.js'
 
-const Scene = lazy(() => import('./Scene.jsx'))
-const Planets = lazy(() => import('./Planets.jsx')) // home B
-const HOME_B = new URLSearchParams(location.search).get('home') !== 'a' // ?home=b; o go() mantém a query
+const Intro = lazy(() => import('./Intro.jsx')) // abertura completa: só quando pedem (?intro ou o botão no fim da home)
+const Sections = lazy(() => import('./Sections.jsx'))
+const WANTS_INTRO = new URLSearchParams(location.search).has('intro')
 const [LogPage, prefetchLog] = lazyRoute(() => import('./LogPage.jsx'))
 const logIntent = onIntent(prefetchLog)
 const [DesignView] = lazyRoute(() => import('./DesignView.jsx'))
@@ -34,7 +33,7 @@ const prefetchSection = (id) => {
 
 const EXTRA = [{ id: 'about', label: 'About' }, { id: 'contact', label: 'Contact' }]
 const PAGES = EXTRA.map((page) => page.id)
-const MOBILE_NAV = '(aspect-ratio <= 1), (max-width: 1120px), (max-height: 500px) and (pointer: coarse)' // abaixo disso as seções ficam < 13px com About/Contact no header
+const MOBILE_NAV = '(aspect-ratio <= 1), (max-width: 1000px), (max-height: 500px) and (pointer: coarse)'
 const pathRoute = () => {
   const p = location.pathname.replace(/^\/|\/$/g, '')
   if (!p) return ''
@@ -58,11 +57,14 @@ const useMediaQuery = (q) => {
 export default function App() {
   const [lang, setLang] = useState(readLanguage)
   const [theme, setTheme] = useState(() => document.documentElement.dataset.theme)
-  const [intro, setIntro] = useState(() => pathRoute() !== NOT_FOUND) // link quebrado vai direto à 404
+  const [intro, setIntro] = useState(() => WANTS_INTRO && !pathRoute())
   const [route, setRoute] = useState(pathRoute)
   const project = projectOf(route)
   const notFound = route === NOT_FOUND
-  const [hasScene, setHasScene] = useState(() => !project && !notFound)
+  const [visited, setVisited] = useState(false) // o chunk das seções entra na primeira visita a uma delas
+  const [hasLanding, setHasLanding] = useState(() => !route)
+  const [orbit, setOrbit] = useState(false)
+  const origin = useRef(null) // de onde o case foi aberto: 'Voltar' devolve ao mesmo lugar
   const [items, setItems] = useState({}) // item escolhido por seção de mídia
   const [menuOpen, setMenuOpen] = useState(false)
   const [radioSeen, setRadioSeen] = useState(() => pathRoute() === 'radio')
@@ -110,6 +112,31 @@ export default function App() {
     setMenuOpen(false)
     if (push && pathRoute() !== r) history.pushState(null, '', `/${r}${location.search}`)
   }, [])
+  // abre um case com a capa voando da home até a página (View Transitions; sem suporte, troca direta)
+  const openCase = useCallback(async (it, el) => {
+    const r = `design/${it.project.slug}`
+    origin.current = pathRoute()
+    await prefetchProjectModule()
+    if (!el || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return go(r)
+    el.style.viewTransitionName = 'case-hero'
+    const vt = document.startViewTransition(() => { el.style.viewTransitionName = ''; flushSync(() => go(r)) })
+    vt.ready.catch(() => {})
+  }, [go])
+  // volta para onde o case foi aberto; na home, a capa refaz o caminho até o lugar dela
+  const closeCase = useCallback((slug) => {
+    const to = origin.current === '' ? '' : 'design'
+    if (to || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return go(to)
+    let el
+    const vt = document.startViewTransition(() => {
+      flushSync(() => go(to))
+      el = document.querySelector(`[data-case="${slug}"] .ascii-image`)
+      const box = el?.getBoundingClientRect()
+      if (!box || box.bottom < 0 || box.top > innerHeight) el = null
+      if (el) el.style.viewTransitionName = 'case-hero'
+    })
+    vt.ready.catch(() => {})
+    vt.finished.finally(() => { if (el) el.style.viewTransitionName = '' })
+  }, [go])
   useEffect(() => {
     const f = () => {
       setRoute(pathRoute())
@@ -124,11 +151,12 @@ export default function App() {
     const f = (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]') || e.target.closest?.('input, textarea')) return
       if (showMenu) { e.preventDefault(); closeMenu() }
+      else if (route.startsWith('design/')) closeCase(route.slice(7))
       else if (route) go('')
     }
     addEventListener('keydown', f)
     return () => removeEventListener('keydown', f)
-  }, [route, go, showMenu, closeMenu])
+  }, [route, go, closeCase, showMenu, closeMenu])
   useEffect(() => {
     if (!mobileNav) setMenuOpen(false)
   }, [mobileNav])
@@ -178,7 +206,8 @@ export default function App() {
     set('meta[name="robots"]', 'content', meta.index ? 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1' : 'noindex, follow')
   }, [route, lang]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
-    if (!project && !notFound) setHasScene(true)
+    if (!route) setHasLanding(true)
+    else if (!project && !notFound) setVisited(true)
     if (route === 'design' || designView) prefetchProjectModule()
   }, [project, route, designView, notFound])
 
@@ -190,32 +219,14 @@ export default function App() {
     }
   }, [])
 
-  // tamanho do menu: a fila de itens ocupa a largura toda (como no original)
+  // altura real do cabeçalho para o CSS
   useLayoutEffect(() => {
-    const fit = () => {
-      const el = menuRef.current
-      const header = headerRef.current
-      if (!el || !header) return
-      homeRef.current.style.setProperty('--header-height', `${Math.ceil(header.getBoundingClientRect().height)}px`)
-      if (!el.clientWidth) return
-      const c = document.createElement('canvas').getContext('2d')
-      c.font = `300 100px ${getComputedStyle(el).getPropertyValue('--sans').trim()}`
-      const sum = SECTIONS.reduce((a, s) => a + c.measureText(t(s.label).toUpperCase()).width / 100, 0) + 0.6 * SECTIONS.length
-      const size = Math.min(el.clientWidth / sum, innerHeight * 0.045)
-      homeRef.current.style.setProperty('--menu-size', `${size}px`)
-    }
-    let frame
-    const observer = new ResizeObserver(() => {
-      cancelAnimationFrame(frame)
-      frame = requestAnimationFrame(fit)
-    })
+    const fit = () => homeRef.current?.style.setProperty('--header-height', `${Math.ceil(headerRef.current.getBoundingClientRect().height)}px`)
+    const observer = new ResizeObserver(fit)
     observer.observe(headerRef.current, { box: 'border-box' })
-    observer.observe(menuRef.current, { box: 'border-box' })
-    document.fonts.ready.then(fit)
     fit()
-    addEventListener('resize', fit)
-    return () => { cancelAnimationFrame(frame); observer.disconnect(); removeEventListener('resize', fit) }
-  }, [t])
+    return () => observer.disconnect()
+  }, [])
 
   useLayoutEffect(() => {
     document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en'
@@ -227,22 +238,25 @@ export default function App() {
   useLayoutEffect(() => {
     if (!intro) contentRef.current?.focus({ preventScroll: true })
   }, [route, intro])
-  const openProject = useCallback((it) => go(`design/${it.project.slug}`), [go])
+  const openProject = useCallback((it) => { origin.current = 'design'; go(`design/${it.project.slug}`) }, [go])
   const endIntro = useCallback(() => setIntro(false), [])
+  const playIntro = useCallback(() => setIntro(true), [])
+  const onHome = !route
   return (
     <LanguageContext.Provider value={{ lang, t, changeLanguage }}><div
       ref={homeRef}
-      className={`home${white ? ' home--white' : ''}${project ? ' home--project' : ''}${mobileNav ? ' home--mobile-nav' : ''}${HOME_B && !route ? ' home--b-home' : ''}${notFound ? ' home--not-found' : ''}`}
+      className={`home${white ? ' home--white' : ''}${project ? ' home--project' : ''}${mobileNav ? ' home--mobile-nav' : ''}${onHome ? ' home--landing' : ''}${route === 'contact' ? ' home--contact' : ''}${notFound ? ' home--not-found' : ''}`}
     >
       <main ref={contentRef} className="site-content" tabIndex={-1} inert={intro}>
         <header ref={headerRef} className="menu-line tag-bar" data-menu-open={showMenu || undefined}>
           <Tag href="/" label={NAME} className="tag-bar__home" onClick={() => go('')} />
           <nav ref={menuRef} className="menu-line__text" aria-label={t('Main')}>
-            {SECTIONS.map((s) => <Tag key={s.id} href={`/${s.id}`} label={t(s.label)} current={currentSection === s.id}
+            {[...NAV_WORK, ...EXTRA].map((s) => <Tag key={s.id} href={`/${s.id}`} label={t(s.label)} current={currentSection === s.id}
               {...sectionIntent(s)} onClick={() => go(route === s.id ? '' : s.id)} />)}
           </nav>
-          {!mobileNav && <nav className="header-pages" aria-label={t('Site')}>
-            {EXTRA.map((p) => <Tag key={p.id} href={`/${p.id}`} label={t(p.label)} current={route === p.id} onClick={() => go(route === p.id ? '' : p.id)} />)}
+          {!mobileNav && <nav className="header-life" aria-label={t('Also in orbit')}>
+            {NAV_LIFE.map((s) => <Tag key={s.id} href={`/${s.id}`} label={t(s.label)} current={route === s.id}
+              {...sectionIntent(s)} onClick={() => go(route === s.id ? '' : s.id)} />)}
           </nav>}
           <div className="header-controls">
             {mobileNav && <button ref={menuButtonRef} type="button" className="mobile-menu-button" aria-controls="section-menu" aria-expanded={showMenu}
@@ -263,7 +277,7 @@ export default function App() {
         {showMenu && <div className="section-menu-shade" aria-hidden="true" />}
         <nav id="section-menu" ref={panelRef} className="section-menu" hidden={!showMenu} aria-label={t('Main menu')}>
           <ul>
-            {SECTIONS.map((s, i) => <li key={s.id} style={{ '--order': i }}>
+            {[...NAV_WORK, ...EXTRA].map((s, i) => <li key={s.id} style={{ '--order': i }}>
               <a href={`/${s.id}${location.search}`} aria-current={currentSection === s.id ? 'page' : undefined}
                 {...sectionIntent(s)}
                 onClick={(e) => {
@@ -275,7 +289,7 @@ export default function App() {
             </li>)}
           </ul>
           <ul className="section-menu__pages">
-            {EXTRA.map((p, i) => <li key={p.id} style={{ '--order': SECTIONS.length + i }}>
+            {NAV_LIFE.map((p, i) => <li key={p.id} style={{ '--order': 5 + i }}>
               <a href={`/${p.id}${location.search}`} aria-current={route === p.id ? 'page' : undefined}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -288,42 +302,28 @@ export default function App() {
         </nav>
         <div inert={showMenu}>
           <h1 className="sr-only" id="page-title" tabIndex={-1}>{title}</h1>
-          {!notFound && (hasScene || !project) && <Suspense fallback={null}>
-            {HOME_B
-              ? <Planets open={sectionOpen || white} route={route} onGo={go} onIntent={prefetchSection} light={light} />
-              : <Scene open={sectionOpen || white} paused={!!project} onPick={select} light={light} />}
+          {hasLanding && <Landing open={onHome && !intro} route={route} light={light} onGo={go} onCase={openCase} onSection={go}
+            onIntent={prefetchSection} onIntro={playIntro} onOrbit={setOrbit} />}
+          {visited && <Suspense fallback={null}>
+            <Sections section={section} route={route} white={white} project={project} designView={designView} media={media} item={item}
+              light={light} portrait={portrait} radioSeen={radioSeen} go={go} select={select} openProject={openProject}
+              LogPage={LogPage} DesignView={DesignView} RadioPage={RadioPage} />
           </Suspense>}
-
-          <SectionIcon id={media || section?.type === 'radio' || section?.type === 'soon' ? null : section?.id} open={sectionOpen && !media} light={light} className={route === 'experience' ? 'section-icon--compact' : ''} />
-          {section?.type === 'log' && <Suspense fallback={null}>
-            <LogPage key={section.id} id={section.id} label={t(section.label)} portrait={portrait} />
-          </Suspense>}
-          {designView && <Suspense fallback={null}>
-            <DesignView onOpen={openProject} light={light} />
-          </Suspense>}
-          <ComingSoon open={section?.type === 'soon'} />
-          {radioSeen && <Suspense fallback={null}>
-            <RadioPage open={section?.type === 'radio'} light={light} portrait={portrait} />
-          </Suspense>}
-          <MediaPanel section={media} item={item} onSelect={select} onOpen={(it) => go(`design/${it.project.slug}`)} light={light} paused={!!project} />
-          {!notFound && (hasScene || !project) && <Strip route={route} item={item} onSelect={(it) => (it.project && it.id === item?.id ? go(`design/${it.project.slug}`) : select(it))} hidden={!sectionOpen || (portrait && section?.type === 'log')} light={light} />}
-
-          <WhitePage route={route} onBack={() => go('')} portrait={portrait} />
           {project && <div className="white-page white-page--open white-page--project">
             <Suspense fallback={null}>
-              <ProjectPage key={project.id} item={project} onBack={() => go('design')} onGo={go} />
+              <ProjectPage key={project.id} item={project} onBack={() => closeCase(project.project.slug)} onGo={go} />
             </Suspense>
           </div>}
 
           {notFound && <Suspense fallback={null}><NotFound onGo={go} /></Suspense>}
 
-          <footer className="menu-line footer-bar" aria-label={t('Radio player')}>
+          <footer className="menu-line footer-bar" data-docked={!onHome || orbit || undefined} aria-label={t('Radio player')}>
             <Player onOpen={() => go('radio')} current={route === 'radio'} />
           </footer>
         </div>
       </main>
 
-      {intro && <Intro onDone={endIntro} enterLabel={t('Enter')} enterSiteLabel={t('Enter the site')} light={light} />}
+      {intro && <Suspense fallback={null}><Intro onDone={endIntro} enterLabel={t('Enter')} enterSiteLabel={t('Enter the site')} light={light} /></Suspense>}
     </div></LanguageContext.Provider>
   )
 }
