@@ -2,6 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { flushSync } from 'react-dom'
 import Glitch from './Glitch.jsx'
 import Player from './Player.jsx'
+import Wipe from './Wipe.jsx'
 import Landing from './Landing.jsx'
 import { DESIGN, NAME, NAV_LIFE, NAV_WORK, SECTIONS, projectText } from './data'
 import { pageMeta, SITE_URL } from './seo.js'
@@ -110,7 +111,9 @@ export default function App() {
     menuButtonRef.current?.focus({ preventScroll: true })
   }, [])
 
+  const flying = useRef(null) // capa voando (View Transition): outra navegação corta o voo na hora
   const go = useCallback((r, push = true) => {
+    if (flying.current && !flying.current.updating) flying.current.vt.skipTransition()
     setRoute(r)
     setMenuOpen(false)
     if (push && pathRoute() !== r) history.pushState({ from: pathRoute(), search: location.search }, '', `/${r}${location.search}`)
@@ -122,6 +125,14 @@ export default function App() {
     go(to, false)
     history.back()
   }, [go])
+  const fly = useCallback((update) => {
+    flying.current?.vt.skipTransition()
+    const mine = flying.current = { updating: true }
+    mine.vt = document.startViewTransition(() => { update(); mine.updating = false })
+    mine.vt.ready.catch(() => {})
+    mine.vt.finished.finally(() => { if (flying.current === mine) flying.current = null })
+    return mine.vt
+  }, [])
   // abre um case com a capa voando da home até a página (View Transitions; sem suporte, troca direta)
   const openCase = useCallback(async (it, el) => {
     const r = `design/${it.project.slug}`
@@ -129,24 +140,22 @@ export default function App() {
     await prefetchProjectModule()
     if (!el || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return go(r)
     el.style.viewTransitionName = 'case-hero'
-    const vt = document.startViewTransition(() => { el.style.viewTransitionName = ''; flushSync(() => go(r)) })
-    vt.ready.catch(() => {})
-  }, [go])
+    fly(() => { el.style.viewTransitionName = ''; flushSync(() => go(r)) })
+  }, [go, fly])
   // volta para onde o case foi aberto; na home, a capa refaz o caminho até o lugar dela
   const closeCase = useCallback((slug) => {
     const to = origin.current === '' ? '' : 'design'
     if (to || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return leave(to)
     let el
-    const vt = document.startViewTransition(() => {
+    const vt = fly(() => {
       flushSync(() => leave(to))
       el = document.querySelector(`[data-case="${slug}"] .ascii-image`)
       const box = el?.getBoundingClientRect()
       if (!box || box.bottom < 0 || box.top > innerHeight) el = null
       if (el) el.style.viewTransitionName = 'case-hero'
     })
-    vt.ready.catch(() => {})
     vt.finished.finally(() => { if (el) el.style.viewTransitionName = '' })
-  }, [leave])
+  }, [leave, fly])
   useEffect(() => {
     const f = () => {
       setRoute(pathRoute())
@@ -286,8 +295,8 @@ export default function App() {
           </div>
         </header>
 
-        {showMenu && <div className="section-menu-shade" aria-hidden="true" />}
-        <nav id="section-menu" ref={panelRef} className="section-menu" hidden={!showMenu} aria-label={t('Main menu')}>
+        <div className="section-menu-shade" data-open={showMenu || undefined} aria-hidden="true" />
+        <nav id="section-menu" ref={panelRef} className="section-menu" data-open={showMenu || undefined} inert={!showMenu} aria-label={t('Main menu')}>
           <ul>
             {[{ id: '', label: 'Home' }, ...NAV_WORK, ...EXTRA].map((s, i) => <li key={s.id} style={{ '--order': i }}>
               <a href={`/${s.id}${location.search}`} aria-current={currentSection === s.id ? 'page' : undefined}
@@ -335,6 +344,7 @@ export default function App() {
         </div>
       </main>
 
+      <Wipe route={route} light={light} skip={() => !!flying.current || !!homeRef.current?.dataset.zoom} />
       {intro && <Suspense fallback={null}><Intro onDone={endIntro} enterLabel={t('Enter')} enterSiteLabel={t('Enter the site')} light={light} /></Suspense>}
     </div></LanguageContext.Provider>
   )

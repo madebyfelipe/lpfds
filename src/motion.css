@@ -1,0 +1,113 @@
+/* Movimento do site. Regra: transição em vez de keyframe onde há ida e volta, para poder inverter no meio. */
+
+/* ---------- títulos: cada letra rola de um caractere até ela ---------- */
+.rise__word { display: inline-block; white-space: nowrap; }
+.rise__ch { position: relative; display: inline-block; overflow: clip; overflow-clip-margin: 0.02em; padding-block: 0.12em 0.2em; margin-block: -0.12em -0.2em; }
+.rise__ch::before, .rise__ch::after { position: absolute; inset: 0.12em 0 auto; text-align: center; font-family: var(--mono); font-weight: 500; font-size: 0.82em; color: var(--ui-accent, var(--accent)); }
+.rise__ch::before { content: attr(data-a); }
+.rise__ch::after { content: attr(data-b); }
+@media (prefers-reduced-motion: no-preference) {
+  .rise__ch > span, .rise__ch::before, .rise__ch::after { display: inline-block; transition: transform 0.62s calc(var(--i) * var(--step)) cubic-bezier(0.22, 1, 0.3, 1); }
+  .rise__ch::before { transform: translateY(150%); }
+  .rise__ch::after { transform: translateY(290%); }
+  .rise__ch > span { transform: translateY(390%); }
+  .rise[data-in] .rise__ch::before { transform: translateY(-290%); }
+  .rise[data-in] .rise__ch::after { transform: translateY(-150%); }
+  .rise[data-in] .rise__ch > span { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .rise__ch::before, .rise__ch::after { content: none; } }
+
+/* ---------- voo pelos projetos ---------- */
+.flight { display: none; }
+.flight[data-on] { display: block; height: 620svh; }
+.flight__stage { position: sticky; top: 0; height: 100svh; overflow: hidden; }
+.flight canvas { display: block; width: 100%; height: 100%; cursor: var(--cursor-pointer, pointer); touch-action: pan-y; }
+.flight__stage::after { content: ''; position: absolute; inset: auto 0 0; height: 300px; pointer-events: none; background: linear-gradient(to top, var(--bg) 12%, color-mix(in srgb, var(--bg) 82%, transparent) 48%, transparent); }
+.flight__label {
+  position: absolute; left: var(--left); bottom: max(28px, env(safe-area-inset-bottom)); display: grid; gap: 4px; max-width: calc(100% - var(--left) - var(--right));
+  z-index: 1; cursor: var(--cursor-pointer, pointer);
+  opacity: 0; transform: translateY(24px); pointer-events: none; transition: opacity 0.3s, transform 0.45s var(--ease-out);
+}
+.flight__label[data-in] { opacity: 1; transform: none; pointer-events: auto; }
+.flight__label span { font: 400 13px/1.3 var(--mono); color: var(--muted); }
+.flight__label strong { font: 500 clamp(30px, 4.6vw, 72px)/0.96 var(--sans); letter-spacing: -0.045em; }
+.flight__label em { padding-top: 6px; font: 500 15px/1.2 var(--sans); color: var(--accent); }
+
+/* ---------- trabalhos: a capa cresce e a foto anda dentro dela com a rolagem ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .work__item .ascii-image { animation: cover-open linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
+    .work__item .ascii-image > * { animation: cover-pan linear both; animation-timeline: view(); }
+    .work__item--wide { --side: 9%; }
+    .index__list li { animation: row-in linear both; animation-timeline: view(); animation-range: entry 0% entry 130%; }
+    .index__list li:nth-child(even) { --from: 14vw; }
+    .design-list li { animation: card-in linear both; animation-timeline: view(); animation-range: entry 0% entry 60%; }
+    .design-list li:first-child { animation: none; }
+    .project-page__thumbnail { animation: card-in linear both; animation-timeline: view(); animation-range: entry 0% entry 55%; }
+    .case-hero img { animation: hero-pan linear both; animation-timeline: view(); animation-range: exit 0% exit 100%; }
+    .orbit__head, .vitals dl > div { animation: card-in linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  }
+}
+@keyframes cover-open { from { clip-path: inset(16% var(--side, 6%) 0); } to { clip-path: inset(0); } }
+@keyframes cover-pan { from { transform: scale(1.08) translateY(-3%); } to { transform: scale(1.08) translateY(3%); } }
+@keyframes row-in { from { translate: var(--from, -14vw) 0; opacity: 0; } }
+@keyframes card-in { from { translate: 0 64px; scale: 0.94; opacity: 0.2; } }
+@keyframes hero-pan { to { transform: scale(1.12) translateY(8%); } }
+.index, .work { overflow-x: clip; }
+
+/* ---------- sistemas: modelo preso, leitura passando ---------- */
+.systems { grid-template-rows: auto 1fr; align-items: start; }
+.systems__side { grid-area: 1 / 1; position: static; }
+.systems__model { grid-area: 2 / 1; position: sticky; top: 14svh; height: min(76svh, 46vw, 620px); margin-top: 0; }
+.systems__model .section-icon { pointer-events: auto; cursor: grab; touch-action: pan-y; }
+.systems__model .section-icon:active { cursor: grabbing; }
+.systems__list { grid-area: 1 / 2 / 3 / 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .systems__list li:not(.systems__more) { opacity: 0.34; transition: opacity 0.35s; }
+  .systems__list li[data-on], .systems__list li:focus-within { opacity: 1; }
+}
+.systems__list h3 { transition: transform 0.5s var(--ease-out), color 0.3s; }
+.systems__list li[data-on] h3 { transform: translateX(0.18em); color: var(--accent); }
+@media (aspect-ratio > 1) and (min-width: 761px) { .systems__list li:not(.systems__more) { min-height: 46svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; } }
+@media (aspect-ratio <= 1), (max-width: 760px) {
+  .systems { display: block; }
+  .systems__model { top: calc(var(--header-end, 70px) - 4px); height: 34svh; min-height: 190px; z-index: 1; background: var(--bg); margin-inline: calc(-1 * var(--left)) calc(-1 * var(--right)); }
+  .systems__list li:not(.systems__more) { min-height: 42svh; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+}
+
+/* ---------- linha do tempo: o trabalho atual corre ---------- */
+.track__bar > span { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .track[data-seen] .track__bar[data-now] > span { margin-left: -4ch; animation: track-run 0.7s steps(4) infinite; }
+}
+@keyframes track-run { to { transform: translateX(4ch); } }
+
+/* ---------- letras do e-mail, botões, menu ---------- */
+.letters { display: inline-block; white-space: nowrap; }
+.letters span { display: inline-block; transition: transform 0.45s var(--ease-out); }
+.btn { position: relative; overflow: hidden; isolation: isolate; }
+.btn::before { content: ''; position: absolute; inset: -1px; z-index: -1; background: var(--fill, var(--fg)); transform: translateY(102%); transition: transform 0.42s var(--ease-out); }
+.btn--solid::before { background: var(--sweep, var(--accent)); }
+.home--contact .btn--solid, .closing .btn--solid { --sweep: #fff; }
+.btn:hover, .btn--solid:hover { background-color: transparent; }
+.btn--solid:hover { background-color: var(--fg); }
+.home--contact .btn--solid:hover { background: var(--fill); color: var(--on-fill); }
+@media (hover: hover) { .btn:hover::before { transform: none; } }
+@media (hover: none) { .btn:hover { color: inherit; border-color: var(--edge, color-mix(in srgb, currentColor 42%, transparent)); } .btn--solid:hover { color: var(--bg); } .btn:active::before { transform: none; } .btn:active { color: var(--on-fill, var(--bg)); } }
+
+.section-menu { visibility: hidden; clip-path: inset(0 0 100%); transition: clip-path 0.34s var(--ease-out), visibility 0s 0.34s; }
+.section-menu[data-open] { visibility: visible; clip-path: inset(0 0 -60px); transition: clip-path 0.42s var(--ease-out), visibility 0s; }
+.section-menu li a { opacity: 0; transform: translateX(26px); transition: opacity 0.2s, transform 0.2s, background-color 0.15s; }
+.section-menu[data-open] li a { opacity: 1; transform: none; transition: opacity 0.3s calc(var(--order) * 32ms), transform 0.45s calc(var(--order) * 32ms) var(--ease-out), background-color 0.15s; }
+.section-menu-shade { opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+.section-menu-shade[data-open] { opacity: 1; pointer-events: auto; }
+
+/* ---------- páginas ---------- */
+.wipe { position: fixed; inset: 0; z-index: 50; width: 100%; height: 100%; pointer-events: none; display: none; }
+.wipe[data-on] { display: block; }
+::view-transition { pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .career li, .log-entry, .toolset > div { transition: opacity 0.5s calc(160ms + min(var(--i, 6), 7) * 45ms), transform 0.7s calc(160ms + min(var(--i, 6), 7) * 45ms) var(--ease-out); }
+  @starting-style { .career li, .log-entry, .toolset > div { opacity: 0; transform: translateY(36px); } }
+}
+@media (prefers-reduced-motion: reduce) { .btn::before, .letters span, .section-menu, .section-menu li a, .section-menu-shade { transition: none !important; } }

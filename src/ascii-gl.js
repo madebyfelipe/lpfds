@@ -101,6 +101,24 @@ export class Heat {
   }
 }
 
+// caracteres do RAMP (linha 0) e do POOL (linha 1) numa textura só
+export function glyphAtlas(gl, cell, tex = gl.createTexture()) {
+  const cw = Math.max(4, Math.round(cell * 0.6)) * 2, ch = Math.round(cell) * 2
+  const c = document.createElement('canvas')
+  c.width = cw * COLS; c.height = ch * 2
+  const g = c.getContext('2d')
+  g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height)
+  g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'
+  g.font = `600 ${ch * 0.92}px ui-monospace, Menlo, Consolas, monospace`
+  ;[RAMP, POOL].forEach((row, j) => [...row].forEach((x, i) => g.fillText(x, (i + 0.5) * cw, (j + 0.54) * ch)))
+  gl.bindTexture(gl.TEXTURE_2D, tex)
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  return tex
+}
+
 export class AsciiGL {
   constructor(canvas = document.createElement('canvas')) {
     this.canvas = canvas
@@ -169,21 +187,7 @@ export class AsciiGL {
   atlas(cell) {
     if (this.atlasSize === cell) return
     this.atlasSize = cell
-    const cw = Math.max(4, Math.round(cell * 0.6)) * 2, ch = Math.round(cell) * 2
-    const c = document.createElement('canvas')
-    c.width = cw * COLS; c.height = ch * 2
-    const g = c.getContext('2d')
-    g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height)
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'
-    g.font = `600 ${ch * 0.92}px ui-monospace, Menlo, Consolas, monospace`
-    ;[RAMP, POOL].forEach((row, j) => [...row].forEach((x, i) => g.fillText(x, (i + 0.5) * cw, (j + 0.54) * ch)))
-    const { gl } = this
-    this.atlasTex ??= gl.createTexture()
-    gl.bindTexture(gl.TEXTURE_2D, this.atlasTex)
-    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true)
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c)
-    gl.generateMipmap(gl.TEXTURE_2D)
-    this.params(gl.LINEAR)
+    this.atlasTex = glyphAtlas(this.gl, cell, this.atlasTex)
   }
 
   mask(source) {
@@ -240,3 +244,15 @@ export const loadImage = (src) => new Promise((resolve, reject) => {
   img.onerror = reject
   img.src = src
 })
+
+export function link(gl, vert, frag, names, attrs = ['p']) {
+  const program = gl.createProgram()
+  for (const [type, src] of [[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]]) {
+    const s = gl.createShader(type)
+    gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(program, s)
+  }
+  attrs.forEach((name, i) => gl.bindAttribLocation(program, i, name))
+  gl.linkProgram(program)
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(program) + gl.getAttachedShaders(program).map((s) => gl.getShaderInfoLog(s)).join('\n'))
+  return { program, ...Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(program, n)])) }
+}

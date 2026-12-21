@@ -261,6 +261,21 @@ export function makeHands(host, W, H, dpr, light, columnGlyphs) {
       target.restore()
       return
     }
+    // onda do toque: anéis de caracteres correm a tela a partir da faísca
+    if (sparkActive) {
+      const reach = Math.hypot(W, H) * 0.62, steps = compact ? 84 : 150
+      for (let ring = 0; ring < 3; ring++) {
+        const u = clamp((later - ring * 0.13) / 1.15)
+        if (u <= 0 || u >= 1) continue
+        const radius = reach * (1 - (1 - u) ** 2.4)
+        for (let i = 0; i < steps; i++) {
+          const n = noise(i * 131 + ring * 977 + tick * 13), a = (i / steps) * Math.PI * 2 + ring * 0.4
+          if (n < 0.25 + u * 0.45) continue
+          const r = radius * (0.94 + 0.12 * noise(i * 57 + ring))
+          stamp('#%@&*+=:'[Math.floor(n * 8)], gapX + Math.cos(a) * r, gapY + Math.sin(a) * r, ring === 1 ? ink : red, (1 - u) ** 1.3, 1.5 - 0.4 * ring)
+        }
+      }
+    }
     if (later >= 0) drawStar(reduced ? 1 : starScale(later), reduced ? 1 : clamp(later / 0.22))
   }
 }

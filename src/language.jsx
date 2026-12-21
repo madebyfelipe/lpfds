@@ -168,7 +168,7 @@ const PT = {
   'to the largest paint': 'até a maior pintura',
   'layout shift': 'de deslocamento de layout',
   'of JavaScript, all chunks so far': 'de JavaScript, somando tudo até aqui',
-  'draw call per ASCII frame, no 3D library': 'chamada de desenho por quadro ASCII, sem biblioteca 3D',
+  '3D libraries: every shape here is hand-written WebGL': 'bibliotecas 3D: toda forma aqui é WebGL escrito à mão',
   Copied: 'Copiado',
   'Email copied': 'E-mail copiado',
   'Selected, press Ctrl+C': 'Selecionado, tecle Ctrl+C',

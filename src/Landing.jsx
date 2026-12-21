@@ -3,14 +3,17 @@ import AsciiImage, { animate } from './ascii-image.jsx'
 import { AsciiGL, loadImage, themeColors } from './ascii-gl.js'
 import { DESIGN, EMAIL, PHONE, SOCIAL, projectText } from './data'
 import { coverSource } from './design-images.js'
+import Flight from './Flight.jsx'
 import Hero from './Hero.jsx'
-import SectionIcon from './SectionIcon.jsx'
+import Rise from './Rise.jsx'
 import { LOGS } from './logs.js'
 import { projectIntent } from './project-route.js'
 import { onVitals, readVitals, startVitals } from './vitals.js'
 import { useLanguage } from './language.jsx'
 import './landing.css'
+import './motion.css'
 
+const SectionIcon = lazy(() => import('./SectionIcon.jsx'))
 const Planets = lazy(() => import('./Planets.jsx'))
 startVitals()
 
@@ -46,6 +49,7 @@ export default function Landing({ open, route, light, onGo, onCase, onSection, o
   return (
     <div ref={root} className={`landing${open ? '' : ' landing--away'}`} inert={!open} tabIndex={-1}>
       <Hero active={open} light={light} onWork={toWork} resume={resume} />
+      <Flight active={open} light={light} onCase={onCase} />
       <Work innerRef={work} light={light} onCase={onCase} />
       <Index light={light} onCase={onCase} />
       <Systems open={open} light={light} onGo={onGo} />
@@ -61,7 +65,7 @@ function Work({ innerRef, light, onCase }) {
   const { t, lang } = useLanguage()
   return (
     <section ref={innerRef} className="work" aria-labelledby="work-title">
-      <h2 id="work-title" className="display">{t('Selected work')}</h2>
+      <Rise id="work-title" className="display" text={t('Selected work')} />
       <div className="work__grid">
         {FEATURED.map(({ item, slot }) => {
           const text = projectText(item.project, lang)
@@ -161,22 +165,37 @@ function Index({ light, onCase }) {
   )
 }
 
-// ---------- sistemas em código ----------
+// ---------- sistemas em código: um modelo 3D que vira o próximo conforme a leitura ----------
+const SYSTEM_MODELS = ['mic', 'bars', 'berry', 'mail', 'knife'] // na ordem de LOGS.coding.entries
 function Systems({ open, light, onGo }) {
   const { t, lang } = useLanguage()
-  const ref = useRef(null)
+  const ref = useRef(null), list = useRef(null)
   const near = useNear(ref)
+  const [at, setAt] = useState(-1)
+  useEffect(() => {
+    const scroller = ref.current.parentElement
+    const rows = [...list.current.children].slice(0, SYSTEM_MODELS.length)
+    let on = -1
+    const read = () => {
+      const line = innerHeight * (innerWidth <= 760 || innerWidth <= innerHeight ? 0.66 : 0.56)
+      let n = -1
+      rows.forEach((row, i) => { if (row.getBoundingClientRect().top < line) n = i })
+      if (n !== on) { on = n; setAt(n) }
+    }
+    if (near) { read(); scroller.addEventListener('scroll', read, { passive: true }) }
+    return () => scroller.removeEventListener('scroll', read)
+  }, [near])
   return (
     <section ref={ref} className="systems" aria-labelledby="systems-title">
       <div className="systems__side">
-        <h2 id="systems-title" className="display">{t('I also build the software')}</h2>
-        <div className="systems__model">{near && open && <SectionIcon id="coding" open light={light} />}</div>
+        <Rise id="systems-title" className="display" text={t('I also build the software')} />
       </div>
-      <ul className="systems__list">
-        {LOGS[lang].coding.entries.map((e) => {
+      <div className="systems__model">{near && <Suspense><SectionIcon id={SYSTEM_MODELS[at] ?? 'coding'} open={open} light={light} /></Suspense>}</div>
+      <ul ref={list} className="systems__list">
+        {LOGS[lang].coding.entries.map((e, i) => {
           const repo = e.links?.find(([name]) => name === 'GitHub')?.[1]
           return (
-            <li key={e.head}>
+            <li key={e.head} data-on={i === at || undefined}>
               <h3>{e.head}</h3>
               <p>{e.meta}</p>
               <p className="systems__tags">{e.tags.join(' / ')}</p>
@@ -221,7 +240,7 @@ function Track({ onGo, resume }) {
   const jobs = LOGS[lang].experience.entries.slice(0, SPANS.length)
   return (
     <section ref={ref} className="track" data-seen={seen || undefined} aria-labelledby="track-title">
-      <h2 id="track-title" className="display">{t('Seven years of practice')}</h2>
+      <Rise id="track-title" className="display" text={t('Seven years of practice')} />
       <div className="track__chart">
         <div className="track__years" aria-hidden="true">{years.map((y) => <span key={y} style={{ left: pct(y) }}>{y}</span>)}</div>
         <ol className="track__jobs">
@@ -231,7 +250,7 @@ function Track({ onGo, resume }) {
               <li key={job.head} style={{ '--i': i }}>
                 <p className="track__job"><strong>{job.head.slice(0, cut)}</strong><span>{job.head.slice(cut + 2)}</span><time>{job.meta}</time></p>
                 <span className="track__lane" aria-hidden="true">
-                  <span className="track__bar" data-now={b === null || undefined} style={{ left: pct(a), right: `calc(100% - ${pct(b ?? now)})` }}>{(b === null ? '#' : '=').repeat(240)}</span>
+                  <span className="track__bar" data-now={b === null || undefined} style={{ left: pct(a), right: `calc(100% - ${pct(b ?? now)})` }}><span>{(b === null ? '###>' : '====').repeat(60)}</span></span>
                 </span>
               </li>
             )
@@ -272,7 +291,7 @@ function Orbit({ root, open, route, light, onGo, onIntent, onOrbit }) {
   return (
     <section ref={ref} className="orbit" aria-labelledby="orbit-title" onClickCapture={align}>
       <div className="orbit__head">
-        <h2 id="orbit-title" className="display">{t('Also in orbit')}</h2>
+        <Rise id="orbit-title" className="display" text={t('Also in orbit')} />
         <p>{t('Every section of this site is a planet. One of them is my own live radio.')}</p>
       </div>
       {mounted && <Suspense fallback={null}>
@@ -280,6 +299,26 @@ function Orbit({ root, open, route, light, onGo, onIntent, onOrbit }) {
       </Suspense>}
     </section>
   )
+}
+
+// letras que se erguem perto do cursor ou do dedo
+function Letters({ text }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const el = ref.current, host = el.closest('.closing')
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const lift = (x, y) => {
+      const boxes = [...el.children].map((c) => [c, c.offsetLeft + c.offsetWidth / 2]), b = el.getBoundingClientRect()
+      const reach = Math.max(70, b.width * 0.13), dy = Math.max(0, 1 - Math.abs(y - (b.top + b.height / 2)) / (b.height * 1.6))
+      for (const [c, at] of boxes) { const k = Math.max(0, 1 - Math.abs(x - b.left - (at - el.offsetLeft)) / reach) ** 2 * dy; c.style.transform = k ? `translateY(${-k * 0.3}em) rotate(${(x - b.left - (at - el.offsetLeft)) / reach * -9 * k}deg)` : '' }
+    }
+    const move = (e) => lift(e.clientX, e.clientY)
+    const rest = () => { for (const c of el.children) c.style.transform = '' }
+    host.addEventListener('pointermove', move, { passive: true }); host.addEventListener('pointerdown', move, { passive: true })
+    for (const n of ['pointerleave', 'pointerup', 'pointercancel']) host.addEventListener(n, rest)
+    return () => { host.removeEventListener('pointermove', move); host.removeEventListener('pointerdown', move); for (const n of ['pointerleave', 'pointerup', 'pointercancel']) host.removeEventListener(n, rest) }
+  }, [])
+  return <span ref={ref} className="letters" aria-hidden="true">{[...text].map((c, i) => <span key={i}>{c}</span>)}</span>
 }
 
 // ---------- contato + números medidos na visita ----------
@@ -295,7 +334,7 @@ function Closing({ onIntro, resume, open }) {
   return (
     <footer className="closing" aria-labelledby="closing-title">
       <h2 id="closing-title" className="closing__title">{t('Hiring? Write to me.')}</h2>
-      <a className="closing__email" href={`mailto:${EMAIL}`}>{EMAIL.split('@')[0]}@<wbr />{EMAIL.split('@')[1]}</a>
+      <a className="closing__email" aria-label={EMAIL} href={`mailto:${EMAIL}`}><Letters text={EMAIL} /></a>
       <div className="closing__row">
         <button type="button" className="btn" onClick={copy}><span aria-live="polite">{copied ? t('Copied') : t('Copy email')}</span></button>
         <a className="btn" href={resume} download>{t('Download résumé')}</a>
@@ -326,7 +365,7 @@ function Vitals({ open }) {
     data.lcp && [`${n(data.lcp / 1000, 2)} s`, t('to the largest paint')],
     data.cls !== null && [n(data.cls, 3), t('layout shift')],
     data.js && [`${n(data.js / 1024, 0)} kB`, t('of JavaScript, all chunks so far')],
-    ['1', t('draw call per ASCII frame, no 3D library')],
+    ['0', t('3D libraries: every shape here is hand-written WebGL')],
   ].filter(Boolean) : []
   return (
     <div ref={ref} className="vitals">

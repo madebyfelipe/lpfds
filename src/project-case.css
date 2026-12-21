@@ -179,7 +179,7 @@ button.site-frame__index-item:hover, .site-frame__index-item[aria-pressed='true'
 
 /* telas estreitas */
 @media (max-width: 760px) {
-  .case-hero { aspect-ratio: 4 / 3; }
+  .case-hero { aspect-ratio: 8 / 5; }
   .case-section__head, .case-scope, .case-about--media { grid-template-columns: minmax(0, 1fr); }
   .case-about__media { min-height: 0; }
   .case-about__media img { position: static; height: auto; max-height: 70dvh; }

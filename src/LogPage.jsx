@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Rise from './Rise.jsx'
 import { visible } from './data'
 import { useLanguage } from './language.jsx'
 import { LOGS } from './logs.js'
@@ -14,7 +15,7 @@ export default function LogPage({ id, label, portrait }) {
   const data = LOGS[lang][id]
   return (
     <section className={`log-page log-page--${id} log-page--open`} aria-label={label} tabIndex={0}>
-      <h2 className="display log-page__title" aria-hidden="true">{label}</h2>
+      <Rise className="display log-page__title" text={label} />
       {id === 'coding' ? <Coding id={id} entries={data.entries.filter(visible)} portrait={portrait} /> : <Experience entries={data.entries.filter(visible)} skills={data.skills ?? []} />}
     </section>
   )
@@ -25,9 +26,9 @@ function Experience({ entries, skills }) {
   return (
     <>
       <ol className="career">
-        {entries.map((e) => {
+        {entries.map((e, i) => {
           const [role, place] = splitRole(e.head)
-          return <li key={e.head}><h3>{role}</h3><p>{place}</p><span className="career__when">{e.meta}</span></li>
+          return <li key={e.head} style={{ '--i': i }}><h3>{role}</h3><p>{place}</p><span className="career__when">{e.meta}</span></li>
         })}
       </ol>
       <h2 className="log-page__subtitle">{t('What I work with')}</h2>
@@ -44,18 +45,11 @@ function Experience({ entries, skills }) {
 // Coding abre o primeiro projeto no desktop: mostra de cara o que a expansão revela
 function Coding({ id, entries, portrait }) {
   const [openIdx, setOpenIdx] = useState(portrait ? -1 : 0)
-  const [closing, setClosing] = useState(-1)
-  const toggle = (i) => {
-    if (openIdx >= 0) {
-      setClosing(openIdx)
-      setTimeout(() => setClosing(-1), 360)
-    }
-    setOpenIdx(openIdx === i ? -1 : i)
-  }
+  const toggle = (i) => setOpenIdx(openIdx === i ? -1 : i)
   return (
     <ol className="log-entries">
       {entries.map((e, i) => (
-        <li key={e.head} className={`log-entry${openIdx === i ? ' log-entry--open' : ''}${closing === i ? ' log-entry--closing' : ''}`}>
+        <li key={e.head} style={{ '--i': i }} className={`log-entry${openIdx === i ? ' log-entry--open' : ''}`}>
           <button type="button" className="log-entry__head" aria-expanded={openIdx === i} aria-controls={`${id}-entry-${i}`} onClick={() => toggle(i)}>
             <span className="log-entry__text">
               <span className="log-entry__name">{e.head}</span>

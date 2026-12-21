@@ -3,6 +3,7 @@ import { DESIGN, projectText } from './data'
 import { projectPosition } from './design-focus'
 import { coverSource } from './design-images.js'
 import { projectIntent } from './project-route.js'
+import Rise from './Rise.jsx'
 import { useLanguage } from './language.jsx'
 
 const SIZES = '(max-width: 600px) calc(100vw - 40px), 46vw'
@@ -21,7 +22,7 @@ export default function DesignList({ onOpen }) {
   }
   return (
     <section ref={root} className="design-list" aria-label={t('Design')} tabIndex={0}>
-      <h2 className="display" aria-hidden="true">{t('Design')}</h2>
+      <Rise className="display" text={t('Design')} />
       <p className="design-list__count">{t('All {n} projects', { n: DESIGN.length })}</p>
       <ol>
         {DESIGN.map((item, i) => {
