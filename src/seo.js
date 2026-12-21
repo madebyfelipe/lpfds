@@ -5,7 +5,7 @@
 import { DESIGN, NAME } from './data'
 
 export const SITE_URL = 'https://www.madebyfelipe.com.br'
-export const OG_IMAGE = '/og.png'
+export const OG_IMAGE = '/og-felipe.jpg'
 
 export const PERSON = {
   name: NAME,
@@ -25,14 +25,15 @@ export const PERSON = {
   languages: ['en', 'pt-BR'],
 }
 
-const TAG = 'Creative Director & Art Director'
-const TAG_PT = 'Diretor criativo e diretor de arte'
+// título que o Felipe escolheu para o Google e para o link compartilhado
+export const HOME_TITLE = `${NAME}, Web & Product Designer, Performance e CRO`
+const TAG = 'Web & Product Designer', TAG_PT = TAG
 
 // rotas indexáveis (fora: contact, que só repete os contatos)
 const PAGES = {
   '': {
-    en: [`${NAME} — ${TAG} for the web`, `${NAME} is a creative director and art director focused on web solutions, based in Brazil. Websites, landing pages, brands and campaigns.`],
-    pt: [`${NAME} — ${TAG_PT} para a web`, `${NAME} é diretor criativo e diretor de arte com foco em soluções web, no Brasil. Sites, landing pages, marcas e campanhas.`],
+    en: [HOME_TITLE, `${NAME} designs landing pages and digital products, and writes the code. Websites and conversion pages, based in Brazil.`],
+    pt: [HOME_TITLE, `${NAME} desenha landing pages e produtos digitais, e escreve o código. Sites e páginas de conversão, no Brasil.`],
   },
   about: {
     en: [`About ${NAME} — ${TAG}`, 'Creative director and art director focused on web solutions. Seven years across design, branding, digital experiences and marketing.'],

@@ -1,11 +1,11 @@
 {
-  "name": "Felipe Silva — Creative Director & Art Director",
+  "name": "Felipe Silva, Web & Product Designer",
   "short_name": "Felipe Silva",
-  "description": "Creative director and art director focused on web solutions, based in Brazil.",
+  "description": "Landing pages and digital products, designed and coded by Felipe Silva.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "background_color": "#f4f4f6",
+  "theme_color": "#f4f4f6",
   "icons": [
     { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
     { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },

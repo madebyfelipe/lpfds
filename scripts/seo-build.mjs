@@ -25,7 +25,7 @@ const { ABOUT, NAME } = data
 // data.js traz só o índice leve; aqui entra o case completo
 const DESIGN = data.DESIGN.map((d) => ({ ...d, project: fullProject(d.project.slug) }))
 const projectText = (p, lang) => fullText(p.slug, lang)
-const { SITE_URL, OG_IMAGE, PERSON, pageMeta, INDEXABLE, ALL_ROUTES } = seo
+const { HOME_TITLE, SITE_URL, OG_IMAGE, PERSON, pageMeta, INDEXABLE, ALL_ROUTES } = seo
 const TODAY = new Date().toISOString().slice(0, 10)
 const abs = (p) => (p.startsWith('http') ? p : `${SITE_URL}${p}`)
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -182,7 +182,7 @@ function head(route, meta) {
     `<meta property="og:image" content="${image}" />`,
     ...(route === '' ? ['<link rel="preload" href="/assets/novo/deus.webp" as="image" />'] : []),
     ...(project ? [] : ['<meta property="og:image:width" content="1200" />', '<meta property="og:image:height" content="630" />']),
-    `<meta property="og:image:alt" content="${esc(project ? `${project.client}: ${project.tagline}` : `${NAME}, ${PERSON.jobTitle.join(' & ')}`)}" />`,
+    `<meta property="og:image:alt" content="${esc(project ? `${project.client}: ${project.tagline}` : HOME_TITLE)}" />`,
     '<meta property="og:locale" content="en_US" />',
     '<meta property="og:locale:alternate" content="pt_BR" />',
     ...(route === '' || route === 'about' ? ['<meta property="profile:first_name" content="Felipe" />', '<meta property="profile:last_name" content="Silva" />'] : []),
@@ -200,7 +200,7 @@ if (!template.includes('<title>Felipe</title>') || !template.includes('<div id="
 
 function staticBody(route, meta) {
   const project = DESIGN.find((d) => routeOfProject(d.project) === route)?.project
-  const h1 = route === '' ? `${NAME}, ${PERSON.jobTitle.join(' & ')}` : project ? project.client : (meta.title.split(' — ')[0])
+  const h1 = route === '' ? HOME_TITLE : project ? project.client : (meta.title.split(' — ')[0])
   const nav = NAV.map((r) => `<a href="/${r}">${esc(LABEL[r])}</a>`).join(' · ')
   return `<div class="seo-static">
 <header><p><a href="/">${NAME}</a>, ${PERSON.jobTitle.join(' & ')} for the web</p><nav aria-label="Site">${nav} · <a href="/llms.txt">llms.txt</a></nav></header>
