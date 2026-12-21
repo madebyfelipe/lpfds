@@ -2,6 +2,7 @@
 import { $, $$, L, N, T, live, lombo, lotus, nome, pt, still } from './base.js'
 import { capas } from './capa.js'
 import { screen } from './draw.js'
+import { arte, barras, deitada, selo } from './encarte.js'
 import { LOGO } from './logo-lotus.js'
 import { props } from './props.js'
 
@@ -10,18 +11,17 @@ const CHAT = [['', 'Oi! Vi o anúncio de vocês. Atendem clínicas?'], ['sdr', '
 const fone = (w) => w.chat ? `<div class="fone papo" lang="pt-BR"><div class="papo__topo">SDR AI</div><div class="papo__fala">${CHAT.map(([c, t]) => `<p class="${c}">${t}</p>`).join('')}</div></div>`
   : w.capa === 'bb' ? `<div class="fone"><img class="phone__under" src="${N}cel-1.webp" width="585" height="1266" alt="" loading="lazy"><img class="phone__piece" src="${N}peca-0.webp" width="537" height="878" alt="" loading="lazy"></div>`
   : `<div class="fone"><img class="espera" src="${N}${w.cel[0]}-720.webp" width="720" height="1558" loading="lazy" alt=""></div>`
-// cada projeto é uma caixa: faixa com o nome, a pintura nas tintas dele e os aparelhos na frente
-const ARTE = { bb: ['eva,.31,.27', '#13052f,#5a2fe0,#d3ffe4'], oli: ['deus,.24,.34', '#25000d,#e21d48,#ffe0cf'], hs: ['adao,.23,.24', '#021420,#10aecb,#f2fff9'], sonar: ['anjo,.42,.30', '#0b1a33,#a9d600,#fbffd8'], belt: ['mao,.35,.42', '#2b0733,#ff6a24,#ffeec4'] }
+// cada projeto é uma caixa: faixa com o nome, a foto impressa nas tintas dele e os aparelhos na frente
 const meta = (w) => [w.kase && `<a href="/design/${w.kase}">${T.kase}</a>`, w.link && `<a href="${w.link}" target="_blank" rel="noopener">${w.link.includes('github') ? T.code : T.site}</a>`].filter(Boolean).join('')
 export const work = (w) => `<span class="ancora" id="${w.id}"></span>
-<article class="capa empilha capa--${w.capa}">
-  ${lombo(nome(w), { tag: 'h2', capa: `${N}capa-${w.capa}.webp` })}
-  <div class="capa__art" data-arte="${ARTE[w.capa][0]}" data-tons="${ARTE[w.capa][1]}">
+<article class="capa empilha capa--${w.capa}${deitada(w.id)}">
+  ${lombo(nome(w), { tag: 'h2', selo: selo(pt ? 'Produto' : 'Product') })}
+  <div class="capa__art" ${arte(w.id)}>
     <canvas class="capa__fundo" aria-hidden="true"></canvas>
     <div class="capa__palco"><div class="tela" data-shots="${w.shots.map((s) => s[0]).join()}" data-id="${w.capa}"><div class="tela__win"><img alt=""><canvas aria-hidden="true"></canvas></div></div></div>
     <canvas class="capa__frente" aria-hidden="true"></canvas>
     <div class="capa__palco">${fone(w)}</div>
-    <canvas class="bicho" data-id="${w.capa}" aria-hidden="true"></canvas>
+    ${barras(w.id)}<canvas class="bicho" data-id="${w.capa}" aria-hidden="true"></canvas>
   </div>
   <div class="desk">
     <div class="desk__me"><p class="desk__hi">${w.line[L]}</p><p class="desk__do">${meta(w)}</p></div>
@@ -30,12 +30,12 @@ export const work = (w) => `<span class="ancora" id="${w.id}"></span>
   </div>
 </article>`
 // logotipo da Lotus vetorizado a partir do arquivo da marca
-export const FLOR = `<span class="ancora" id="lotus"></span><article class="capa empilha capa--lotus">${lombo('Lotus', { tag: 'h2', capa: `${N}capa-lotus.webp` })}
+export const FLOR = `<span class="ancora" id="lotus"></span><article class="capa empilha capa--lotus">${lombo('Lotus', { tag: 'h2', selo: selo(pt ? 'Marca' : 'Brand') })}
   <div class="capa__art flores">${[0, 1, 2, 3, 4, 5].map((i) => `<img src="${N}flor-${i}.webp" width="1600" height="900" alt="" loading="lazy" decoding="async"${i ? '' : ' class="on"'}>`).join('')}${LOGO}<canvas class="bicho" data-id="lotus" aria-hidden="true"></canvas></div>
   <div class="desk"><div class="desk__me"><p class="desk__hi">${pt ? 'Uma letra carrega a marca.' : 'One letter carries the brand.'}</p><p class="desk__do"><a href="/design/lotus">${T.kase}</a></p></div><div class="desk__txt"><p>${lotus.tagline}</p></div><div class="flores__ctl"><button type="button">${T.stop}</button></div></div></article>`
 
 export function ligar() {
-capas($$('.capa__art[data-arte]'), still)
+capas($$('.capa .capa__art[data-arte]'), still)
 props($$('.bicho').map((canvas) => ({ canvas, id: canvas.dataset.id })), still)
 // ---------- telas que se desenham e se revezam ----------
 const VEZ = 7200

@@ -1,13 +1,10 @@
-// /design/<slug>: a caixa do projeto por fora (pintura nas cores dele, tela, disco) e por dentro (texto, site inteiro, peças).
+// /design/<slug>: a caixa do projeto por fora (foto nas tintas dele, tela, disco) e por dentro (texto, site inteiro, peças).
 import { fullProject, fullText } from '../project-full.js'
 import { $, $$, L, T, cor, design, fim, lombo, mount, nav, palavras, small, still } from './base.js'
 import { capas } from './capa.js'
-import { CORES } from './cores.js'
+import { arte, barras, deitada, selo } from './encarte.js'
 import { corre } from './prateleira.js'
 
-const ARTES = ['eva,.31,.27', 'deus,.24,.34', 'adao,.23,.24', 'anjo,.42,.30', 'mao,.35,.42', 'manto,.24,.30']
-const mix = (h, to, k) => `#${[1, 3, 5].map((i) => Math.round(parseInt(h.slice(i, i + 2), 16) * (1 - k) + to * k).toString(16).padStart(2, '0')).join('')}`
-const tons = (slug) => { const f = CORES[slug]?.[0] ?? '#7a7a88'; return [mix(f, 6, 0.88), f, mix(f, 255, 0.84)].join() }
 const paras = (t) => (t ?? '').split(/\n\s*\n/).filter(Boolean).map((p) => `<p>${p}</p>`).join('')
 const dom = (u) => u.replace(/^https?:\/\//, '').replace(/\/$/, '')
 const webp = (g) => (g.w >= 768 ? g.src.replace(/\.jpg$/, '-768.webp') : g.src)
@@ -25,12 +22,12 @@ export default function projeto(slug) {
   const links = p.url ? `<a href="https://${dom(p.url)}" target="_blank" rel="noopener">${T.visit}</a>` : ''
 
   mount(`
-<header class="capa capa--projeto" style="${cor(slug)}">
-  ${lombo(p.client)}
-  <div class="capa__art" data-arte="${ARTES[i % ARTES.length]}" data-tons="${tons(slug)}">
+<header class="capa capa--projeto${deitada(slug)}" style="${cor(slug)}">
+  ${lombo(p.client, { selo: selo(site ? 'Landing page' : (t.category ?? p.category)) })}
+  <div class="capa__art" ${arte(slug)}>
     <canvas class="capa__fundo" aria-hidden="true"></canvas>
     <div class="capa__palco"><div class="tela tela--${ar === 1.6 ? 'larga' : ar === 1 ? 'quadrada' : 'alta'}" style="--ar:${ar}"><div class="tela__win"><img src="${site ? small(p, 1024) : webp(slides[0])}" alt="" decoding="async"></div></div></div>
-    <button class="giro disco" type="button" aria-label="${p.client}"><img src="${small(p, 384)}" alt=""></button>
+    ${barras(slug)}<button class="giro disco" type="button" aria-label="${p.client}"><img src="${small(p, 384)}" alt=""></button>
   </div>
   ${nav}
   <div class="desk"><div class="desk__me"><h1 class="desk__hi">${p.client}</h1><p class="desk__do">${links}<a href="/design">${T.all}</a></p></div><div class="desk__txt"><p>${t.tagline}</p></div>

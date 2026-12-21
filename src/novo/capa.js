@@ -1,24 +1,55 @@
-// A capa de cada projeto: um detalhe da pintura em duas tintas, e na frente os aparelhos de policarbonato transparente
+// A capa de cada projeto: uma foto com cara de anúncio, impressa com defeito, e na frente os aparelhos de policarbonato transparente
 // com a tela do projeto dentro. O vidro é traçado no mesmo espaço em que o CSS inclina a tela, então os dois andam juntos.
 const VS = `#version 300 es
 in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`
 const FS = `#version 300 es
 precision highp float; out vec4 o;
 uniform sampler2D uImg; uniform vec2 uCv, uOrg, uArea, uLook, uFoco, uAlvo, uHalf, uSo, uBox; uniform vec3 uTom[3], uC; uniform vec4 uCast[2]; uniform vec2 uCastR[2]; uniform mat3 uM;
-uniform float uS, uTime, uBlock, uZoom, uUp, uFrente, uBz, uR, uD, uScrR, uTem, uIn;
+uniform vec4 uImp; uniform float uRet; uniform float uS, uTime, uBlock, uZoom, uUp, uFrente, uBz, uR, uD, uScrR, uTem, uIn;
 float hash(vec2 v){ vec3 q = fract(vec3(v.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec3 spec(float t){ return clamp(vec3(1.5) - abs(fract(t + vec3(0., .66, .33)) * 6. - 3.) + .5, 0., 1.); }
 float rr(vec2 p, vec2 b, float r){ vec2 q = abs(p) - b + r; return length(max(q, 0.)) + min(max(q.x, q.y), 0.) - r; }
 vec3 tom(float l){ l = l * l * (3. - 2. * l); return l < .5 ? mix(uTom[0], uTom[1], l * 2.) : mix(uTom[1], uTom[2], l * 2. - 1.); }
-vec2 onde(vec2 px){ // o foco da pintura cai sempre no mesmo ponto da caixa
-  float k = max(uArea.x, uArea.y * 1.667) * uZoom; vec2 sz = vec2(k, k / 1.667), at = uAlvo * uArea - uFoco * sz;
-  at = clamp(at, uArea - sz, vec2(0.)); return (px - at) / sz;
+vec4 lugar(){ // o foco da foto cai sempre no mesmo ponto da caixa; em pé, ela para antes do pé e o resto escorre
+  float k = uRet > .5 ? max(uArea.x, uArea.y * 1.4) * uZoom : max(uArea.x, uArea.y * 1.778) * uZoom; vec2 sz = vec2(k, k / 1.778), at = uAlvo * uArea - uFoco * sz;
+  return vec4(clamp(at, uRet > .5 ? vec2(uArea.x - sz.x, -.2 * sz.y) : uArea - sz, vec2(0.)), sz);
+}
+float linha(float d, float w){ return smoothstep(w + .7, w - .7, abs(d)); }
+float estrela(vec2 p, float r){ const vec2 a = vec2(.809017, -.587785), b = vec2(-.809017, -.587785); p.x = abs(p.x); p -= 2. * max(dot(a, p), 0.) * a; p -= 2. * max(dot(b, p), 0.) * b; p.x = abs(p.x); p.y -= r;
+  vec2 q = .42 * vec2(.587785, .809017) - vec2(0., 1.); float h = clamp(dot(p, q) / dot(q, q), 0., r); return length(p - q * h) * sign(p.y * q.x - p.x * q.y); }
+vec3 desenho(vec3 c, vec2 px, vec2 f){ // o que vai impresso por cima da foto
+  float H = uArea.y, g = uImp.y; vec2 p = px - f; vec3 luz = uTom[2]; float a = 0.;
+  if (g == 1.) { float r = length(p) / H, an = atan(p.y, p.x) / 6.28318; float e = fract(uTime * .22); for (int i = 0; i < 5; i++) { float k = .20 + float(i) * .15; a = max(a, linha((r - k) * H, .8) * .8); }
+    a = max(a, step(abs(r - .425), .022) * step(.5, fract(an * 36. + uTime * .16)) * .8); a = max(a, step(abs(r - .73), .035) * step(.72, fract(an * 9. - uTime * .07)) * .9); a = max(a, linha((r - e * 1.3) * H, 5.) * (1. - e)); }
+  else if (g == 2.) { float y = px.y / H - .56; if (y > .004) { float z = .12 / y; vec2 q = vec2((px.x / H - uArea.x / H * .5 - uLook.x * .06) * z * 5., z * 5. + uTime * .5); vec2 d = abs(fract(q) - .5), w = vec2(z * 5. / H, z * z * 42. / H) * 1.1; a = max(smoothstep(.5 - w.x * 1.6, .5 - w.x * .4, d.x), smoothstep(.5 - w.y * 1.6, .5 - w.y * .4, d.y)) * smoothstep(.0, .14, y) * .8; } }
+  else if (g == 3.) { for (int i = 0; i < 4; i++) { float k = float(i); vec2 o = vec2(uArea.x * (.46 + .17 * k), H * (k == 0. ? .80 : .17 + .68 * hash(vec2(k, 3.)))) + uRet * vec2(0., H * .34) + uLook * vec2(-14., 14.) * (1. + k); float r = H * (.10 + .15 * hash(vec2(k, 9.))), t = .3 + uTime * (.12 - .07 * k); vec2 q = px - o; q = mat2(cos(t), -sin(t), sin(t), cos(t)) * q; float d = estrela(vec2(q.x, -q.y), r);
+      float m = smoothstep(1., -1., d); c = mix(c, mix(uTom[1], luz, step(1.5, k) * .85), m); a = max(a, linha(d - 9., 2.6)); } }
+  else if (g == 4.) { float x = px.x / H, q = fract(x * 1.15 - uTime * .0 + .12), y = mix(.62, .35, uRet) - mix(1., .6, uRet) * (.30 * exp(-pow((q - .5) * 34., 2.)) - .15 * exp(-pow((q - .555) * 34., 2.)) - .05 * exp(-pow((q - .44) * 30., 2.)) + .06 * exp(-pow((q - .74) * 15., 2.)));
+    float e = fract(uTime * .24) * (uArea.x / H + .5), tr = x < e ? exp(-(e - x) * 1.5) : 0.; float d = abs(px.y - y * H) / (1. + 5. * smoothstep(.075, .0, abs(q - .52))); c = mix(c, uTom[1], smoothstep(9., 3., d) * min(1., .25 + tr)); c = mix(c, vec3(.92, .07, .16), smoothstep(3.6, 2.2, d) * min(1., .3 + tr * 1.3)); }
+  else if (g == 5.) { vec2 k = vec2(H / 5.5), q = mod(px + k * .5, k) - k * .5; a = max(linha(q.x, .6) * step(abs(q.y), 6.), linha(q.y, .6) * step(abs(q.x), 6.)) * .9; vec2 m = abs(p) - H * .31; float bx = max(m.x, m.y); a = max(a, linha(bx, 1.1) * step(-H * .07, min(m.x, m.y))); }
+  return mix(c, mix(luz, vec3(1.), .3), clamp(a, 0., 1.));
 }
 vec3 pintura(vec2 px, float lod){
-  vec2 u = onde(px); float h = textureLod(uImg, u, 5.).r; u += (h - .5) * uLook * vec2(-.022, .026) + vec2(0., uUp * (.05 + h * .05));
-  float l = textureLod(uImg, u, lod).r; vec3 c = tom(l);
-  float faixa = dot(px / uArea.y, vec2(.80, .60)) - uTime * .07 - uLook.x * .5; float f = fract(faixa * .55); // luz que o disco joga na parede
-  float m = smoothstep(.0, .10, f) * smoothstep(.34, .16, f); c = mix(c, 1. - (1. - c) * (1. - spec(f * 4.2) * .8), m * (.12 + l * .42)); return c;
+  vec4 L = lugar(); vec2 papel = px, f = L.xy + uFoco * L.zw; float modo = uImp.x, tique = floor(uTime * 9.), H = uArea.y;
+  if (modo == 2.) { // pixel estourado, que limpa em volta do cursor
+    vec2 mouse = (uLook * vec2(.5, -.5) + .5) * uArea; vec2 cel = floor(px / (H / vec2(7., 15.))); float n = hash(cel + 41. * floor(uTime * .9 + hash(cel) * 9.)), pr = mix(.10, .62, smoothstep(.16, .62, length(px - f) / H)) * mix(.25, 1., smoothstep(.12, .42, length(px - mouse) / H));
+    if (n < pr) { float b = n < pr * .45 ? H / 22. : H / 52.; px = (floor(px / b) + .5) * b; lod = max(lod, 3.); } }
+  float solta = 0.;
+  if (modo == 4.) { // fita cansada: linhas tremem e uma faixa rasga
+    float y = fract(px.y / H * .8 - uTime * .10); solta = smoothstep(0., .015, y) * smoothstep(.10, .03, y); px.x += (hash(vec2(floor(px.y / 2.), tique)) - .5) * 3.; px.x += solta * (26. * sin(px.y * .06 + uTime * 7.) + (hash(vec2(floor(px.y / 4.), tique)) - .5) * 80.); }
+  vec2 u = (px - L.xy) / L.zw; float h = dot(textureLod(uImg, u, 5.).rgb, vec3(.33)); u += (h - .5) * uLook * vec2(-.022, .026) + vec2(0., uUp * (.05 + h * .05));
+  float pe = uRet * max(0., u.y - .97); if (pe > 0.) { u.y = .97 - .03 * hash(vec2(floor(px.x / 7.), 2.)); lod = max(lod, 1.5); } // o pé escorre em listras
+  vec3 t = textureLod(uImg, u, lod).rgb; if (modo == 4.) { float k = .004 + solta * .02; t.r = textureLod(uImg, u + vec2(k, 0.), lod).r; t.b = textureLod(uImg, u - vec2(k, 0.), lod).b; }
+  t *= 1. - pe * 1.6; float l = dot(t, vec3(.3, .59, .11));
+  if (modo == 3.) { l += (hash(floor(px * .8) + tique * 7.) - .5) * .46 * (1. - abs(l * 2. - 1.) * .7); l = smoothstep(.10, .80, l); }
+  vec3 c = tom(l);
+  if (modo == 1.) { vec2 r = mat2(.7071, -.7071, .7071, .7071) * px / 5.2; float d = length(fract(r) - .5), k = sqrt(clamp(1. - l * 1.12, 0., 1.)) * .74; c = mix(c, mix(tom(min(1., l * .6 + .5)), tom(l * .45), smoothstep(k + .10, k - .10, d)), .72); }
+  c = mix(c, clamp((t - .5) * 1.12 + .5, 0., 1.), uImp.z);
+  c = desenho(c, papel, f);
+  float fx = fract(dot(papel / H, vec2(.80, .60)) * .55 - uTime * .04 - uLook.x * .28), m = smoothstep(.0, .08, fx) * smoothstep(.26, .12, fx); c = mix(c, 1. - (1. - c) * (1. - spec(fx * 4.6) * .7), m * (.05 + l * .30)); // plástico da caixa
+  // papel: duas dobras gastas, poeira e riscos
+  vec2 db = papel - uArea * vec2(.5, .5); float ond = hash(floor(papel.yx / 3.)) - .5; float v = min(abs(db.x + ond * 1.6), abs(db.y + ond * 1.6)); c += smoothstep(1.4, .2, v) * .30 * step(.35, hash(floor(papel / 5.))) + (smoothstep(26., 0., db.x) * step(0., db.x) - smoothstep(26., 0., -db.x) * step(db.x, 0.)) * .045;
+  float po = hash(floor(papel / 2.) + 7.); c += step(.9988, po) * .5; return c;
 }
 vec3 studio(vec3 d){ d.y = -d.y; float y = d.y; vec3 c = mix(vec3(.05, .07, .13), vec3(.42, .50, .62), smoothstep(-.9, .0, y)); c = mix(c, vec3(.10, .13, .22), smoothstep(-.02, .06, y)); c = mix(c, vec3(.78, .88, 1.), smoothstep(.12, .95, y));
   c += 1.5 * smoothstep(.10, .0, abs(d.x + .55) - .17) * smoothstep(-.25, .1, y); c += .8 * smoothstep(.06, .0, abs(d.x - .72) - .06) * smoothstep(-.6, -.2, y); return c; }
@@ -80,20 +111,21 @@ export function capas(list, still) {
   } else document.documentElement.classList.add('no-gl')
   const u = new Proxy({}, { get: (o, k) => (k in o ? o[k] : (o[k] = gl.getUniformLocation(p, k))) })
   const tex = new Map()
-  const load = (nome) => { // uma textura por detalhe, carregada só quando a capa chega perto
+  const load = (nome) => { // uma textura por foto, carregada só quando a capa chega perto
     if (!gl || tex.has(nome)) return
     tex.set(nome, null); const i = new Image()
-    i.onload = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, i); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v); tex.set(nome, t); kick() }
-    i.src = `/assets/novo/p-${nome}.webp`
+    i.onload = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, i); gl.generateMipmap(gl.TEXTURE_2D); for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_WRAP_S, gl.MIRRORED_REPEAT], [gl.TEXTURE_WRAP_T, gl.MIRRORED_REPEAT]]) gl.texParameteri(gl.TEXTURE_2D, k, v); tex.set(nome, t); kick() }
+    i.src = `/assets/novo/f-${nome}.webp`
   }
   const items = list.map((el) => {
-    const [arte, fx, fy] = el.dataset.arte.split(','), capa = el.closest('.capa')
-    return { el, capa, arte, foco: [+fx, +fy], tons: el.dataset.tons.split(',').flatMap(hex), fundo: el.querySelector('.capa__fundo'), frente: el.querySelector('.capa__frente'), look: [0, 0], to: [0, 0], on: false, born: 0, k: 0, v: 0, go: false,
+    const [arte, fx, fy, zoom, modo, graf, cor] = el.dataset.arte.split(','), capa = el.closest('.capa, .title, .shelf')
+    return { el, capa, arte, foco: [+fx, +fy], zoom: +zoom, imp: [+modo, +graf, +cor, 0], tons: el.dataset.tons.split(',').flatMap(hex), fundo: el.querySelector('.capa__fundo'), frente: el.querySelector('.capa__frente'), look: [0, 0], to: [0, 0], on: false, born: 0, k: 0, v: 0, go: false,
       pecas: [['.tela__win', 0.042, 15, 1], ['.fone', 0.055, 8, 0]].map(([s, a, b, queixo]) => { const e = el.querySelector(s); return e && { e, a, b, queixo } }) }
   })
+  let folga = 1, lento = 0 // aparelho engasgando: cai a resolução da arte, nunca o movimento
   const medir = (o) => {
     const w = o.el.clientWidth, h = o.el.clientHeight, retrato = w < h * 1.15; o.w = w; o.h = h; o.retrato = retrato
-    o.s = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1.7e6 / (w * h)))
+    o.s = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1.7e6 / (w * h))) * folga
     for (const c of o.pecas) if (c) {
       let x = 0, y = 0; for (let e = c.e; e && e !== o.el; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop }
       const cw = c.e.offsetWidth, ch = c.e.offsetHeight, rim = Math.max(c.b, cw * c.a), q = c.queixo ? rim * 0.5 : 0
@@ -116,8 +148,8 @@ export function capas(list, still) {
     })
     if (!gl || !tex.get(o.arte)) return
     const age = o.born ? (now - o.born) / 1000 : 0
-    gl.bindTexture(gl.TEXTURE_2D, tex.get(o.arte)); gl.uniform2f(u.uArea, o.w, o.h); gl.uniform2fv(u.uLook, o.look); gl.uniform2fv(u.uFoco, o.foco); gl.uniform2fv(u.uAlvo, o.retrato ? [0.46, 0.2] : [0.25, 0.36]); gl.uniform3fv(u.uTom, o.tons)
-    gl.uniform1f(u.uTime, still ? 3 : t % 600); gl.uniform1f(u.uZoom, 1.06); gl.uniform1f(u.uUp, sobe); gl.uniform1f(u.uD, D)
+    gl.bindTexture(gl.TEXTURE_2D, tex.get(o.arte)); gl.uniform2f(u.uArea, o.w, o.h); gl.uniform2fv(u.uLook, o.look); gl.uniform2fv(u.uFoco, o.foco); gl.uniform2fv(u.uAlvo, !o.retrato ? [0.25, 0.42] : o.pecas.some(Boolean) ? [0.46, 0.22] : [0.5, 0.42]); gl.uniform3fv(u.uTom, o.tons)
+    gl.uniform1f(u.uTime, still ? 3 : t % 600); gl.uniform1f(u.uZoom, o.zoom); gl.uniform4fv(u.uImp, o.imp); gl.uniform1f(u.uRet, o.retrato && o.pecas.some(Boolean) ? 1 : 0); gl.uniform1f(u.uUp, sobe); gl.uniform1f(u.uD, D)
     gl.uniform1f(u.uBlock, still ? 1 : [56, 40, 28, 20, 14, 10, 7, 4][Math.floor(age / 0.09)] ?? 1)
     gl.uniform4fv(u.uCast, o.pecas.flatMap((c, i) => (c ? [at[i].c[0], at[i].c[1] + c.so[1], c.box[0] * Math.cos(at[i].b) * (1 + at[i].c[2] / D), c.box[1] * (1 + at[i].c[2] / D)] : [0, 0, 0, 0]))); gl.uniform2fv(u.uCastR, o.pecas.flatMap((c) => (c ? [c.r, Math.min(1, o.k)] : [0, 0])))
     const passo = (alvo, c, i, frente) => {
@@ -136,6 +168,7 @@ export function capas(list, still) {
   let raf = 0, last = 0
   const frame = (now) => {
     raf = 0
+    if (last && now - last > 30) { lento = now - last > 58 ? lento + 1 : Math.max(0, lento - 1); if (lento > 18 && folga > 0.6) { folga -= 0.2; lento = 0; items.forEach(medir) } }
     if (now - last > 30) { const dt = Math.min(0.06, (now - last) / 1000); last = now
       for (const o of items) if (o.on) {
         if (tex.get(o.arte)) o.born ||= now

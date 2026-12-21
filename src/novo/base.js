@@ -15,22 +15,22 @@ export const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 export const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)]
 export const T = pt ? {
   nav: [['Produtos', '/#produtos'], ['Projetos', '/design'], ['Trajetória', '/experience'], ['Sobre', '/about'], ['Contato', '/contact']],
-  hi: 'Oi, eu sou o Felipe. Desenho landing pages e produtos digitais, e escrevo o código.',
-  now: 'Hoje faço sites e páginas de conversão na V4 Company. Antes disso, criativo de performance, marca e campanha.',
+  hi: 'Sou o Felipe, designer de landing pages e produtos digitais que também escreve o próprio código.',
+  now: 'Hoje faço sites e páginas de conversão na V4 Company, depois de anos em criativo de performance, marca e campanha.',
   cv: 'Baixar currículo', mail: 'Me escreve', saves: 'Projetos', open: 'Ver', cvFile: 'Felipe_Silva_Curriculo_PT', other: ['English', 'EN', 'en'],
   disc: ['Web design', 'Performance', 'CRO'],
   code: 'Ver no GitHub', site: 'Abrir o site', pages: 'Landing pages', pagesText: 'Páginas feitas para clientes, do layout à publicação.', brand: 'Marca e campanha', brandText: 'De onde eu vim: sete anos de direção de arte.',
-  xp: 'Trajetória', now2: 'hoje', hint: 'Arraste para andar no tempo. Clique num trabalho para ler.', stop: 'Pausar', play: 'Continuar', kase: 'Ver o projeto inteiro', end: 'Vamos fazer alguma coisa juntos?', all: 'Tudo que já fiz', about: 'Sobre mim',
-  design: 'Projetos', code2: 'Código', xpText: 'Onde trabalhei e o que uso no dia a dia.', skills: 'O que eu uso', live: 'O site inteiro', liveText: 'Role dentro da janela.', visit: 'Abrir o site no ar', scope: 'O que eu fiz', gallery: 'Peças', next: 'Próximo projeto', board: 'A apresentação', close: 'Fechar', prev: 'Anterior', nextImg: 'Próxima', image: 'Imagem', home: 'Início', contact: 'Contato', write: 'Me escreve. Eu respondo.', lost: 'Erro de leitura', lostText: 'Esta página não está no disco. O endereço pode ter mudado.', back: 'Voltar ao início', codeText: 'Produtos que desenhei e programei.', case: 'Ver as telas',
+  xp: 'Trajetória', now2: 'hoje', hint: 'Arraste para andar no tempo e clique num trabalho para ler.', stop: 'Pausar', play: 'Continuar', kase: 'Ver o projeto inteiro', end: 'Vamos fazer alguma coisa juntos?', all: 'Tudo que já fiz', about: 'Sobre mim',
+  design: 'Projetos', code2: 'Código', xpText: 'Onde trabalhei e o que uso no dia a dia.', skills: 'O que eu uso', live: 'O site inteiro', liveText: 'Role dentro da janela.', visit: 'Abrir o site no ar', scope: 'O que eu fiz', gallery: 'Peças', next: 'Próximo projeto', board: 'A apresentação', close: 'Fechar', prev: 'Anterior', nextImg: 'Próxima', image: 'Imagem', home: 'Início', contact: 'Contato', write: 'Para falar de vaga ou projeto, o caminho mais curto é o e-mail.', lost: 'Erro de leitura', lostText: 'Procurei no disco inteiro e esta página não apareceu, talvez o endereço tenha mudado.', back: 'Voltar ao início', codeText: 'Produtos que desenhei e programei.', case: 'Ver as telas',
 } : {
   nav: [['Products', '/#produtos'], ['Projects', '/design'], ['Timeline', '/experience'], ['About', '/about'], ['Contact', '/contact']],
-  hi: "Hi, I'm Felipe. I design landing pages and digital products, and I write the code.",
-  now: 'Today I make websites and conversion pages at V4 Company. Before that, performance creative, brand and campaigns.',
+  hi: "I'm Felipe, a designer of landing pages and digital products who also writes the code.",
+  now: 'Today I make websites and conversion pages at V4 Company, after years in performance creative, brand and campaigns.',
   cv: 'Download résumé', mail: 'Write to me', saves: 'Projects', open: 'View', cvFile: 'Felipe_Silva_Resume_EN', other: ['Português', 'PT', 'pt'],
   disc: ['Web design', 'Performance', 'CRO'],
   code: 'See it on GitHub', site: 'Open the site', pages: 'Landing pages', pagesText: 'Pages made for clients, from layout to launch.', brand: 'Brand and campaign', brandText: 'Where I come from: seven years of art direction.',
-  xp: 'Timeline', now2: 'now', hint: 'Drag to move through time. Click a job to read about it.', stop: 'Pause', play: 'Resume', kase: 'See the full project', end: 'Shall we make something together?', all: 'Everything I have made', about: 'About me',
-  design: 'Projects', code2: 'Code', xpText: 'Where I have worked and what I use every day.', skills: 'What I use', live: 'The whole site', liveText: 'Scroll inside the window.', visit: 'Open the live site', scope: 'What I did', gallery: 'Pieces', next: 'Next project', board: 'The presentation', close: 'Close', prev: 'Previous', nextImg: 'Next', image: 'Image', home: 'Home', contact: 'Contact', write: 'Write to me. I reply.', lost: 'Read error', lostText: 'This page is not on the disc. The address may have changed.', back: 'Back to the start', codeText: 'Products I designed and coded.', case: 'See the screens',
+  xp: 'Timeline', now2: 'now', hint: 'Drag to move through time and click a job to read about it.', stop: 'Pause', play: 'Resume', kase: 'See the full project', end: 'Shall we make something together?', all: 'Everything I have made', about: 'About me',
+  design: 'Projects', code2: 'Code', xpText: 'Where I have worked and what I use every day.', skills: 'What I use', live: 'The whole site', liveText: 'Scroll inside the window.', visit: 'Open the live site', scope: 'What I did', gallery: 'Pieces', next: 'Next project', board: 'The presentation', close: 'Close', prev: 'Previous', nextImg: 'Next', image: 'Image', home: 'Home', contact: 'Contact', write: 'For a role or a project, e-mail is the quickest way to reach me.', lost: 'Read error', lostText: 'I went through the whole disc and could not find this page, so the address may have changed.', back: 'Back to the start', codeText: 'Products I designed and coded.', case: 'See the screens',
 }
 export const N = '/assets/novo/'
 export const design = designIndex.map((d) => ({ ...d, ...(pt ? designIndexPt[d.slug] : {}), page: d.category === 'Landing page' }))
@@ -50,8 +50,10 @@ const here = location.pathname.replace(/\/$/, '')
 const other = () => { const u = new URL(location.href); u.searchParams.set('lang', T.other[2]); return u.pathname + u.search + u.hash }
 export const nav = `<nav class="title__nav" aria-label="${pt ? 'Principal' : 'Main'}">${T.nav.map(([l, h]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${l}</a>`).join('')}<a class="title__lang" href="${other()}" lang="${T.other[2]}" aria-label="${T.other[0]}">${T.other[1]}</a></nav>`
 // a faixa da caixa: marca no alto, nome da página em pé, letra por letra
-// nos projetos o alto da faixa leva a capa do disco, e o nome é o título da seção
-export const lombo = (name, { tag = 'span', capa } = {}) => `<div class="lombo" style="--n:${(name.length * 0.54 + 0.2).toFixed(2)}">${capa ? `<img src="${capa}" width="96" height="96" alt="" loading="lazy" decoding="async">` : `<a href="/" aria-label="Felipe Silva, ${T.home}">F<b></b></a>`}<${tag} class="lombo__nome"${tag === 'span' ? ' aria-hidden="true"' : ` aria-label="${name}"`}>${[...name].map((c, i) => `<i aria-hidden="true" style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</i>`).join('')}</${tag}></div>`
+// nos projetos o alto da faixa leva o selo, e o nome é o título da seção
+// a marca é o mesmo CD do favicon, girando devagar
+const marca = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h8v2H7v2h4v2H7v4H4z"/><path fill="#e5203f" d="M9 10h3v3H9z"/></svg>'
+export const lombo = (name, { tag = 'span', selo } = {}) => `<div class="lombo" style="--n:${(name.length * 0.54 + 0.2).toFixed(2)}">${selo ?? `<a href="/" aria-label="Felipe Silva, ${T.home}">${marca}</a>`}<${tag} class="lombo__nome"${tag === 'span' ? ' aria-hidden="true"' : ` aria-label="${name}"`}>${[...name].map((c, i) => `<i aria-hidden="true" style="--i:${i}">${c === ' ' ? '&nbsp;' : c}</i>`).join('')}</${tag}></div>`
 export const topo = (name, art, desk, cls = '') => `<header class="title ${cls}" id="topo">${lombo(name)}${art}${nav}${desk ? `<div class="desk">${desk}</div>` : ''}</header>`
 export const fim = `<footer class="end" id="contato">
   <div class="end__hands" aria-hidden="true"></div>

@@ -94,7 +94,7 @@ const label = (lines) => {
   return c
 }
 
-export async function start(canvas, { lines, onDisc, view = 'capa' }) {
+export async function start(canvas, { lines, onDisc }) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
   if (!gl) return null
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -127,8 +127,7 @@ export async function start(canvas, { lines, onDisc, view = 'capa' }) {
     // um CD tem 12 cm e a mão da pintura, da ponta do dedo ao pulso, uns 19: o raio sai daí (em pixels da pintura)
     const wide = w > h * 1.15, hand = 212, cd = hand * (12 / 19) / 2
     let k, c
-    if (view === 'adao') { k = wide ? Math.max(w / 1950, h / 1080) : w / 1180; c = wide ? [w * 0.74, h * 0.52] : [w * 0.93, h - 800 * k] }
-    else { k = wide ? Math.max(w / 2020, h / 1090) : Math.max(w / 760, h / 1250); c = wide ? [w * 0.575, h * 0.6] : [w * 0.5, h * 0.52] }
+    k = wide ? Math.max(w / 2020, h / 1090) : Math.max(w / 760, h / 1250); c = wide ? [w * 0.575, h * 0.6] : [w * 0.5, h * 0.52]
     const r = Math.max(cd * k, 24); f = { r, k, c, zoom: Math.max(1.6, Math.min(h * 0.27, w * 0.24, 190) / r), a: [c[0] - r * 0.9, c[1] + 3], g: [c[0] + r * 0.9, c[1] - 4] }
   }
   const look = { x: 0, y: 0, tx: 0, ty: 0 }, cache = new Map()
