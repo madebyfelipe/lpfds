@@ -33,6 +33,26 @@
       "source": "/en/portfolio/:path*",
       "destination": "/design?lang=en",
       "permanent": true
+    },
+    {
+      "source": "/novo",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/games",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/favorites",
+      "destination": "/",
+      "permanent": false
+    },
+    {
+      "source": "/design-view",
+      "destination": "/design",
+      "permanent": false
     }
   ],
   "cleanUrls": true,

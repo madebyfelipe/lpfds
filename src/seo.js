@@ -1,5 +1,5 @@
 // SEO/AEO: fonte única de títulos, descrições e dados da pessoa.
-// Usado pelo app (document.title/meta na navegação) e por scripts/seo-build.mjs
+// Usado por scripts/seo-build.mjs
 // (HTML estático por rota, sitemap, robots, llms.txt). Nada inventado: tudo sai do
 // about.md, do currículo (experience.md) e dos perfis públicos do Felipe.
 import { DESIGN, NAME } from './data'
@@ -28,7 +28,7 @@ export const PERSON = {
 const TAG = 'Creative Director & Art Director'
 const TAG_PT = 'Diretor criativo e diretor de arte'
 
-// rotas indexáveis (fora: games/favorites ainda vazias, contact sem conteúdo, design-view duplica /design)
+// rotas indexáveis (fora: contact, que só repete os contatos)
 const PAGES = {
   '': {
     en: [`${NAME} — ${TAG} for the web`, `${NAME} is a creative director and art director focused on web solutions, based in Brazil. Websites, landing pages, brands and campaigns.`],
@@ -43,8 +43,8 @@ const PAGES = {
     pt: [`Experiência — ${NAME}, ${TAG_PT}`, `Histórico e habilidades de ${NAME}: V4 Company, Know How Experience, Contu Comunicação e direção de arte freelancer desde 2019.`],
   },
   coding: {
-    en: [`Coding projects — ${NAME}`, `Software and AI projects by ${NAME}: Harness, Health Score, black berry, black berry Inbox and Designer's Belt.`],
-    pt: [`Projetos de código — ${NAME}`, `Projetos de software e IA de ${NAME}: Harness, Health Score, black berry, black berry Inbox e Designer's Belt.`],
+    en: [`Coding projects — ${NAME}`, `Software and AI projects by ${NAME}: Health Score, black berry, black berry Inbox and Designer's Belt.`],
+    pt: [`Projetos de código — ${NAME}`, `Projetos de software e IA de ${NAME}: Health Score, black berry, black berry Inbox e Designer's Belt.`],
   },
   design: {
     en: [`Design: websites, landing pages and brands — ${NAME}`, `Landing pages, websites, brand identities and content by ${NAME} for ${DESIGN.slice(0, 2).map((d) => d.title).join(', ')}, PrismaPay and more.`],
@@ -52,7 +52,7 @@ const PAGES = {
   },
 }
 
-const NOINDEX = { games: 'Games & Culture', favorites: 'Favorites', contact: 'Contact', 'design-view': 'Design' }
+const NOINDEX = { contact: 'Contact' }
 
 const clip = (s, n = 158) => (s.length <= n ? s : `${s.slice(0, s.lastIndexOf(' ', n - 1))}…`)
 // junta frases inteiras enquanto couberem (a primeira sempre entra)
@@ -78,7 +78,7 @@ export function pageMeta(route, lang = 'en', projectText) {
     return { title, description: clip(description), path, index: true, canonical: path }
   }
   const label = NOINDEX[route] ?? NAME
-  return { title: `${label} — ${NAME}`, description: clip(PAGES[''].en[1]), path, index: false, canonical: route === 'design-view' ? '/design' : path }
+  return { title: `${label} — ${NAME}`, description: clip(PAGES[''].en[1]), path, index: false, canonical: path }
 }
 
 export const INDEXABLE = [...Object.keys(PAGES), ...DESIGN.map((d) => `design/${d.project.slug}`)]

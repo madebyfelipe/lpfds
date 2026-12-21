@@ -1,10 +1,12 @@
 # Portfólio do Felipe (madebyfelipe.com.br)
-Leia PRODUCT.md antes de mexer. O site nasceu como clone de altayacar.com (BRIEF.md) e desde 12/2026 tem estrutura própria.
+Leia PRODUCT.md antes de mexer. O site antigo em React está em `src/archive/site-react` (só consulta, não entra no build).
 
-Estrutura: `src/Landing.jsx` (home em rolagem) + `src/Hero.jsx` (mãos da Criação de Adão em ASCII, motor em `src/intro-hands.js`) + `src/Flight.jsx` (voo em WebGL pelas capas, logo depois das mãos) + `src/ascii-solid.js` (modelos 3D em ASCII, um programa por modelo) + `src/ascii-gl.js` (motor das capas) + `src/ascii-image.jsx`; seções internas em `src/Sections.jsx`; cases em `src/ProjectPage.jsx`. No celular (`.home--compact`) cada seção é uma página que rola inteira, com Voltar no cabeçalho, e Design vira lista (`src/DesignList.jsx`). Albums e Energy Drinks estão arquivadas em `src/archive/media.js`; a rádio (página, player e cliente) também está em `src/archive`. Projetos em `src/design.json` e `src/design.pt.json`, imagens em `public/assets/design`.
+Estética: anúncio da Sony/PlayStation da virada do século. Nada de low poly, cartoon ou caixa cinza de sistema antigo. A marca é "Felipe"; "Made by Felipe" é só o domínio.
 
-Linguagem: rótulo em caixa normal, `.display` para título, `.btn` para ação, fio `--line` entre itens. Papel (`--paper`) segue o tema; Contact é a tela vermelha do fechamento da home.
+Estrutura (`src/novo`, JavaScript puro e WebGL2): `main.js` escolhe a página pelo endereço; `base.js` tem textos PT/EN, faixa com o nome em pé, menu, estante e fechamento; `scene.js` é a pintura com o CD; `capa.js` são as pinturas em duas cores com os aparelhos translúcidos; `props.js` os objetos de vidro; `draw.js` as telas que se desenham (`caixas.json`); `projetos.js` as caixas dos produtos; `prateleira.js` monitores e caixas de CD; `home.js`, `acervo.js` (/design), `projeto.js` (/design/slug), `paginas.js` (sobre, trajetória, código, contato, 404). Produtos em `work.js`, cores em `cores.js`, clientes em `src/design.json` e `src/design.pt.json`.
 
-Movimento: `src/motion.css`, `src/Rise.jsx` (título que rola letra a letra), `src/Wipe.jsx` (troca de página). Tudo que abre e fecha usa transição, nunca keyframe, para inverter no meio; nada espera a animação acabar; `prefers-reduced-motion` tira voo e rolagens.
+Linguagem: cada página é uma caixa de jogo (faixa com o nome, imagem, papel com o texto). Só Neue Haas Grotesk.
 
-Regras: sem dado inventado; faltou = TODO oculto na tela. Prévia em porta 3400+, em segundo plano; parar só o PID próprio; nunca pkill/killall/pgrep por nome. Validar em 1440x900, 390x844 e 390x664 (celular com as barras do navegador) com capturas antes de dizer que terminou. `node scripts/check-planets.mjs` depois de mexer nos planetas.
+Movimento: tudo reage no meio do caminho; nada espera a animação acabar; o que está fora da tela para; `prefers-reduced-motion` mostra tudo parado.
+
+Regras: sem dado inventado; faltou = TODO oculto na tela. Prévia em porta 3400+, em segundo plano; parar só o PID próprio; nunca pkill/killall/pgrep por nome. Validar em 1440x900, 390x844 e 390x664 (celular com as barras do navegador) com capturas antes de dizer que terminou.

@@ -40,30 +40,4 @@ const design = designJson.map((p) => ({
 }))
 export const DESIGN = design
 
-// Games & Culture: mesmo formato dos outros itens de mídia. Ex. (não publicar sem o Felipe):
-// { id: 'game-x', section: 'games', kind: 'image', image: '/assets/games/x.jpg', aspect: 1, title: '', subtitle: '', note: '' }
-const GAMES = []
-
-// Albums e Energy Drinks estão guardadas em src/archive/media.js
-export const SECTIONS = [
-  { id: 'experience', label: 'Experience', type: 'log' },
-  { id: 'coding', label: 'Coding', type: 'log' },
-  { id: 'design', label: 'Design', type: 'media', chapter: [], items: design },
-  { id: 'games', label: 'Games & Culture', type: 'media', chapter: [], items: GAMES },
-  { id: 'favorites', label: 'Favorites', type: 'soon' },
-]
-
-// seções com conteúdo: só elas entram no menu, no mapa de planetas e na 404 (as vazias seguem acessíveis pela URL)
-export const LIVE_SECTIONS = SECTIONS.filter((s) => s.type !== 'soon' && (s.type !== 'media' || s.items.length > 0))
-// hierarquia do menu: o trabalho primeiro, o pessoal depois
-export const NAV_WORK = ['design', 'coding', 'experience'].map((id) => SECTIONS.find((s) => s.id === id))
-export const NAV_LIFE = LIVE_SECTIONS.filter((s) => !NAV_WORK.includes(s))
-
-export const MEDIA = SECTIONS.filter((s) => s.type === 'media').flatMap((s) => s.items)
-export const mediaNote = (item, lang) => {
-  if (lang === 'en') return item.note
-  const text = item.project && designPt[item.project.slug]
-  return text ? `${text.tagline} ${text.execution}`.trim() : item.note
-}
-
 export const projectText = (project, lang) => lang === 'pt' ? designPt[project.slug] : project

@@ -2,7 +2,7 @@
 // Gera, a partir dos mesmos dados do app (nada inventado):
 //   dist/<rota>.html   HTML estático por rota: title, description, canonical, Open Graph,
 //                      JSON-LD e o conteúdo em texto (EN + PT) para bots que não rodam JS.
-//                      O React substitui esse bloco ao montar (createRoot limpa o #root).
+//                      O site substitui esse bloco ao montar.
 //   dist/404.html      página 404 de verdade (noindex)
 //   dist/robots.txt, sitemap.xml, llms.txt, llms-full.txt, <rota>.md (markdown por página)
 import { createServer } from 'vite'
@@ -18,11 +18,10 @@ const load = (p) => vite.ssrLoadModule(p)
 const data = await load('/src/data.js')
 const seo = await load('/src/seo.js')
 const { LOGS } = await load('/src/logs.js')
-const { translate } = await load('/src/language.jsx')
 const { fullProject, fullText } = await load('/src/project-full.js')
 await vite.close()
 
-const { ABOUT, SECTIONS, NAME, mediaNote } = data
+const { ABOUT, NAME } = data
 // data.js traz só o índice leve; aqui entra o case completo
 const DESIGN = data.DESIGN.map((d) => ({ ...d, project: fullProject(d.project.slug) }))
 const projectText = (p, lang) => fullText(p.slug, lang)
@@ -30,12 +29,9 @@ const { SITE_URL, OG_IMAGE, PERSON, pageMeta, INDEXABLE, ALL_ROUTES } = seo
 const TODAY = new Date().toISOString().slice(0, 10)
 const abs = (p) => (p.startsWith('http') ? p : `${SITE_URL}${p}`)
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const visible = data.visible
-const tr = (s) => translate('pt', s)
-const section = (id) => SECTIONS.find((s) => s.id === id)
 const routeOfProject = (p) => `design/${p.slug}`
 const NAV = INDEXABLE.filter((r) => !r.startsWith('design/'))
-const LABEL = { '': 'Home', about: 'About', experience: 'Experience', coding: 'Coding', design: 'Design', albums: 'Albums', 'energy-drinks': 'Energy Drinks' }
+const LABEL = { '': 'Home', about: 'About', experience: 'Experience', coding: 'Coding', design: 'Design' }
 
 // ---------- conteúdo por rota, num formato neutro: vira HTML e markdown ----------
 // bloco: { h2 } | { h3 } | { p } | { ul: [texto] } | { ol: [texto] } | { links: [[texto, href]] } | { lang, blocks }
@@ -80,12 +76,6 @@ function content(route) {
     B.push({ p: `Credits: ${PERSON.jobTitle.join(' and ')}: ${NAME}.` })
     if (pt) B.push({ lang: 'pt-BR', blocks: [{ p: pt.tagline }, ...(pt.execution ? [{ p: pt.execution }] : []), ...(pt.about ?? '').split(/\n\s*\n/).filter(Boolean).map((p) => ({ p }))] })
     B.push({ links: [['All design work', '/design']] })
-  } else if (route === 'albums' || route === 'energy-drinks') {
-    const s = section(route)
-    s.chapter.forEach((p) => B.push({ p }))
-    const items = s.items.filter(visible)
-    B.push({ [route === 'albums' ? 'ul' : 'ol']: items.map((it) => `**${it.title}**${it.subtitle ? ` (${it.subtitle})` : ''}: ${it.note ?? ''}`.trim()) })
-    B.push({ lang: 'pt-BR', blocks: [...s.chapter.map((p) => ({ p: tr(p) })), { [route === 'albums' ? 'ul' : 'ol']: items.map((it) => `**${it.title}**: ${mediaNote(it, 'pt') ?? ''}`) }] })
   }
   return B
 }
@@ -134,7 +124,7 @@ const websiteLd = { '@type': 'WebSite', '@id': SITE_ID, url: `${SITE_URL}/`, nam
 function jsonLd(route, meta) {
   const url = abs(meta.canonical)
   const project = DESIGN.find((d) => routeOfProject(d.project) === route)?.project
-  const type = route === '' || route === 'about' || route === 'experience' ? 'ProfilePage' : route === 'design' || route === 'coding' || route === 'albums' || route === 'energy-drinks' ? 'CollectionPage' : 'WebPage'
+  const type = route === '' || route === 'about' || route === 'experience' ? 'ProfilePage' : route === 'design' || route === 'coding' ? 'CollectionPage' : 'WebPage'
   const page = { '@type': type, '@id': `${url}#webpage`, url, name: meta.title, description: meta.description, isPartOf: { '@id': SITE_ID }, inLanguage: 'en', primaryImageOfPage: abs(project?.image ?? OG_IMAGE), dateModified: TODAY }
   if (type === 'ProfilePage') page.mainEntity = { '@id': PERSON_ID }; else page.author = { '@id': PERSON_ID }
   const crumbs = [{ name: NAME, url: `${SITE_URL}/` }]
@@ -159,13 +149,6 @@ function jsonLd(route, meta) {
       '@type': 'ListItem', position: i + 1,
       item: { '@type': 'SoftwareSourceCode', name: e.head, description: e.meta, author: { '@id': PERSON_ID }, ...(e.tags?.length ? { programmingLanguage: e.tags } : {}), ...(e.links?.find(([t]) => t === 'GitHub') ? { codeRepository: e.links.find(([t]) => t === 'GitHub')[1] } : {}) },
     })) }
-  } else if (route === 'albums') {
-    page.mainEntity = { '@type': 'ItemList', itemListElement: section('albums').items.filter(visible).map((it, i) => ({
-      '@type': 'ListItem', position: i + 1,
-      item: { '@type': 'MusicAlbum', name: it.title, byArtist: { '@type': 'MusicGroup', name: it.artist }, image: abs(it.fallbackImage ?? it.image), review: { '@type': 'Review', author: { '@id': PERSON_ID }, reviewBody: it.note } },
-    })) }
-  } else if (route === 'energy-drinks') {
-    page.mainEntity = { '@type': 'ItemList', itemListOrder: 'https://schema.org/ItemListOrderAscending', itemListElement: section('energy-drinks').items.filter(visible).map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.title, description: it.note })) }
   }
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
 }
@@ -197,6 +180,7 @@ function head(route, meta) {
     `<meta property="og:description" content="${esc(meta.description)}" />`,
     `<meta property="og:url" content="${url}" />`,
     `<meta property="og:image" content="${image}" />`,
+    ...(route === '' ? ['<link rel="preload" href="/assets/novo/deus.webp" as="image" />'] : []),
     ...(project ? [] : ['<meta property="og:image:width" content="1200" />', '<meta property="og:image:height" content="630" />']),
     `<meta property="og:image:alt" content="${esc(project ? `${project.client}: ${project.tagline}` : `${NAME}, ${PERSON.jobTitle.join(' & ')}`)}" />`,
     '<meta property="og:locale" content="en_US" />',

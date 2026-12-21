@@ -93,8 +93,8 @@ export function props(list, still) { // list: [{ canvas, id }]
     return [0, 1, 2].flatMap((j) => q.map((r) => r[j]))
   }
   const paint = (o, t) => {
-    const n = Math.min(440, Math.round(o.canvas.clientWidth * Math.min(2, devicePixelRatio || 1))); if (!n) return
-    if (o.n !== n) { o.n = o.canvas.width = o.canvas.height = n; o.floor = getComputedStyle(o.canvas.closest('.work')).backgroundColor.match(/[\d.]+/g).slice(0, 3).map((x) => x / 255) }
+    const n = Math.min(620, Math.round(o.canvas.clientWidth * Math.min(2, devicePixelRatio || 1))); if (!n) return
+    if (o.n !== n) { o.n = o.canvas.width = o.canvas.height = n; o.floor = getComputedStyle(o.canvas.closest('.capa')).backgroundColor.match(/[\d.]+/g).slice(0, 3).map((x) => x / 255) }
     if (cv.width !== n) cv.width = cv.height = n
     const { p, u } = (o.prog ??= build(o.id)); gl.useProgram(p); gl.viewport(0, 0, n, n); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0)
     const e = cam[o.id](t, { x: o.look[0], y: o.look[1] }); e[1] += o.spin

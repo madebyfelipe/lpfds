@@ -30,11 +30,6 @@ export const skillLabels = {
 }
 
 export const codingText = {
-  Harness: [
-    'Uma estrutura de agentes para vendas e manutenção de sites. Um só ponto de entrada, com prioridade pra voz.',
-    'É só abrir o chat ou mandar um áudio. Uma triagem que fica sempre ativa escolhe o agente, o modelo e o fluxo de trabalho, e roda tudo. A prospecção e as campanhas rodam no OpenBot, com o Claude sem interface numa VPS. Depois que a campanha é aprovada, a rotina faz o envio e retorna com o resultado.',
-    'O áudio é transcrito na própria VPS com Whisper small (transformers.js + ONNX Runtime), sem um provedor extra. O modelo carrega no primeiro áudio e sai da memória após dez minutos de inatividade, porque a VPS tem pouca memória livre.',
-  ],
   'Health Score': [
     'Painel de saúde de clientes com ROI, CTR, relacionamento e transcrições de reuniões via Google.',
     'Um painel pra acompanhar a saúde da carteira de clientes de uma unidade de agência. Cada conta recebe uma pontuação com base em desempenho e relacionamento. Uma rotina diária recalcula o número e guarda o histórico, pra dar pra perceber quem está se afastando antes da renovação.',

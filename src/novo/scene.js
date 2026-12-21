@@ -6,7 +6,7 @@ in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`
 const FS = `#version 300 es
 precision highp float; out vec4 o;
 uniform sampler2D uBack, uAdao, uDeus, uInk;
-uniform vec2 uRes, uLook, uTipA, uTipG, uC, uSzA, uSzG, uOffA, uOffG; uniform float uKA, uKG, uR, uTime, uDpr, uBlock, uPrint, uIn; uniform mat3 uM;
+uniform vec2 uRes, uLook, uTipA, uTipG, uC, uSzA, uSzG, uOffA, uOffG; uniform float uKA, uKG, uR, uGlow, uNear, uTime, uDpr, uBlock, uPrint, uIn; uniform mat3 uM;
 float hash(vec2 v){ vec3 q = fract(vec3(v.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec3 grade(vec3 c){ // sombras marinhas, meio-tom cobalto, luz estourada; um resto da cor original segura a pele
   float l = dot(c, vec3(.36, .52, .12)); l = clamp((l - .05) * 1.22, 0., 1.); l = mix(l, l * l * (3. - 2. * l), .7);
@@ -41,9 +41,10 @@ void main(){
   vec3 U = uM[0], V = uM[1], N = uM[2], E = vec3(0., 0., 4.6);
   // o disco faz sombra e devolve um leque de cor na pintura
   vec2 e = (px - uC) / uR; e.y = -e.y; float far = length(e);
-  c *= 1. - .5 * uIn * smoothstep(1.35, .8, length(e + vec2(.10, .16)));
-  { float an = atan(e.y, e.x), f = an * 3. + N.x * 9. + far * 1.6; vec3 fan = .5 + .5 * cos(f + vec3(0., 2.1, 4.2));
-    c += fan * fan * uIn * .42 * smoothstep(2.6, 1., far) * pow(abs(cos(an - .7 - N.x * 2.)), 14.); }
+  c *= 1. - .5 * uIn * smoothstep(1.35 + uNear * .5, .8, length((e + vec2(.10, .16) * (1. + uNear * 2.)) * vec2(1. / max(abs(N.z), .28), 1.)));
+  { vec2 z = (px - uC) / uGlow; float d = length(z), an = atan(-z.y, z.x); vec3 fan = .5 + .5 * cos(an * 3. + N.x * 7. + d * 5. + vec3(0., 2.1, 4.2));
+    float ray = pow(abs(cos(an - .8 - N.x * 1.6)), 10.) + .7 * pow(abs(cos(an + 1.1 + N.x * 1.1)), 26.);
+    c += fan * fan * uIn * ray * .62 * smoothstep(1., .0, d) + vec3(.55, .75, 1.) * .22 * uIn * exp(-d * 7.); }
   vec3 D = normalize(vec3(e, 0.) - E); float w = fwidth(far) * 1.2;
   for (int i = 0; i < 2; i++) { // face de trás primeiro: a espessura do policarbonato
     float t = (dot(N, N) * (i == 0 ? -.03 : 0.) * sign(N.z) - dot(E, N)) / dot(D, N); vec3 h = E + D * t; vec2 d = vec2(dot(h, U), dot(h, V)); float r = length(d);
@@ -86,17 +87,14 @@ const image = async (src) => { const i = new Image(); i.src = src; await i.decod
 const label = (lines) => {
   const n = 1024, c = document.createElement('canvas'), g = c.getContext('2d'), ink = '#0a0c16'; c.width = c.height = n
   g.translate(n / 2, n / 2); g.fillStyle = ink
-  g.font = '700 192px Haas, Helvetica, Arial, sans-serif'; g.letterSpacing = '-8px'; g.textAlign = 'center'; g.fillText('Felipe', -4, -214)
-  g.letterSpacing = '0px'; g.textAlign = 'left'; g.font = '500 33px Haas, Helvetica, Arial, sans-serif'; lines.forEach((l, i) => g.fillText(l, -196, 262 + i * 39))
-  const edge = Math.max(...lines.map((l) => g.measureText(l).width)) - 196 + 18
-  g.fillStyle = '#ea2f4c'; g.fillRect(edge, 236, 92, 92)
-  g.fillStyle = ink; g.font = '500 25px Haas, Helvetica, Arial, sans-serif'; g.textAlign = 'center' // letra miúda em volta, como na borda de todo disco
-  const ring = [...`Felipe Silva   ${lines.join('   ')}   `.repeat(2)], wide = ring.map((l) => g.measureText(l).width), all = wide.reduce((a, b) => a + b, 0)
-  let at = 0; ring.forEach((l, i) => { g.save(); g.rotate(((at + wide[i] / 2) / all) * Math.PI * 2 - 1.2); g.fillText(l, 0, -464); g.restore(); at += wide[i] })
+  g.font = '700 222px Haas, Helvetica, Arial, sans-serif'; g.letterSpacing = '-10px'; g.textAlign = 'center'; g.fillText('Felipe', -5, -206)
+  g.letterSpacing = '-1px'; g.textAlign = 'left'; g.font = '700 50px Haas, Helvetica, Arial, sans-serif'; lines.forEach((l, i) => g.fillText(l, -232, 262 + i * 54))
+  const edge = Math.max(...lines.map((l) => g.measureText(l).width)) - 232 + 24
+  g.fillStyle = '#ea2f4c'; g.fillRect(edge, 226, 144, 144)
   return c
 }
 
-export async function start(canvas, { lines, onDisc }) {
+export async function start(canvas, { lines, onDisc, view = 'capa' }) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
   if (!gl) return null
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -126,39 +124,49 @@ export async function start(canvas, { lines, onDisc }) {
   const size = () => {
     const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return
     dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(2.6e6 / (w * h))); W = canvas.width = Math.round(w * dpr); H = canvas.height = Math.round(h * dpr)
-    if (w > h * 1.3) { const r = Math.min(h * 0.285, w * 0.15), k = Math.max(w / 2720, h / 1340), c = [w * 0.555, h * 0.665]; f = { r, k, c, a: [c[0] - r * 0.93, c[1] + 4], g: [c[0] + r * 0.93, c[1] - 6] } }
-    else { const r = Math.min(w * 0.3, h * 0.24), k = Math.min(w / 1240, h / 1250), c = [w * 0.44, h * 0.56]; f = { r, k, c, a: [c[0] + r * 0.1, c[1] + r * 0.97], g: [c[0] - r * 0.02, c[1] - r * 0.98] } }
+    // um CD tem 12 cm e a mão da pintura, da ponta do dedo ao pulso, uns 19: o raio sai daí (em pixels da pintura)
+    const wide = w > h * 1.15, hand = 212, cd = hand * (12 / 19) / 2
+    let k, c
+    if (view === 'adao') { k = wide ? Math.max(w / 1950, h / 1080) : w / 1180; c = wide ? [w * 0.74, h * 0.52] : [w * 0.93, h - 800 * k] }
+    else { k = wide ? Math.max(w / 2020, h / 1090) : Math.max(w / 760, h / 1250); c = wide ? [w * 0.575, h * 0.6] : [w * 0.5, h * 0.52] }
+    const r = Math.max(cd * k, 24); f = { r, k, c, zoom: Math.max(1.6, Math.min(h * 0.27, w * 0.24, 190) / r), a: [c[0] - r * 0.9, c[1] + 3], g: [c[0] + r * 0.9, c[1] - 4] }
   }
   const look = { x: 0, y: 0, tx: 0, ty: 0 }, cache = new Map()
-  let now_ = mine, next = null, spin = still ? 0 : -5, goal = 0, idle = 0, drag = null, v = 0, raf = 0, last = 0, time = 0, born = 0, shown = true, open = 0
+  let now_ = mine, next = null, spin = still ? 0 : -5, near = 0, held = false, drag = null, v = 0, raf = 0, last = 0, time = 0, born = 0, shown = true, open = 0, now_r = 0
   const frame = (now) => {
     raf = 0; const dt = last ? Math.min(0.05, (now - last) / 1000) : 0.016; last = now; born ||= now
     if (!still) time += dt
     const ease = (k) => 1 - Math.exp(-dt * k)
     look.x += (look.tx - look.x) * ease(4); look.y += (look.ty - look.y) * ease(4); open = still ? 1 : open + (1 - open) * ease(2.6)
-    // o disco balança de frente; de tempos em tempos dá uma volta e mostra o lado gravado
+    // os dedos giram o disco; escolhido ou sob o cursor, ele vem para perto e vira de frente
+    const close = held || drag || next || now_ !== mine; near += ((close ? 1 : 0) - near) * ease(close ? 6 : 3.4)
+    const was = spin
     if (!drag) {
-      if (Math.abs(v) > 1.5) { spin += v * dt; v *= Math.exp(-dt * 1.6); goal = Math.round(spin / 6.2832) * 6.2832 }
-      else { idle += dt; if (idle > 6 && !still && !next) { idle = 0; goal += 6.2832 } const was = spin; spin += (goal - spin) * ease(next ? 7 : 2.4); if (still) spin = goal; if (next && (still || Math.floor(was / Math.PI - 0.5) !== Math.floor(spin / Math.PI - 0.5))) { now_ = next; next = null } }
+      if (Math.abs(v) > 1.5) { spin += v * dt; v *= Math.exp(-dt * 1.6) }
+      else if (next) spin += (still ? 6.2832 : 15) * (still ? 1 : dt)
+      else if (close || still) spin += (Math.round(spin / 6.2832) * 6.2832 - spin) * (still ? 1 : ease(5))
+      else spin += dt * 1.15 * (1.35 - Math.cos(spin))
     }
+    if (next && (still || Math.floor(was / Math.PI - 0.5) !== Math.floor(spin / Math.PI - 0.5))) { now_ = next; next = null } // troca a capa quando o disco está de lado
     const ink = now_; gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, ink.t); gl.uniform1f(u.uPrint, ink.print)
-    const s = dpr, away = (1 - open) * f.r * 2.2, bob = Math.sin(time * 1.1) * f.r * 0.014
+    const s = dpr, out = still ? 0 : Math.min(1, Math.max(0, scrollY / canvas.clientHeight)), side = Math.abs(Math.cos(spin)), away = (1 - open) * canvas.clientWidth * 0.3 + out * canvas.clientWidth * 0.22 - (1 - side) * f.r * 0.16 * (1 - near), bob = Math.sin(time * 1.1) * 5 * f.k, r = f.r * (1 + (f.zoom - 1) * near) * (0.4 + 0.6 * open) * (1 + out * 2.4)
+    now_r = r
     gl.viewport(0, 0, W, H); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uTime, time); gl.uniform2f(u.uLook, look.x, look.y)
-    gl.uniform1f(u.uKA, f.k * s); gl.uniform1f(u.uKG, f.k * s); gl.uniform1f(u.uR, f.r * s * (0.6 + 0.4 * open)); gl.uniform1f(u.uIn, Math.min(1, open * 1.6))
+    gl.uniform1f(u.uKA, f.k * s); gl.uniform1f(u.uKG, f.k * s); gl.uniform1f(u.uR, r * s); gl.uniform1f(u.uGlow, (f.k * 620 + r) * s); gl.uniform1f(u.uNear, near); gl.uniform1f(u.uIn, Math.min(1, open * 1.6))
     gl.uniform2f(u.uC, (f.c[0] + look.x * 16) * s, (f.c[1] - look.y * 12 + bob) * s)
     gl.uniform2f(u.uTipA, f.a[0] * s, f.a[1] * s); gl.uniform2f(u.uTipG, f.g[0] * s, f.g[1] * s)
     gl.uniform2f(u.uOffA, (look.x * 9 - away) * s, (-look.y * 7 - bob * 0.6) * s); gl.uniform2f(u.uOffG, (look.x * 7 + away) * s, (-look.y * 5 + bob * 0.5) * s)
     const age = (now - born) / 1000; gl.uniform1f(u.uBlock, still ? 1 : [48, 32, 24, 16, 12, 8, 5, 3][Math.floor(age / 0.09)] * s || 1) // chega em blocos, como lida do disco
-    gl.uniformMatrix3fv(u.uM, false, mul(mul(rx(-look.y * 0.5 - 0.10 + Math.sin(time * 0.7) * 0.09), ry(spin + look.x * 0.7 + (still ? -0.2 : Math.sin(time * 0.55) * 0.3))), rz(-0.14)))
+    gl.uniformMatrix3fv(u.uM, false, mul(mul(rx(-look.y * 0.5 - 0.10 + Math.sin(time * 0.7) * 0.09), ry(spin + look.x * 0.7 + out * 5 + (still ? -0.2 : Math.sin(time * 0.55) * 0.3 * near))), rz(-0.14)))
     gl.drawArrays(gl.TRIANGLES, 0, 3)
     if (!still || Math.abs(look.tx - look.x) > 0.002) kick()
   }
   const kick = () => { if (!raf && f && shown && !document.hidden) raf = requestAnimationFrame(frame) }
   const wake = () => { last = 0; kick() }
-  const on = (e) => { const b = canvas.getBoundingClientRect(); return Math.hypot(e.clientX - b.left - f.c[0], e.clientY - b.top - f.c[1]) < f.r }
+  const on = (e) => { const b = canvas.getBoundingClientRect(); return Math.hypot(e.clientX - b.left - f.c[0], e.clientY - b.top - f.c[1]) < Math.max(now_r, 34) }
   addEventListener('pointermove', (e) => {
     if (e.pointerType === 'mouse') { look.tx = e.clientX / innerWidth - 0.5; look.ty = 0.5 - e.clientY / innerHeight }
-    if (drag) { const d = (e.clientX - drag.x) * 0.012; spin += d; v = d / 0.016; drag.x = e.clientX; if (Math.abs(e.clientX - drag.x0) > 6) drag.far = 1 } else if (e.target === canvas) canvas.classList.toggle('on-disc', on(e))
+    if (drag) { const d = (e.clientX - drag.x) * 0.012; spin += d; v = d / 0.016; drag.x = e.clientX; if (Math.abs(e.clientX - drag.x0) > 6) drag.far = 1 } else if (e.pointerType === 'mouse') { held = e.target === canvas && on(e); canvas.classList.toggle('on-disc', held) }
     kick()
   }, { passive: true })
   canvas.addEventListener('pointerdown', (e) => { if (on(e)) { e.preventDefault(); drag = { x: e.clientX, x0: e.clientX, far: 0 }; v = 0; canvas.setPointerCapture(e.pointerId) } })
@@ -180,8 +188,7 @@ export async function start(canvas, { lines, onDisc }) {
       }
       if (me !== asked) return
       if (to === now_) { next = null; return }
-      if (!next) goal = Math.round(goal / 6.2832) * 6.2832 + 6.2832
-      next = to; idle = 0; kick()
+      next = to; kick()
     },
   }
 }

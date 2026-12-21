@@ -3,35 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#000000" />
+    <meta name="theme-color" content="#f4f4f6" />
     <title>Felipe</title>
     <link rel="preload" href="/fonts/NeueHaasDisplayMedium.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/NeueHaasDisplayBlack.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/NeueHaasDisplayBold.woff2" as="font" type="font/woff2" crossorigin />
     <style>
-      :root { --bg: #000; background: var(--bg); color-scheme: dark; }
-      :root[data-theme="light"] { --bg: #f5f2ed; color-scheme: light; }
-      /* conteúdo em texto para bots (scripts/seo-build.mjs); o React troca ao montar */
+      html { background: #d6d6da; }
+      /* conteúdo em texto para bots (scripts/seo-build.mjs); o site troca ao montar */
       .seo-static { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     </style>
-    <script>
-      (() => {
-        const system = matchMedia('(prefers-color-scheme: light)')
-        const applyTheme = () => {
-          const query = new URLSearchParams(location.search).get('theme')
-          let saved
-          try { saved = localStorage.getItem('theme') } catch {}
-          const theme = [query, saved].find(value => value === 'light' || value === 'dark')
-            ?? (system.matches ? 'light' : 'dark')
-          document.documentElement.dataset.theme = theme
-          document.querySelector('meta[name="theme-color"]').content = theme === 'light' ? '#f5f2ed' : '#000000'
-        }
-        applyTheme()
-        addEventListener('popstate', applyTheme)
-      })()
-    </script>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="/src/main.jsx"></script>
+    <script type="module" src="/src/novo/main.js"></script>
   </body>
 </html>

@@ -32,16 +32,6 @@ const EXPERIENCE = {
 // ---------- Coding (inclui os projetos de ML & AI) ----------
 const CODING = [
   {
-    head: 'Harness',
-    meta: 'An agent harness for sales and site maintenance. One door, voice first.',
-    text: [
-      'Open the chat or send audio: an always-on triage decides the agent, the model and the workflow, then runs it. Prospecting and campaigns run on OpenBot, Claude running headless on a VPS. Once a campaign is approved, the routine sends it and reports back.',
-      'Audio is transcribed on the VPS itself with Whisper small (transformers.js + ONNX Runtime), no extra provider. The model loads on the first audio and is released after ten idle minutes, because the VPS has little free memory.',
-    ],
-    tags: ['Claude', 'TypeScript', 'Whisper', 'transformers.js', 'ONNX Runtime'],
-    links: [['GitHub', 'https://github.com/madebyfelipe/Harness_by_Felipe']],
-  },
-  {
     head: 'Health Score',
     meta: 'Client health dashboard: ROI, CTR, relationship and meeting transcripts from Google.',
     text: [

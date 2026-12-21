@@ -1,7 +1,6 @@
 import { fileURLToPath } from 'node:url'
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
 
 // Índice leve dos projetos: a home e o menu não precisam das galerias e dos textos longos (75 kB).
 // Sai de src/design.json e src/design.pt.json, que seguem sendo a única fonte.
@@ -24,6 +23,4 @@ const designIndex = () => {
   }
 }
 
-// A rádio manda CORS aberto: o player usa o cliente oficial direto em https://radio.madebyfelipe.agency
-// (sem proxy /radio).
-export default defineConfig({ plugins: [react(), designIndex()], server: { host: '127.0.0.1' }, build: { rollupOptions: { input: ['index.html', 'novo.html'] } } }) // novo.html: estudo da estética nova
+export default defineConfig({ plugins: [designIndex()], server: { host: '127.0.0.1' } })

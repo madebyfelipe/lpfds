@@ -6,6 +6,6 @@ Site: madebyfelipe.com.br. Fontes: `about.md`, `experience.md`, `src/design.json
 - **Objetivo:** ver o trabalho, baixar o currículo ou escrever para o Felipe, em poucos segundos.
 - **Posicionamento:** diretor criativo e diretor de arte com foco em soluções web, no Brasil.
 - **Registro:** a peça é o portfólio, então a marca aparece forte; o trabalho aparece primeiro.
-- **Identidade:** ASCII como matéria, preto, vermelho de acento, Neue Haas Grotesk. Mono só para dado (número, data, stack).
+- **Identidade:** A Criação de Adão com o CD do Felipe, anúncio de PlayStation dos anos 2000: plástico translúcido, cromo, duas cores por projeto, grão. Só Neue Haas Grotesk.
 - **Voz:** direta, frases curtas, caixa normal. Caixa alta só no nome e no título dos cases.
-- **Regras:** nenhum número, depoimento ou resultado sem fonte. EN e PT sempre juntos. Movimento reduzido, teclado e tema claro funcionam em todas as telas.
+- **Regras:** nenhum número, depoimento ou resultado sem fonte. EN e PT sempre juntos. Movimento reduzido, e teclado funcionam em todas as telas.

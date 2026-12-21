@@ -11,7 +11,7 @@ export const WORK = [
     stack: 'Next.js, React, TypeScript, Postgres, Ably', link: 'https://github.com/madebyfelipe/blackberry-dashboard',
   },
   {
-    id: 'sdr-de-ia', name: 'SDR de IA', en: 'AI SDR', capa: 'oli', kind: S('Oliveira & Co', 'Oliveira & Co'),
+    id: 'sdr-de-ia', name: 'SDR de IA', en: 'AI SDR', kase: 'sdr-de-ia', capa: 'oli', kind: S('Oliveira & Co', 'Oliveira & Co'),
     line: S('Nenhum lead espera cinco minutos.', 'No lead waits five minutes.'),
     text: S('O produto da Oliveira & Co que responde todo lead em segundos, qualifica a conversa e entrega o contato pronto para o CRM. A página precisava vender um software que o visitante ainda não conhece, então ela mostra o produto funcionando antes de falar de plano.', 'Oliveira & Co’s product answers every lead within seconds, qualifies the conversation and hands the contact over ready for the CRM. The page had to sell software visitors have never seen, so it shows the product working before talking about plans.'),
     chat: S('A conversa que a própria página demonstra', 'The conversation the page itself demonstrates'),
