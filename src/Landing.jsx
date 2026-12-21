@@ -45,7 +45,7 @@ export default function Landing({ open, route, light, onGo, onCase, onSection, o
   const toWork = () => work.current.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
   return (
     <div ref={root} className={`landing${open ? '' : ' landing--away'}`} inert={!open} tabIndex={-1}>
-      <Hero active={open} light={light} onOpen={onCase} onWork={toWork} resume={resume} />
+      <Hero active={open} light={light} onWork={toWork} resume={resume} />
       <Work innerRef={work} light={light} onCase={onCase} />
       <Index light={light} onCase={onCase} />
       <Systems open={open} light={light} onGo={onGo} />
@@ -273,7 +273,7 @@ function Orbit({ root, open, route, light, onGo, onIntent, onOrbit }) {
     <section ref={ref} className="orbit" aria-labelledby="orbit-title" onClickCapture={align}>
       <div className="orbit__head">
         <h2 id="orbit-title" className="display">{t('Also in orbit')}</h2>
-        <p>{t('Albums on repeat, a ranking of every Monster I tried and my own live radio.')}</p>
+        <p>{t('Every section of this site is a planet. One of them is my own live radio.')}</p>
       </div>
       {mounted && <Suspense fallback={null}>
         <Planets open={!open} idle={!inView} route={route} onGo={onGo} onIntent={onIntent} light={light} />

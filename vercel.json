@@ -4,6 +4,8 @@
   "outputDirectory": "dist",
   "installCommand": "npm install --no-audit --no-fund",
   "redirects": [
+    { "source": "/albums", "destination": "/", "permanent": false },
+    { "source": "/energy-drinks", "destination": "/", "permanent": false },
     {
       "source": "/en/portfolio",
       "destination": "/design?lang=en",

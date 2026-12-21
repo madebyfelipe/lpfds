@@ -16,7 +16,7 @@ export function bodies(n) {
   ].sort((a, b) => a[1] - b[1]) // na ordem do menu, dando a volta
   return slots.map(([ring, phase], i) => [SIZES[i % 10], ring, SPINS[i % 10], phase])
 }
-export const COUNT = 8 // corpos na home hoje (seções com conteúdo + About e Contact)
+export const COUNT = 6 // corpos na home hoje (seções com conteúdo + About e Contact)
 export const OMEGA = 0.07 // rad/s do sistema inteiro
 export const LABEL_H = 22
 
@@ -53,8 +53,6 @@ export const STACK_PLANETS = [
   [0.98, 0.30, 0.2, 5, -0.22], // Experience
   [0.94, 0.36, 1.1, 4,  0.26], // Coding
   [1.00, 0.26, 2.0, 6, -0.15], // Design
-  [0.95, 0.32, 2.9, 5,  0.20], // Albums
-  [0.94, 0.35, 4.7, 6,  0.18], // Energy Drinks
   [0.97, 0.33, 5.1, 3, -0.24], // Radio
 ]
 

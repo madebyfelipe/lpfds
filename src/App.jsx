@@ -34,6 +34,8 @@ const prefetchSection = (id) => {
 const EXTRA = [{ id: 'about', label: 'About' }, { id: 'contact', label: 'Contact' }]
 const PAGES = EXTRA.map((page) => page.id)
 const MOBILE_NAV = '(aspect-ratio <= 1), (max-width: 1000px), (max-height: 500px) and (pointer: coarse)'
+// celular e telas baixas: página rola inteira, volta no cabeçalho, player só quando toca
+const COMPACT = '(aspect-ratio <= 1), (max-width: 760px), (max-height: 500px) and (pointer: coarse)'
 const pathRoute = () => {
   const p = location.pathname.replace(/^\/|\/$/g, '')
   if (!p) return ''
@@ -69,6 +71,7 @@ export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [radioSeen, setRadioSeen] = useState(() => pathRoute() === 'radio')
   const portrait = useMediaQuery('(aspect-ratio <= 1)')
+  const compact = useMediaQuery(COMPACT)
   const mobileNav = useMediaQuery(MOBILE_NAV)
   const showMenu = mobileNav && menuOpen
   const light = theme === 'light'
@@ -110,8 +113,15 @@ export default function App() {
   const go = useCallback((r, push = true) => {
     setRoute(r)
     setMenuOpen(false)
-    if (push && pathRoute() !== r) history.pushState(null, '', `/${r}${location.search}`)
+    if (push && pathRoute() !== r) history.pushState({ from: pathRoute(), search: location.search }, '', `/${r}${location.search}`)
   }, [])
+  // Voltar: se a tela anterior já é o destino, usa o histórico (senão o voltar do aparelho reabriria a seção)
+  const leave = useCallback((to) => {
+    const s = history.state
+    if (s?.from !== to || s.search !== location.search) return go(to)
+    go(to, false)
+    history.back()
+  }, [go])
   // abre um case com a capa voando da home até a página (View Transitions; sem suporte, troca direta)
   const openCase = useCallback(async (it, el) => {
     const r = `design/${it.project.slug}`
@@ -125,10 +135,10 @@ export default function App() {
   // volta para onde o case foi aberto; na home, a capa refaz o caminho até o lugar dela
   const closeCase = useCallback((slug) => {
     const to = origin.current === '' ? '' : 'design'
-    if (to || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return go(to)
+    if (to || !document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return leave(to)
     let el
     const vt = document.startViewTransition(() => {
-      flushSync(() => go(to))
+      flushSync(() => leave(to))
       el = document.querySelector(`[data-case="${slug}"] .ascii-image`)
       const box = el?.getBoundingClientRect()
       if (!box || box.bottom < 0 || box.top > innerHeight) el = null
@@ -136,7 +146,7 @@ export default function App() {
     })
     vt.ready.catch(() => {})
     vt.finished.finally(() => { if (el) el.style.viewTransitionName = '' })
-  }, [go])
+  }, [leave])
   useEffect(() => {
     const f = () => {
       setRoute(pathRoute())
@@ -152,11 +162,11 @@ export default function App() {
       if (e.key !== 'Escape' || e.defaultPrevented || document.querySelector('dialog[open]') || e.target.closest?.('input, textarea')) return
       if (showMenu) { e.preventDefault(); closeMenu() }
       else if (route.startsWith('design/')) closeCase(route.slice(7))
-      else if (route) go('')
+      else if (route) leave('')
     }
     addEventListener('keydown', f)
     return () => removeEventListener('keydown', f)
-  }, [route, go, closeCase, showMenu, closeMenu])
+  }, [route, leave, closeCase, showMenu, closeMenu])
   useEffect(() => {
     if (!mobileNav) setMenuOpen(false)
   }, [mobileNav])
@@ -245,11 +255,13 @@ export default function App() {
   return (
     <LanguageContext.Provider value={{ lang, t, changeLanguage }}><div
       ref={homeRef}
-      className={`home${white ? ' home--white' : ''}${project ? ' home--project' : ''}${mobileNav ? ' home--mobile-nav' : ''}${onHome ? ' home--landing' : ''}${route === 'contact' ? ' home--contact' : ''}${notFound ? ' home--not-found' : ''}`}
+      className={`home${white ? ' home--white' : ''}${project ? ' home--project' : ''}${mobileNav ? ' home--mobile-nav' : ''}${compact ? ' home--compact' : ''}${onHome ? ' home--landing' : ''}${route === 'contact' ? ' home--contact' : ''}${notFound ? ' home--not-found' : ''}`}
     >
       <main ref={contentRef} className="site-content" tabIndex={-1} inert={intro}>
         <header ref={headerRef} className="menu-line tag-bar" data-menu-open={showMenu || undefined}>
-          <Tag href="/" label={NAME} className="tag-bar__home" onClick={() => go('')} />
+          {mobileNav && route
+            ? <button type="button" className="header-back" onClick={() => (project ? closeCase(project.project.slug) : leave(''))}><span aria-hidden="true">←</span> {t('Go back')}</button>
+            : <Tag href="/" label={NAME} className="tag-bar__home" onClick={() => go('')} />}
           <nav ref={menuRef} className="menu-line__text" aria-label={t('Main')}>
             {[...NAV_WORK, ...EXTRA].map((s) => <Tag key={s.id} href={`/${s.id}`} label={t(s.label)} current={currentSection === s.id}
               {...sectionIntent(s)} onClick={() => go(route === s.id ? '' : s.id)} />)}
@@ -277,7 +289,7 @@ export default function App() {
         {showMenu && <div className="section-menu-shade" aria-hidden="true" />}
         <nav id="section-menu" ref={panelRef} className="section-menu" hidden={!showMenu} aria-label={t('Main menu')}>
           <ul>
-            {[...NAV_WORK, ...EXTRA].map((s, i) => <li key={s.id} style={{ '--order': i }}>
+            {[{ id: '', label: 'Home' }, ...NAV_WORK, ...EXTRA].map((s, i) => <li key={s.id} style={{ '--order': i }}>
               <a href={`/${s.id}${location.search}`} aria-current={currentSection === s.id ? 'page' : undefined}
                 {...sectionIntent(s)}
                 onClick={(e) => {
@@ -289,7 +301,7 @@ export default function App() {
             </li>)}
           </ul>
           <ul className="section-menu__pages">
-            {NAV_LIFE.map((p, i) => <li key={p.id} style={{ '--order': 5 + i }}>
+            {NAV_LIFE.map((p, i) => <li key={p.id} style={{ '--order': 6 + i }}>
               <a href={`/${p.id}${location.search}`} aria-current={route === p.id ? 'page' : undefined}
                 onClick={(e) => {
                   if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
@@ -306,7 +318,7 @@ export default function App() {
             onIntent={prefetchSection} onIntro={playIntro} onOrbit={setOrbit} />}
           {visited && <Suspense fallback={null}>
             <Sections section={section} route={route} white={white} project={project} designView={designView} media={media} item={item}
-              light={light} portrait={portrait} radioSeen={radioSeen} go={go} select={select} openProject={openProject}
+              light={light} portrait={portrait} compact={compact} radioSeen={radioSeen} leave={leave} select={select} openProject={openProject}
               LogPage={LogPage} DesignView={DesignView} RadioPage={RadioPage} />
           </Suspense>}
           {project && <div className="white-page white-page--open white-page--project">
