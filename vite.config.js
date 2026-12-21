@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url'
 import { readFileSync } from 'node:fs'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
@@ -13,6 +14,7 @@ const designIndex = () => {
     resolveId: (id) => (id === ID ? `\0${ID}` : undefined),
     load(id) {
       if (id !== `\0${ID}`) return
+      for (const name of ['design.json', 'design.pt.json']) this.addWatchFile(fileURLToPath(file(name))) // projeto novo aparece sem reiniciar o servidor
       const en = read('design.json').map(({ slug, client, category, tagline, execution, url, image, w, h, gallery }) => ({
         slug, client, category, tagline, execution, url, image, w, h, first: { src: gallery[0].src, w: gallery[0].w },
       }))

@@ -8,7 +8,7 @@ import { useLanguage } from './language.jsx'
 import './DesignView.css'
 
 // Design view (/design-view): same panel as the Design section, but the model on the left is an
-// ASCII world drawn by the home planets renderer, one relief per project (14 projects, 14 models).
+// ASCII world drawn by the home planets renderer, 14 reliefs, repeated in order when there are more projects.
 const MODELS = ['jovian', 'rocky', 'basalt', 'storm', 'ice', 'continents', 'clouds', 'lunar', 'rings', 'grid', 'spiral', 'dunes', 'cells', 'stripes']
 const styleOf = (i) => ({ model: MODELS[i % MODELS.length], tilt: (((i * 5) % 9) - 4) * 0.07 })
 const EXIT = 360, ENTER = 560 // ms: the old world dissolves into dust, the new one condenses from it

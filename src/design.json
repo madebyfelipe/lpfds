@@ -426,6 +426,312 @@
   }
  },
  {
+  "slug": "monte",
+  "client": "Montê",
+  "category": "Content",
+  "tagline": "Social media direction for a bar in Belo Horizonte: weekly line-ups, party posters and campaigns.",
+  "statement": "Every night gets its own poster.",
+  "scope": [
+   "Art direction",
+   "Social media",
+   "Event posters",
+   "Campaigns"
+  ],
+  "execution": "Designed the weekly line-up stories, the event posters and the in-house campaigns, in feed and story formats.",
+  "about": "Montê is a bar in Belo Horizonte with a different line-up every week: DJs, samba, forró and Latin nights. Each artist needed a piece of their own, on a weekly deadline, and the whole set still had to read as the same house.\n\nThe answer was a system. The name runs large, in condensed type, with the date locked to it as a solid block. The photo sets the mood and the colour follows it, from acid green to pink. Header and sponsor bar stay fixed. Outside the line-up, the campaigns get looser: tape and plastic for the private parties, a repeated wordmark for the samba rehearsals, a masked close-up for Halloween.",
+  "presentationText": "Line-ups, posters and campaigns from August to October 2026.",
+  "url": null,
+  "gallery": [
+   {
+    "src": "/assets/design/monte/01.jpg",
+    "w": 1800,
+    "h": 519
+   },
+   {
+    "src": "/assets/design/monte/02.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/monte/03.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/monte/04.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/05.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/06.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/07.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/08.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/09.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/10.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/11.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/12.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/13.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/14.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/15.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/16.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/17.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/18.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/19.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/monte/20.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/monte/21.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/monte/22.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/monte/23.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/monte/24.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/monte/25.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/monte/26.jpg",
+    "w": 1080,
+    "h": 1350
+   }
+  ],
+  "image": "/assets/design/monte/cover.jpg",
+  "w": 1400,
+  "h": 404,
+  "displayName": "MONTÊ",
+  "aboutImage": "/assets/design/monte/22.jpg",
+  "hero": "/assets/design/monte/01.jpg",
+  "presentation": {
+   "layout": "grid-4",
+   "images": [
+    "/assets/design/monte/02.jpg",
+    "/assets/design/monte/03.jpg",
+    "/assets/design/monte/04.jpg",
+    "/assets/design/monte/05.jpg",
+    "/assets/design/monte/06.jpg",
+    "/assets/design/monte/07.jpg",
+    "/assets/design/monte/08.jpg",
+    "/assets/design/monte/09.jpg",
+    "/assets/design/monte/10.jpg",
+    "/assets/design/monte/11.jpg",
+    "/assets/design/monte/12.jpg",
+    "/assets/design/monte/13.jpg",
+    "/assets/design/monte/14.jpg",
+    "/assets/design/monte/15.jpg",
+    "/assets/design/monte/16.jpg",
+    "/assets/design/monte/17.jpg",
+    "/assets/design/monte/18.jpg",
+    "/assets/design/monte/19.jpg",
+    "/assets/design/monte/20.jpg",
+    "/assets/design/monte/21.jpg",
+    "/assets/design/monte/22.jpg",
+    "/assets/design/monte/23.jpg",
+    "/assets/design/monte/24.jpg",
+    "/assets/design/monte/25.jpg",
+    "/assets/design/monte/26.jpg"
+   ]
+  }
+ },
+ {
+  "slug": "lotus",
+  "client": "Lotus",
+  "category": "Brand",
+  "tagline": "Visual identity for an AI automation agency: symbol, wordmark, app icon and sales deck.",
+  "statement": "One letter carries the brand.",
+  "scope": [
+   "Visual identity",
+   "Logo design",
+   "App icon",
+   "Sales deck",
+   "Ads"
+  ],
+  "execution": "Drew the symbol and the wordmark, then took them to the app icon, the favicon, the sales deck and the first ads.",
+  "about": "Lotus sells AI agents and process automation to companies. The identity starts from the O in the name: four curved blades, drawn on concentric circles, turning around an empty centre. It reads as a flower and as a cycle, and it works alone.\n\nThat is why the symbol goes straight to the app icon and the browser tab, where the full name does not fit. Bright green over near-black holds the set together, from the wordmark to the sales deck, where the symbol comes back enlarged as a background shape.",
+  "presentationText": "From the construction of the symbol to the sales deck.",
+  "url": null,
+  "gallery": [
+   {
+    "src": "/assets/design/lotus/01.jpg",
+    "w": 1800,
+    "h": 1012
+   },
+   {
+    "src": "/assets/design/lotus/02.jpg",
+    "w": 1400,
+    "h": 787
+   },
+   {
+    "src": "/assets/design/lotus/03.jpg",
+    "w": 1400,
+    "h": 787
+   },
+   {
+    "src": "/assets/design/lotus/04.jpg",
+    "w": 1080,
+    "h": 1080
+   },
+   {
+    "src": "/assets/design/lotus/05.jpg",
+    "w": 1400,
+    "h": 787
+   },
+   {
+    "src": "/assets/design/lotus/06.jpg",
+    "w": 1400,
+    "h": 787
+   },
+   {
+    "src": "/assets/design/lotus/07.jpg",
+    "w": 1400,
+    "h": 787
+   },
+   {
+    "src": "/assets/design/lotus/08.jpg",
+    "w": 1400,
+    "h": 787
+   },
+   {
+    "src": "/assets/design/lotus/09.jpg",
+    "w": 1080,
+    "h": 1080
+   },
+   {
+    "src": "/assets/design/lotus/10.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/lotus/11.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/lotus/12.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/lotus/13.jpg",
+    "w": 1400,
+    "h": 788
+   },
+   {
+    "src": "/assets/design/lotus/14.jpg",
+    "w": 1400,
+    "h": 787
+   },
+   {
+    "src": "/assets/design/lotus/15.jpg",
+    "w": 1400,
+    "h": 787
+   },
+   {
+    "src": "/assets/design/lotus/16.jpg",
+    "w": 1400,
+    "h": 787
+   }
+  ],
+  "image": "/assets/design/lotus/cover.jpg",
+  "w": 1400,
+  "h": 787,
+  "displayName": "LOTUS",
+  "aboutImage": "/assets/design/lotus/04.jpg",
+  "hero": "/assets/design/lotus/01.jpg",
+  "presentation": {
+   "layout": "grid-1",
+   "images": [
+    "/assets/design/lotus/02.jpg",
+    "/assets/design/lotus/03.jpg",
+    "/assets/design/lotus/05.jpg",
+    "/assets/design/lotus/06.jpg",
+    "/assets/design/lotus/07.jpg",
+    "/assets/design/lotus/08.jpg",
+    "/assets/design/lotus/13.jpg",
+    "/assets/design/lotus/14.jpg",
+    "/assets/design/lotus/15.jpg",
+    "/assets/design/lotus/16.jpg"
+   ]
+  }
+ },
+ {
   "slug": "rei-das-barras",
   "client": "Rei das Barras",
   "category": "Brand",
@@ -810,6 +1116,155 @@
   }
  },
  {
+  "slug": "dog-cole",
+  "client": "Dog Colé",
+  "category": "Content",
+  "tagline": "Story highlights and monthly posts for a creamy dog treat, by Laricas Pet.",
+  "statement": "Three flavours, three colours.",
+  "scope": [
+   "Art direction",
+   "Social media",
+   "Story highlights",
+   "Product compositions"
+  ],
+  "execution": "Designed the Instagram story highlights for Dog Colé and the monthly posts for Laricas Pet, from January to April 2026.",
+  "about": "Dog Colé is a creamy treat in a sachet, in three flavours: beef, banana and chicken. The packaging was already loud, so the highlights turn the volume up with it. Each flavour takes a flat colour and has its ingredient flying around the pack.\n\nOn the Laricas Pet feed the tone is everyday life with a dog. Orange and green ribbons cross the photos and tie one post to the next, and the lettering sits on slanted labels.",
+  "presentationText": "Story highlights and feed posts, from January to April 2026.",
+  "url": null,
+  "gallery": [
+   {
+    "src": "/assets/design/dog-cole/01.jpg",
+    "w": 1800,
+    "h": 1002
+   },
+   {
+    "src": "/assets/design/dog-cole/02.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/dog-cole/03.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/dog-cole/04.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/dog-cole/05.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/dog-cole/06.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/dog-cole/07.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/dog-cole/08.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/dog-cole/09.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/dog-cole/10.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/dog-cole/11.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/dog-cole/12.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/dog-cole/13.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/dog-cole/14.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/dog-cole/15.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/dog-cole/16.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/dog-cole/17.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/dog-cole/18.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/dog-cole/19.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/dog-cole/20.jpg",
+    "w": 1080,
+    "h": 1350
+   }
+  ],
+  "image": "/assets/design/dog-cole/cover.jpg",
+  "w": 1400,
+  "h": 779,
+  "displayName": "DOG COLÉ",
+  "aboutImage": "/assets/design/dog-cole/06.jpg",
+  "hero": "/assets/design/dog-cole/01.jpg",
+  "presentation": {
+   "layout": "grid-4",
+   "images": [
+    "/assets/design/dog-cole/02.jpg",
+    "/assets/design/dog-cole/03.jpg",
+    "/assets/design/dog-cole/04.jpg",
+    "/assets/design/dog-cole/05.jpg",
+    "/assets/design/dog-cole/06.jpg",
+    "/assets/design/dog-cole/07.jpg",
+    "/assets/design/dog-cole/08.jpg",
+    "/assets/design/dog-cole/09.jpg",
+    "/assets/design/dog-cole/10.jpg",
+    "/assets/design/dog-cole/11.jpg",
+    "/assets/design/dog-cole/12.jpg",
+    "/assets/design/dog-cole/13.jpg",
+    "/assets/design/dog-cole/14.jpg",
+    "/assets/design/dog-cole/15.jpg",
+    "/assets/design/dog-cole/16.jpg",
+    "/assets/design/dog-cole/17.jpg",
+    "/assets/design/dog-cole/18.jpg",
+    "/assets/design/dog-cole/19.jpg",
+    "/assets/design/dog-cole/20.jpg"
+   ]
+  }
+ },
+ {
   "slug": "doce-afeto",
   "client": "Doce & Afeto",
   "category": "Brand",
@@ -1024,6 +1479,167 @@
    "src": "/assets/design/liz-helena/board.webp",
    "w": 1200,
    "h": 7857
+  }
+ },
+ {
+  "slug": "wisqueria",
+  "client": "Wisqueria",
+  "category": "Content",
+  "tagline": "Offers, Black Friday and ads for a store of whisky, wine and spirits.",
+  "statement": "The bottle is the headline.",
+  "scope": [
+   "Art direction",
+   "Paid media",
+   "Social media",
+   "Black Friday campaign"
+  ],
+  "execution": "Designed the weekly offers, the Black Friday campaign and the ads for each stage of the funnel, in feed and story.",
+  "about": "Wisqueria sells whisky, wine and spirits, retail and wholesale. The weekly offers change all the time, so they run on one component: a card per product, with the bottle breaking out of the frame, the name on one side and the price always in the same place.\n\nThe ads follow the funnel. At the top, heavy type and a provocation. In the middle, a single bottle and a reason to choose. At the bottom, the call for a quote. For Black Friday, warning tape crosses the whole set and repeats the one rule that mattered: pick-up at the store only.",
+  "presentationText": "Offers, Black Friday and ads from September to November 2026.",
+  "url": null,
+  "gallery": [
+   {
+    "src": "/assets/design/wisqueria/01.jpg",
+    "w": 1800,
+    "h": 750
+   },
+   {
+    "src": "/assets/design/wisqueria/02.jpg",
+    "w": 1122,
+    "h": 1402
+   },
+   {
+    "src": "/assets/design/wisqueria/03.jpg",
+    "w": 941,
+    "h": 1672
+   },
+   {
+    "src": "/assets/design/wisqueria/04.jpg",
+    "w": 1122,
+    "h": 1402
+   },
+   {
+    "src": "/assets/design/wisqueria/05.jpg",
+    "w": 941,
+    "h": 1671
+   },
+   {
+    "src": "/assets/design/wisqueria/06.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/07.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/08.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/09.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/10.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/11.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/12.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/13.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/14.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/15.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/16.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/17.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/18.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/19.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/20.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/21.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/wisqueria/22.jpg",
+    "w": 1080,
+    "h": 1350
+   }
+  ],
+  "image": "/assets/design/wisqueria/cover.jpg",
+  "w": 1400,
+  "h": 583,
+  "displayName": "WISQUERIA",
+  "aboutImage": "/assets/design/wisqueria/13.jpg",
+  "hero": "/assets/design/wisqueria/01.jpg",
+  "presentation": {
+   "layout": "grid-4",
+   "images": [
+    "/assets/design/wisqueria/02.jpg",
+    "/assets/design/wisqueria/03.jpg",
+    "/assets/design/wisqueria/04.jpg",
+    "/assets/design/wisqueria/05.jpg",
+    "/assets/design/wisqueria/06.jpg",
+    "/assets/design/wisqueria/07.jpg",
+    "/assets/design/wisqueria/08.jpg",
+    "/assets/design/wisqueria/09.jpg",
+    "/assets/design/wisqueria/10.jpg",
+    "/assets/design/wisqueria/11.jpg",
+    "/assets/design/wisqueria/12.jpg",
+    "/assets/design/wisqueria/13.jpg",
+    "/assets/design/wisqueria/14.jpg",
+    "/assets/design/wisqueria/15.jpg",
+    "/assets/design/wisqueria/16.jpg",
+    "/assets/design/wisqueria/17.jpg",
+    "/assets/design/wisqueria/18.jpg",
+    "/assets/design/wisqueria/19.jpg",
+    "/assets/design/wisqueria/20.jpg",
+    "/assets/design/wisqueria/21.jpg",
+    "/assets/design/wisqueria/22.jpg"
+   ]
   }
  },
  {
@@ -1336,6 +1952,89 @@
     "/assets/design/fila-zero/31.jpg",
     "/assets/design/fila-zero/32.jpg",
     "/assets/design/fila-zero/33.jpg"
+   ]
+  }
+ },
+ {
+  "slug": "vikings-school",
+  "client": "Viking's School",
+  "category": "Brand",
+  "tagline": "Visual direction for an English school: palette, collage elements and post templates.",
+  "statement": "English, with teeth.",
+  "scope": [
+   "Visual direction",
+   "Colour palette",
+   "Graphic elements",
+   "Post templates"
+  ],
+  "execution": "Set the palette, the type pairing and the graphic elements, and applied them to a first set of posts and a story.",
+  "about": "Viking's School teaches English to people who want to use it at work and abroad. The visual direction takes the name at its word: fanged mouths and a megaphone, cut out in halftone, shouting over red and orange.\n\nThe rest of the kit is short and easy to repeat. Four colours, spiky star shapes, a grid texture and a heavy serif paired with a light sans, so the important word always hits first. Photo posts use the same pieces in smaller doses.",
+  "presentationText": "Palette, elements and the first pieces.",
+  "url": null,
+  "gallery": [
+   {
+    "src": "/assets/design/vikings-school/01.jpg",
+    "w": 1800,
+    "h": 750
+   },
+   {
+    "src": "/assets/design/vikings-school/02.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/vikings-school/03.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/vikings-school/04.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/vikings-school/05.jpg",
+    "w": 1080,
+    "h": 1920
+   },
+   {
+    "src": "/assets/design/vikings-school/06.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/vikings-school/07.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/vikings-school/08.jpg",
+    "w": 1080,
+    "h": 1350
+   },
+   {
+    "src": "/assets/design/vikings-school/09.jpg",
+    "w": 1080,
+    "h": 1608
+   }
+  ],
+  "image": "/assets/design/vikings-school/cover.jpg",
+  "w": 1400,
+  "h": 583,
+  "displayName": "VIKING'S\nSCHOOL",
+  "aboutImage": "/assets/design/vikings-school/02.jpg",
+  "hero": "/assets/design/vikings-school/01.jpg",
+  "presentation": {
+   "layout": "grid-4",
+   "images": [
+    "/assets/design/vikings-school/02.jpg",
+    "/assets/design/vikings-school/03.jpg",
+    "/assets/design/vikings-school/04.jpg",
+    "/assets/design/vikings-school/05.jpg",
+    "/assets/design/vikings-school/06.jpg",
+    "/assets/design/vikings-school/07.jpg",
+    "/assets/design/vikings-school/08.jpg",
+    "/assets/design/vikings-school/09.jpg"
    ]
   }
  },

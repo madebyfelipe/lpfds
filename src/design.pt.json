@@ -144,6 +144,37 @@
       ]
     }
   },
+  "monte": {
+    "category": "Conteúdo",
+    "tagline": "Direção de social media para um bar em Belo Horizonte: agenda da semana, cartazes de festa e campanhas.",
+    "statement": "Cada noite ganha o seu cartaz.",
+    "scope": [
+      "Direção de arte",
+      "Social media",
+      "Cartazes de evento",
+      "Campanhas"
+    ],
+    "execution": "Criação dos stories da agenda semanal, dos cartazes de evento e das campanhas da casa, em feed e story.",
+    "about": "O Montê é um bar em Belo Horizonte com programação diferente toda semana: DJs, samba, forró e noites latinas. Cada artista precisava de uma peça própria, em prazo semanal, e o conjunto ainda tinha que parecer da mesma casa.\n\nA resposta foi um sistema. O nome entra grande, em letra condensada, com a data presa a ele num bloco de cor. A foto dá o clima e a cor acompanha, do verde ácido ao rosa. Cabeçalho e barra de patrocinadores ficam fixos. Fora da agenda, as campanhas se soltam: fita e plástico nas confras, o nome repetido nos ensaios de samba, um close de máscara no Halloween.",
+    "presentationText": "Agenda, cartazes e campanhas de agosto a outubro de 2026.",
+    "displayName": "MONTÊ"
+  },
+  "lotus": {
+    "category": "Marca",
+    "tagline": "Identidade visual para uma agência de automação com IA: símbolo, logotipo, ícone de app e proposta comercial.",
+    "statement": "Uma letra carrega a marca.",
+    "scope": [
+      "Identidade visual",
+      "Logotipo",
+      "Ícone de app",
+      "Proposta comercial",
+      "Criativos"
+    ],
+    "execution": "Desenho do símbolo e do logotipo, com aplicação no ícone de app, no favicon, na proposta comercial e nos primeiros anúncios.",
+    "about": "A Lotus vende agentes de IA e automação de processos para empresas. A identidade parte do O do nome: quatro lâminas curvas, construídas sobre círculos concêntricos, girando em torno de um centro vazio. Lê como flor e como ciclo, e funciona sozinha.\n\nPor isso o símbolo vai direto para o ícone de app e a aba do navegador, onde o nome inteiro não cabe. Verde vivo sobre quase preto amarra o conjunto, do logotipo à proposta comercial, em que o símbolo volta ampliado como forma de fundo.",
+    "presentationText": "Da construção do símbolo à proposta comercial.",
+    "displayName": "LOTUS"
+  },
   "rei-das-barras": {
     "category": "Marca",
     "tagline": "Sistema visual e aplicações de marca para uma empresa de soluções em acessibilidade.",
@@ -198,6 +229,21 @@
       ]
     }
   },
+  "dog-cole": {
+    "category": "Conteúdo",
+    "tagline": "Destaques e posts mensais para um petisco cremoso de cachorro, da Laricas Pet.",
+    "statement": "Três sabores, três cores.",
+    "scope": [
+      "Direção de arte",
+      "Social media",
+      "Destaques",
+      "Composições de produto"
+    ],
+    "execution": "Criação dos destaques do Instagram do Dog Colé e dos posts mensais da Laricas Pet, de janeiro a abril de 2026.",
+    "about": "O Dog Colé é um petisco cremoso em sachê, em três sabores: carne, banana e frango. A embalagem já era barulhenta, então os destaques aumentam o volume junto. Cada sabor ganha uma cor chapada e tem o ingrediente voando em volta da embalagem.\n\nNo feed da Laricas Pet o assunto é a rotina com o cachorro. Fitas laranja e verdes atravessam as fotos e ligam um post ao outro, e as frases ficam em etiquetas coloridas.",
+    "presentationText": "Destaques e posts de feed, de janeiro a abril de 2026.",
+    "displayName": "DOG COLÉ"
+  },
   "doce-afeto": {
     "category": "Marca",
     "tagline": "Identidade, universo visual e materiais de apoio para uma doceria dark kitchen de Sorocaba.",
@@ -227,6 +273,21 @@
     "presentationText": "A marca completa — do símbolo às aplicações, como foi entregue ao cliente.",
     "displayName": "LIZ\nHELENA"
   },
+  "wisqueria": {
+    "category": "Conteúdo",
+    "tagline": "Ofertas, Black Friday e anúncios para uma loja de whisky, vinhos e destilados.",
+    "statement": "A garrafa é a manchete.",
+    "scope": [
+      "Direção de arte",
+      "Mídia paga",
+      "Social media",
+      "Campanha de Black Friday"
+    ],
+    "execution": "Criação das ofertas semanais, da campanha de Black Friday e dos anúncios de cada etapa do funil, em feed e story.",
+    "about": "A Wisqueria vende whisky, vinhos e destilados, no atacado e no varejo. As ofertas da semana mudam o tempo todo, então rodam sobre um componente só: um cartão por produto, com a garrafa saindo da moldura, o nome de um lado e o preço sempre no mesmo lugar.\n\nOs anúncios seguem o funil. No topo, letra pesada e uma provocação. No meio, uma garrafa e um motivo para escolher. No fundo, o pedido de orçamento. Na Black Friday, uma fita de isolamento cruza todas as peças e repete a regra que importava: retirada só na loja física.",
+    "presentationText": "Ofertas, Black Friday e anúncios de setembro a novembro de 2026.",
+    "displayName": "WISQUERIA"
+  },
   "know-how-experience": {
     "category": "Conteúdo",
     "tagline": "Direção criativa e produção integral dos materiais de comunicação da 15ª edição.",
@@ -255,6 +316,21 @@
     "about": null,
     "presentationText": "Todos os carrosséis na íntegra, slide a slide, na ordem em que foram entregues.",
     "displayName": "FILA\nZERO"
+  },
+  "vikings-school": {
+    "category": "Marca",
+    "tagline": "Direção visual para uma escola de inglês: paleta, elementos de colagem e modelos de post.",
+    "statement": "Inglês com dentes.",
+    "scope": [
+      "Direção visual",
+      "Paleta de cores",
+      "Elementos gráficos",
+      "Modelos de post"
+    ],
+    "execution": "Definição da paleta, da dupla tipográfica e dos elementos gráficos, aplicados numa primeira leva de posts e um story.",
+    "about": "A Viking's School ensina inglês para quem quer usar o idioma no trabalho e fora do país. A direção visual leva o nome ao pé da letra: bocas com presas e um megafone, recortados em retícula, gritando sobre vermelho e laranja.\n\nO resto do kit é curto e fácil de repetir. Quatro cores, estrelas pontudas, uma textura de grade e uma serifada pesada ao lado de uma sem serifa leve, para a palavra importante bater primeiro. Os posts com foto usam as mesmas peças em dose menor.",
+    "presentationText": "Paleta, elementos e as primeiras peças.",
+    "displayName": "VIKING'S\nSCHOOL"
   },
   "ivoei": {
     "category": "Marca",

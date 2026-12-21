@@ -17,7 +17,7 @@ startVitals()
 const modified = (e) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey
 const bySlug = (slug) => DESIGN.find((d) => d.project.slug === slug)
 // [projeto, largura na grade]; a ordem alterna site e marca, e a grade é editorial: cada linha tem um peso
-const FEATURED = [['estruturart', 'wide'], ['liz-helena', 'left'], ['v4-oliveira', 'right'], ['dazz', 'tall'], ['grupo-carnevali', 'beside'], ['doce-afeto', 'low'], ['prismapay', 'end']].map(([slug, slot]) => ({ item: bySlug(slug), slot }))
+const FEATURED = [['estruturart', 'wide'], ['liz-helena', 'left'], ['v4-oliveira', 'right'], ['dazz', 'tall'], ['grupo-carnevali', 'beside'], ['monte', 'wide'], ['doce-afeto', 'low'], ['dog-cole', 'end'], ['lotus', 'left'], ['prismapay', 'right']].map(([slug, slot]) => ({ item: bySlug(slug), slot }))
 const FEATURED_SIZES = { wide: '(max-width: 760px) 100vw, 94vw' }
 
 // link interno: respeita Ctrl/Cmd+clique e a query (?lang, ?theme)
@@ -85,7 +85,7 @@ function Work({ innerRef, light, onCase }) {
   )
 }
 
-// ---------- índice dos 14 projetos, com a capa seguindo o cursor ----------
+// ---------- índice de todos os projetos, com a capa seguindo o cursor ----------
 function Index({ light, onCase }) {
   const { t, lang } = useLanguage()
   const list = useRef(null), float = useRef(null)
