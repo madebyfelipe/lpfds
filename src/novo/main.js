@@ -11,5 +11,5 @@ const paginas = {
   contact: () => curtas().then((p) => p.contato()),
 }
 const slug = rota.match(/^design\/([\w-]+)$/)?.[1]
-if (slug && designIndex.some((d) => d.slug === slug)) import('./projeto.js').then((p) => p.default(slug))
-else (paginas[rota] ?? (() => curtas().then((p) => p.perdida())))()
+const pagina = slug && designIndex.some((d) => d.slug === slug) ? import('./projeto.js').then((p) => p.default(slug)) : (paginas[rota] ?? (() => curtas().then((p) => p.perdida())))()
+pagina.then(() => import('./som.js')).then((s) => s.som()) // depois da página: o botão entra no menu dela
