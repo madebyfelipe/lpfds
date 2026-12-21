@@ -27,7 +27,7 @@
   --left: max(var(--gutter), env(safe-area-inset-left));
   --right: max(var(--gutter), env(safe-area-inset-right));
   --player-width: 352px;
-  --player-height: 48px;
+  --player-height: 0px; /* sem player desde que a rádio foi arquivada */
   --footer-edge: max(16px, env(safe-area-inset-bottom));
   --footer-height: calc(var(--footer-edge) + var(--player-height));
   --design-frame-size: clamp(240px, 40dvh, 360px);
@@ -365,7 +365,6 @@ button.log-entry__head:hover .log-entry__name { color: var(--ui-accent); }
 @media (aspect-ratio <= 1) {
   :root {
     --player-width: 230px;
-    --player-height: 52px;
     --strip-height: clamp(60px, 7.5dvh, 76px);
     --design-frame-size: clamp(136px, 25dvh, 205px);
   }

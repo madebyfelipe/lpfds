@@ -367,10 +367,6 @@ export function WhitePage({ route, onBack }) {
               </a>
             </li>)}
           </ul>
-          <p className="contact-page__radio">
-            {t('On air now: {name}.', { name: t('Made by Felipe Radio') })}{' '}
-            <button type="button" onClick={() => dispatchEvent(new Event('radio-toggle'))}>{t('Listen live')}</button>
-          </p>
           <button type="button" className="btn" onClick={onBack}>{t('Go back')}</button>
         </div>
       </div>

@@ -6,7 +6,6 @@ import { metrics, place, coreRadius, LABEL_H } from '../src/planets-layout.js'
 // largura dos rótulos: o maior entre EN e PT, em caixa alta, ~0,62 em por caractere
 const LABELS = [
   ['Experience', 'Experiência'], ['Coding', 'Programação'], ['Design', 'Design'],
-  ['Radio', 'Rádio'],
   ['About', 'Sobre'], ['Contact', 'Contato'],
 ]
 const GAP = 6

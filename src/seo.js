@@ -50,10 +50,6 @@ const PAGES = {
     en: [`Design: websites, landing pages and brands — ${NAME}`, `Landing pages, websites, brand identities and content by ${NAME} for ${DESIGN.slice(0, 2).map((d) => d.title).join(', ')}, PrismaPay and more.`],
     pt: [`Design: sites, landing pages e marcas — ${NAME}`, `Landing pages, sites, identidades visuais e conteúdo de ${NAME} para ${DESIGN.slice(0, 2).map((d) => d.title).join(', ')}, PrismaPay e outros.`],
   },
-  radio: {
-    en: [`Made by Felipe Radio — live stream`, 'One live stream, the same for everyone: whoever tunes in hears the same track at the same moment. Like the track that is playing and leave a note on the wall.'],
-    pt: ['Rádio Made by Felipe — ao vivo', 'Transmissão ao vivo, igual para todo mundo: quem sintoniza ouve a mesma faixa no mesmo instante. Curta a faixa e deixe um recado no mural.'],
-  },
 }
 
 const NOINDEX = { games: 'Games & Culture', favorites: 'Favorites', contact: 'Contact', 'design-view': 'Design' }

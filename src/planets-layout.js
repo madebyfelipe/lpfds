@@ -3,7 +3,7 @@
 // velocidades diferentes eles acabam se alinhando e se sobrepondo; a variedade fica no
 // tamanho, no raio da órbita e no giro próprio de cada esfera.
 // Dois anéis: externo com 6 planetas (a cada 60°) e interno com 4 (30°, 90°, 150° e 270°),
-// encaixados nos vãos do externo (o 10º corpo é a Rádio). [tamanho relativo, raio da órbita (0..1), giro próprio, fase]
+// encaixados nos vãos do externo. [tamanho relativo, raio da órbita (0..1), giro próprio, fase]
 // Dois anéis: ~60% dos corpos no externo, igualmente espaçados; os outros no interno, no meio dos vãos do externo.
 // [tamanho relativo, raio da órbita (0..1), giro próprio, fase]
 const SIZES = [0.13, 0.115, 0.12, 0.11, 0.125, 0.115, 0.12, 0.11, 0.115, 0.12]
@@ -16,7 +16,7 @@ export function bodies(n) {
   ].sort((a, b) => a[1] - b[1]) // na ordem do menu, dando a volta
   return slots.map(([ring, phase], i) => [SIZES[i % 10], ring, SPINS[i % 10], phase])
 }
-export const COUNT = 6 // corpos na home hoje (seções com conteúdo + About e Contact)
+export const COUNT = 5 // corpos na home hoje (seções com conteúdo + About e Contact)
 export const OMEGA = 0.07 // rad/s do sistema inteiro
 export const LABEL_H = 22
 
@@ -53,7 +53,6 @@ export const STACK_PLANETS = [
   [0.98, 0.30, 0.2, 5, -0.22], // Experience
   [0.94, 0.36, 1.1, 4,  0.26], // Coding
   [1.00, 0.26, 2.0, 6, -0.15], // Design
-  [0.97, 0.33, 5.1, 3, -0.24], // Radio
 ]
 
 export function stackMetrics(W) {

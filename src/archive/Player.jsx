@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { useLanguage } from './language.jsx'
+import { useLanguage } from '../language.jsx'
 import { clock, radioActions, radioError, readLevels, useRadio, warmRadio } from './radio-client.js'
 
 // Mini player do rodapé: rádio real ao vivo via cliente oficial (src/radio-client.js).

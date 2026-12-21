@@ -50,8 +50,6 @@ export const SECTIONS = [
   { id: 'coding', label: 'Coding', type: 'log' },
   { id: 'design', label: 'Design', type: 'media', chapter: [], items: design },
   { id: 'games', label: 'Games & Culture', type: 'media', chapter: [], items: GAMES },
-  // Rádio ao vivo (servidor do Felipe): página própria em RadioPage.jsx, dados do cliente oficial
-  { id: 'radio', label: 'Radio', type: 'radio' },
   { id: 'favorites', label: 'Favorites', type: 'soon' },
 ]
 

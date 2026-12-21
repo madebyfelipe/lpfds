@@ -35,7 +35,7 @@ const tr = (s) => translate('pt', s)
 const section = (id) => SECTIONS.find((s) => s.id === id)
 const routeOfProject = (p) => `design/${p.slug}`
 const NAV = INDEXABLE.filter((r) => !r.startsWith('design/'))
-const LABEL = { '': 'Home', about: 'About', experience: 'Experience', coding: 'Coding', design: 'Design', albums: 'Albums', 'energy-drinks': 'Energy Drinks', radio: 'Radio' }
+const LABEL = { '': 'Home', about: 'About', experience: 'Experience', coding: 'Coding', design: 'Design', albums: 'Albums', 'energy-drinks': 'Energy Drinks' }
 
 // ---------- conteúdo por rota, num formato neutro: vira HTML e markdown ----------
 // bloco: { h2 } | { h3 } | { p } | { ul: [texto] } | { ol: [texto] } | { links: [[texto, href]] } | { lang, blocks }
@@ -86,8 +86,6 @@ function content(route) {
     const items = s.items.filter(visible)
     B.push({ [route === 'albums' ? 'ul' : 'ol']: items.map((it) => `**${it.title}**${it.subtitle ? ` (${it.subtitle})` : ''}: ${it.note ?? ''}`.trim()) })
     B.push({ lang: 'pt-BR', blocks: [...s.chapter.map((p) => ({ p: tr(p) })), { [route === 'albums' ? 'ul' : 'ol']: items.map((it) => `**${it.title}**: ${mediaNote(it, 'pt') ?? ''}`) }] })
-  } else if (route === 'radio') {
-    B.push({ p: 'Made by Felipe Radio, on air.' }, { p: pageMeta('radio').description }, { lang: 'pt-BR', blocks: [{ p: pageMeta('radio', 'pt').description }] })
   }
   return B
 }
@@ -168,8 +166,6 @@ function jsonLd(route, meta) {
     })) }
   } else if (route === 'energy-drinks') {
     page.mainEntity = { '@type': 'ItemList', itemListOrder: 'https://schema.org/ItemListOrderAscending', itemListElement: section('energy-drinks').items.filter(visible).map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.title, description: it.note })) }
-  } else if (route === 'radio') {
-    graph.push({ '@type': 'RadioStation', name: 'Made by Felipe Radio', url, founder: { '@id': PERSON_ID } })
   }
   return JSON.stringify({ '@context': 'https://schema.org', '@graph': graph })
 }

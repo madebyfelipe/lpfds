@@ -28,7 +28,7 @@ function Go({ to, onGo, children, ...rest }) {
   return <a href={`/${to}${location.search}`} {...rest} onClick={(e) => { if (modified(e)) return; e.preventDefault(); onGo(to) }}>{children}</a>
 }
 
-export default function Landing({ open, route, light, onGo, onCase, onSection, onIntent, onIntro, onOrbit }) {
+export default function Landing({ open, route, light, onGo, onCase, onSection, onIntent, onIntro }) {
   const { t, lang } = useLanguage()
   const root = useRef(null), work = useRef(null)
   const resume = `/assets/cv/${lang === 'pt' ? 'Felipe_Silva_Curriculo_PT' : 'Felipe_Silva_Resume_EN'}.pdf`
@@ -54,7 +54,7 @@ export default function Landing({ open, route, light, onGo, onCase, onSection, o
       <Index light={light} onCase={onCase} />
       <Systems open={open} light={light} onGo={onGo} />
       <Track onGo={onGo} resume={resume} />
-      <Orbit root={root} open={open} route={route} light={light} onGo={onSection} onIntent={onIntent} onOrbit={onOrbit} />
+      <Orbit root={root} open={open} route={route} light={light} onGo={onSection} onIntent={onIntent} />
       <Closing onIntro={onIntro} resume={resume} open={open} />
     </div>
   )
@@ -266,7 +266,7 @@ function Track({ onGo, resume }) {
 }
 
 // ---------- planetas: o universo pessoal, com o zoom de entrada nas seções ----------
-function Orbit({ root, open, route, light, onGo, onIntent, onOrbit }) {
+function Orbit({ root, open, route, light, onGo, onIntent }) {
   const { t } = useLanguage()
   const ref = useRef(null)
   const near = useNear(ref, '600px')
@@ -275,14 +275,9 @@ function Orbit({ root, open, route, light, onGo, onIntent, onOrbit }) {
   useEffect(() => { if (near) setMounted(true) }, [near])
   useEffect(() => {
     const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { root: root.current })
-    // o player da rádio acompanha o capítulo dos planetas: entra quando ele ocupa o rodapé da tela
-    // na grade do retrato basta cruzar a base; na órbita, só com a cena inteira na tela (senão cobre um planeta)
-    const tall = innerWidth <= innerHeight
-    const dock = new IntersectionObserver(([e]) => onOrbit(tall ? e.isIntersecting : e.intersectionRatio > 0.93),
-      { root: root.current, threshold: tall ? 0 : [0, 0.93, 0.99], rootMargin: tall ? '-94% 0px -5% 0px' : '0px' })
-    io.observe(ref.current); dock.observe(ref.current)
-    return () => { io.disconnect(); dock.disconnect() }
-  }, [root, onOrbit])
+    io.observe(ref.current)
+    return () => io.disconnect()
+  }, [root])
   // a câmera entra no planeta com a seção enquadrada
   const align = () => {
     const el = ref.current
@@ -292,7 +287,7 @@ function Orbit({ root, open, route, light, onGo, onIntent, onOrbit }) {
     <section ref={ref} className="orbit" aria-labelledby="orbit-title" onClickCapture={align}>
       <div className="orbit__head">
         <Rise id="orbit-title" className="display" text={t('Also in orbit')} />
-        <p>{t('Every section of this site is a planet. One of them is my own live radio.')}</p>
+        <p>{t('Every section of this site is a planet. Pick one and fall in.')}</p>
       </div>
       {mounted && <Suspense fallback={null}>
         <Planets open={!open} idle={!inView} route={route} onGo={onGo} onIntent={onIntent} light={light} />

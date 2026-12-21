@@ -263,3 +263,5 @@
 /* o ícone solto ficaria parado por cima do texto que rola */
 .home--compact .section-icon:not(.media-panel .section-icon, .systems .section-icon) { display: none; }
 .home--compact .media-panel--radio .section-icon { position: relative; }
+
+.planets--stack .planets__list > :last-child:nth-child(odd) { grid-column: 1 / -1; }

@@ -1,6 +1,8 @@
+// Rádio arquivada a pedido do Felipe (12/2026): RadioPage.jsx, Player.jsx e radio-client.js. Nada no site importa estes arquivos.
+// Para voltar: desfazer o commit "Rádio desativada" (git revert), que repõe menu, player, planeta, página, SEO e vercel.json.
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import SectionIcon from './SectionIcon.jsx'
-import { useLanguage } from './language.jsx'
+import SectionIcon from '../SectionIcon.jsx'
+import { useLanguage } from '../language.jsx'
 import { ago, clock, radioActions, radioError, useRadio } from './radio-client.js'
 
 // Aba Rádio: mesma grade das seções de mídia (ícone | detalhes | quadro), com o mural no lugar

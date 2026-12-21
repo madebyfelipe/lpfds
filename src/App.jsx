@@ -1,7 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import Glitch from './Glitch.jsx'
-import Player from './Player.jsx'
 import Wipe from './Wipe.jsx'
 import Landing from './Landing.jsx'
 import { DESIGN, NAME, NAV_LIFE, NAV_WORK, SECTIONS, projectText } from './data'
@@ -10,7 +9,6 @@ import { LanguageContext, LanguageSwitch, readLanguage, translate } from './lang
 import { decodeText } from './decodeText.js'
 import { onIntent, prefetchProjectModule, ProjectPage } from './project-route.js'
 import { lazyRoute } from './route-loader.js'
-import { ensureRadio } from './radio-client.js'
 
 const Intro = lazy(() => import('./Intro.jsx')) // abertura completa: só quando pedem (?intro ou o botão no fim da home)
 const Sections = lazy(() => import('./Sections.jsx'))
@@ -21,21 +19,17 @@ const [DesignView] = lazyRoute(() => import('./DesignView.jsx'))
 const DESIGN_VIEW = 'design-view' // ASCII Design selection; does not replace /design
 const [NotFound] = lazyRoute(() => import('./NotFound.jsx'))
 const NOT_FOUND = 'not-found' // rota interna: qualquer caminho que não existe (a URL digitada fica)
-const [RadioPage, prefetchRadioPage] = lazyRoute(() => import('./RadioPage.jsx'))
-const prefetchRadio = () => { prefetchRadioPage(); ensureRadio().catch(() => {}) }
-const radioIntent = onIntent(prefetchRadio)
-const sectionIntent = (s) => (s.type === 'log' ? logIntent : s.type === 'radio' ? radioIntent : undefined)
+const sectionIntent = (s) => (s.type === 'log' ? logIntent : undefined)
 // pré-carrega o chunk da seção (hover/foco/toque num planeta da home B)
 const prefetchSection = (id) => {
   const s = SECTIONS.find((x) => x.id === id)
   if (s?.type === 'log') prefetchLog()
-  else if (s?.type === 'radio') prefetchRadio()
 }
 
 const EXTRA = [{ id: 'about', label: 'About' }, { id: 'contact', label: 'Contact' }]
 const PAGES = EXTRA.map((page) => page.id)
 const MOBILE_NAV = '(aspect-ratio <= 1), (max-width: 1000px), (max-height: 500px) and (pointer: coarse)'
-// celular e telas baixas: página rola inteira, volta no cabeçalho, player só quando toca
+// celular e telas baixas: página rola inteira, volta no cabeçalho
 const COMPACT = '(aspect-ratio <= 1), (max-width: 760px), (max-height: 500px) and (pointer: coarse)'
 const pathRoute = () => {
   const p = location.pathname.replace(/^\/|\/$/g, '')
@@ -66,11 +60,9 @@ export default function App() {
   const notFound = route === NOT_FOUND
   const [visited, setVisited] = useState(false) // o chunk das seções entra na primeira visita a uma delas
   const [hasLanding, setHasLanding] = useState(() => !route)
-  const [orbit, setOrbit] = useState(false)
   const origin = useRef(null) // de onde o case foi aberto: 'Voltar' devolve ao mesmo lugar
   const [items, setItems] = useState({}) // item escolhido por seção de mídia
   const [menuOpen, setMenuOpen] = useState(false)
-  const [radioSeen, setRadioSeen] = useState(() => pathRoute() === 'radio')
   const portrait = useMediaQuery('(aspect-ratio <= 1)')
   const compact = useMediaQuery(COMPACT)
   const mobileNav = useMediaQuery(MOBILE_NAV)
@@ -203,7 +195,6 @@ export default function App() {
     go(it.section)
   }, [go])
 
-  useEffect(() => { if (route === 'radio') setRadioSeen(true) }, [route])
 
   const white = PAGES.includes(route) || !!project
   const designView = route === DESIGN_VIEW
@@ -275,7 +266,7 @@ export default function App() {
             {[...NAV_WORK, ...EXTRA].map((s) => <Tag key={s.id} href={`/${s.id}`} label={t(s.label)} current={currentSection === s.id}
               {...sectionIntent(s)} onClick={() => go(route === s.id ? '' : s.id)} />)}
           </nav>
-          {!mobileNav && <nav className="header-life" aria-label={t('Also in orbit')}>
+          {!mobileNav && NAV_LIFE.length > 0 && <nav className="header-life" aria-label={t('Also in orbit')}>
             {NAV_LIFE.map((s) => <Tag key={s.id} href={`/${s.id}`} label={t(s.label)} current={route === s.id}
               {...sectionIntent(s)} onClick={() => go(route === s.id ? '' : s.id)} />)}
           </nav>}
@@ -309,7 +300,7 @@ export default function App() {
                 }}>{t(s.label)}</a>
             </li>)}
           </ul>
-          <ul className="section-menu__pages">
+          {NAV_LIFE.length > 0 && <ul className="section-menu__pages">
             {NAV_LIFE.map((p, i) => <li key={p.id} style={{ '--order': 6 + i }}>
               <a href={`/${p.id}${location.search}`} aria-current={route === p.id ? 'page' : undefined}
                 onClick={(e) => {
@@ -319,16 +310,16 @@ export default function App() {
                   else go(p.id)
                 }}>{t(p.label)}</a>
             </li>)}
-          </ul>
+          </ul>}
         </nav>
         <div inert={showMenu}>
           <h1 className="sr-only" id="page-title" tabIndex={-1}>{title}</h1>
           {hasLanding && <Landing open={onHome && !intro} route={route} light={light} onGo={go} onCase={openCase} onSection={go}
-            onIntent={prefetchSection} onIntro={playIntro} onOrbit={setOrbit} />}
+            onIntent={prefetchSection} onIntro={playIntro} />}
           {visited && <Suspense fallback={null}>
             <Sections section={section} route={route} white={white} project={project} designView={designView} media={media} item={item}
-              light={light} portrait={portrait} compact={compact} radioSeen={radioSeen} leave={leave} select={select} openProject={openProject}
-              LogPage={LogPage} DesignView={DesignView} RadioPage={RadioPage} />
+              light={light} portrait={portrait} compact={compact} leave={leave} select={select} openProject={openProject}
+              LogPage={LogPage} DesignView={DesignView} />
           </Suspense>}
           {project && <div className="white-page white-page--open white-page--project">
             <Suspense fallback={null}>
@@ -337,10 +328,6 @@ export default function App() {
           </div>}
 
           {notFound && <Suspense fallback={null}><NotFound onGo={go} /></Suspense>}
-
-          <footer className="menu-line footer-bar" data-docked={!onHome || orbit || undefined} aria-label={t('Radio player')}>
-            <Player onOpen={() => go('radio')} current={route === 'radio'} />
-          </footer>
         </div>
       </main>
 

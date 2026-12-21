@@ -159,7 +159,7 @@ const PT = {
   'Seven years of practice': 'Sete anos de prática',
   'Roles and tools in detail': 'Cargos e ferramentas em detalhe',
   'Also in orbit': 'Também em órbita',
-  'Every section of this site is a planet. One of them is my own live radio.': 'Cada seção deste site é um planeta. Uma delas é a minha rádio, ao vivo.',
+  'Every section of this site is a planet. Pick one and fall in.': 'Cada seção deste site é um planeta. Escolha um e mergulhe.',
   Home: 'Início',
   'What I work with': 'Com o que trabalho',
   'Hiring? Write to me.': 'Contratando? Me escreva.',
