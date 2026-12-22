@@ -1,7 +1,7 @@
 // Páginas curtas: sobre, trajetória, código, contato e o endereço que não existe.
-import { EMAIL, PHONE, SOCIAL } from '../data.js'
+import { ABOUT, EMAIL, PHONE, SOCIAL } from '../data.js'
 import { LOGS } from '../logs.js'
-import { $$, $, L, T, cai, fim, mount, pt, still, topo } from './base.js'
+import { $$, $, L, T, cai, fim, mount, palavras, pt, still, topo } from './base.js'
 import { capas } from './capa.js'
 import { arte, barras } from './encarte.js'
 import { ligar, work } from './projetos.js'
@@ -13,6 +13,13 @@ const imprime = () => capas($$('.title .capa__art[data-arte]'), still)
 const usa = `<section class="uso">${cai(T.skills)}<dl>${LOGS[L].experience.skills.map((s) => `<div class="sobe"><dt>${s.name}</dt><dd>${s.items.join(', ')}</dd></div>`).join('')}</dl></section>`
 const cv = `<a href="/assets/cv/${T.cvFile}.pdf" download>${T.cv}</a>`
 
+export const sobre = () => {
+  document.title = `${T.about} | Felipe Silva`
+  const [abre, ...resto] = ABOUT[L]
+  mount(`${topo(T.about, `${foto('sobre', 'about')}<h1 class="sr">${T.about}</h1>`, `<div class="desk__me"><p class="desk__hi">${T.hi}</p></div><p class="desk__do"><a href="mailto:${EMAIL}">${T.mail}</a>${cv}<a href="/experience">${T.xp}</a></p>`, 'title--foto')}
+<main><section class="fala">${palavras(abre, 'p', 'fala__frase')}<div class="fala__txt">${resto.map((p) => `<p>${p}</p>`).join('')}</div></section>${usa}</main>${fim}`)
+  imprime()
+}
 export const trajetoria = () => {
   document.title = `${T.xp} | Felipe Silva`
   mount(`${topo(T.xp, `<div class="tempo"><h1 class="sr">${T.xp}</h1><div class="tl"></div></div>`, `<div class="desk__me"><p class="desk__hi">${T.xpText}</p><p class="desk__now">${T.hint}</p></div><p class="desk__do">${cv}<a href="/about">${T.about}</a></p>`, 'title--tempo')}

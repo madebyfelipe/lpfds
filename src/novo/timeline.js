@@ -1,6 +1,6 @@
 import { LOGS } from '../logs.js'
 // Início e fim em ano decimal, na mesma ordem das entradas de logs.js (as datas são as de lá).
-export const SPAN = [[2026.42], [2026.08, 2026.42], [2025.92, 2026.42], [2019], [2024.58, 2025.92], [2024.08, 2024.58], [2023.5, 2024.08], [2018, 2020], [2024, 2025]]
+const SPAN = [[2026.42], [2026.08, 2026.42], [2025.92, 2026.42], [2019], [2024.58, 2025.92], [2024.08, 2024.58], [2023.5, 2024.08], [2018, 2020], [2024, 2025]]
 const ICON = ['v4-oliveira', 'know-how-experience', '', '', 'ivoei']
 // de baixo para cima: o mais antigo abre a escada
 const ORDER = [7, 3, 6, 8, 5, 4, 2, 1, 0]

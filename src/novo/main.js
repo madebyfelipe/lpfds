@@ -5,7 +5,7 @@ const rota = location.pathname.replace(/(\.html)?\/?$/, '').replace(/^\/index$/,
 const paginas = {
   '': () => import('./home.js'),
   design: () => import('./acervo.js'),
-  about: () => import('./sobre.js'),
+  about: () => curtas().then((p) => p.sobre()),
   experience: () => curtas().then((p) => p.trajetoria()),
   coding: () => curtas().then((p) => p.codigo()),
   contact: () => curtas().then((p) => p.contato()),
