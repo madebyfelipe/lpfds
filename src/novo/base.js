@@ -3,8 +3,8 @@ import { designIndex, designIndexPt } from 'virtual:design-index'
 import { CORES } from './cores.js'
 import { stream } from './draw.js'
 import { start } from './scene.js'
-import { WORK } from './work.js'
 import './novo.css'
+import './estrutura.css'
 
 const asked = new URLSearchParams(location.search).get('lang')
 if (asked) try { localStorage.setItem('language', asked) } catch { /* sem armazenamento, vale só nesta página */ }
@@ -14,7 +14,8 @@ document.documentElement.lang = pt ? 'pt-BR' : 'en'
 export const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 export const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)]
 export const T = pt ? {
-  nav: [['Produtos', '/#produtos'], ['Projetos', '/design'], ['Trajetória', '/experience'], ['Sobre', '/about'], ['Contato', '/contact']],
+  nav: [['Projetos', '/design', 'Tudo que já fiz, de produto a marca'], ['Código', '/coding', 'O que eu desenhei e programei'], ['Trajetória', '/experience', 'Onde trabalhei, ano a ano'], ['Sobre', '/about', 'Quem eu sou e o que eu uso'], ['Contato', '/contact', 'E-mail, telefone e redes']],
+  menu: 'Menu', pula: 'Pular abertura', rever: 'Rever a abertura', vejo: 'Ver projetos', fala: 'Falar comigo', gProd: 'Produtos digitais', selGrupos: 'Tipo de projeto', selTexto: (n) => `São ${n} trabalhos, separados por tipo.`,
   hi: 'Sou o Felipe, designer de landing pages e produtos digitais que também escreve o próprio código.',
   now: 'Hoje faço sites e páginas de conversão na V4 Company, depois de anos em criativo de performance, marca e campanha.',
   cv: 'Baixar currículo', mail: 'Me escreve', saves: 'Projetos', open: 'Ver', cvFile: 'Felipe_Silva_Curriculo_PT', other: ['English', 'EN', 'en'],
@@ -23,7 +24,8 @@ export const T = pt ? {
   xp: 'Trajetória', now2: 'hoje', hint: 'Arraste para andar no tempo e clique num trabalho para ler.', stop: 'Pausar', play: 'Continuar', kase: 'Ver o projeto inteiro', end: 'Vamos fazer alguma coisa juntos?', all: 'Tudo que já fiz', about: 'Sobre mim',
   design: 'Projetos', code2: 'Código', xpText: 'Onde trabalhei e o que uso no dia a dia.', skills: 'O que eu uso', live: 'O site inteiro', liveText: 'Role dentro da janela.', visit: 'Abrir o site no ar', scope: 'O que eu fiz', gallery: 'Peças', next: 'Próximo projeto', board: 'A apresentação', close: 'Fechar', prev: 'Anterior', nextImg: 'Próxima', image: 'Imagem', home: 'Início', contact: 'Contato', write: 'Para falar de vaga ou projeto, o caminho mais curto é o e-mail.', lost: 'Erro de leitura', lostText: 'Procurei no disco inteiro e esta página não apareceu, talvez o endereço tenha mudado.', back: 'Voltar ao início', codeText: 'Produtos que desenhei e programei.', case: 'Ver as telas',
 } : {
-  nav: [['Products', '/#produtos'], ['Projects', '/design'], ['Timeline', '/experience'], ['About', '/about'], ['Contact', '/contact']],
+  nav: [['Projects', '/design', 'Everything I have made, from product to brand'], ['Code', '/coding', 'What I designed and coded'], ['Timeline', '/experience', 'Where I have worked, year by year'], ['About', '/about', 'Who I am and what I use'], ['Contact', '/contact', 'E-mail, phone and profiles']],
+  menu: 'Menu', pula: 'Skip intro', rever: 'Watch the intro again', vejo: 'See projects', fala: 'Talk to me', gProd: 'Digital products', selGrupos: 'Type of project', selTexto: (n) => `There are ${n} pieces, sorted by type.`,
   hi: "I'm Felipe, a designer of landing pages and digital products who also writes the code.",
   now: 'Today I make websites and conversion pages at V4 Company, after years in performance creative, brand and campaigns.',
   cv: 'Download résumé', mail: 'Write to me', saves: 'Projects', open: 'View', cvFile: 'Felipe_Silva_Resume_EN', other: ['Português', 'PT', 'pt'],
@@ -38,17 +40,26 @@ export const small = (d, w) => d.image.replace(/\.jpg$/, `-${Math.min(w, d.w)}.w
 export const nome = (w) => (pt ? w.name : (w.en ?? w.name))
 export const rest = design.filter((d) => !['lotus', 'sdr-de-ia'].includes(d.slug)), lotus = design.find((d) => d.slug === 'lotus')
 export const cai = (t) => { let i = 0; return `<h2 class="cai" aria-label="${t}">${t.split(' ').map((w) => `<i aria-hidden="true">${[...w].map((c) => `<b style="--i:${i++}">${c}</b>`).join('')}</i>`).join(' ')}</h2>` }
-// ordem da estante: primeiro os produtos, depois as páginas, por fim marca e campanha
-export const items = [
-  ...WORK.map((w) => ({ name: nome(w), kind: w.kind[L], href: `/#${w.id}`, disc: `${N}capa-${w.capa}.webp` })),
-  { name: 'Lotus', kind: pt ? 'Marca' : 'Brand', href: '/#lotus', disc: `${N}capa-lotus.webp` },
-  ...rest.toSorted((a, b) => b.page - a.page).map((d) => ({ name: d.client, kind: d.category, href: `/design/${d.slug}`, disc: small(d, 256) })),
-]
 export const cor = (slug) => { const [floor, ink] = CORES[slug] ?? ['#d6d6da', '#17171c']; return `--floor:${floor};--ink:${ink}` }
 // ---------- moldura ----------
 const here = location.pathname.replace(/\/$/, '')
 const other = () => { const u = new URL(location.href); u.searchParams.set('lang', T.other[2]); return u.pathname + u.search + u.hash }
-export const nav = `<nav class="title__nav" aria-label="${pt ? 'Principal' : 'Main'}">${T.nav.map(([l, h]) => `<a href="${h}"${h === here ? ' aria-current="page"' : ''}>${l}</a>`).join('')}<a class="title__lang" href="${other()}" lang="${T.other[2]}" aria-label="${T.other[0]}">${T.other[1]}</a></nav>`
+const atual = (h) => here === h || here.startsWith(`${h}/`)
+const lingua = `<a class="title__lang" href="${other()}" lang="${T.other[2]}" aria-label="${T.other[0]}">${T.other[1]}</a>`
+// o lugar do menu guarda a altura; o menu de dentro se solta e volta quando a pessoa sobe a página
+export const nav = `<div class="title__nav"><nav class="menu" aria-label="${pt ? 'Principal' : 'Main'}"><button type="button" class="menu__abre" aria-haspopup="dialog"><i aria-hidden="true"></i>${T.menu}</button>${T.nav.map(([l, h]) => `<a href="${h}"${atual(h) ? ' aria-current="page"' : ''}>${l}</a>`).join('')}${lingua}</nav></div>`
+const painel = () => `<dialog class="painel" aria-label="${T.menu}"><div class="painel__topo"><strong>${T.menu}</strong><button type="button" class="painel__fecha">${T.close}</button></div><ul>${[[T.home, '/', 'Felipe Silva'], ...T.nav].map(([l, h, t], i) => `<li style="--i:${i}"><a href="${h}"${(h === '/' ? !here : atual(h)) ? ' aria-current="page"' : ''}><strong>${l}</strong><span>${t}</span></a></li>`).join('')}</ul><p class="painel__fim"><a href="/assets/cv/${T.cvFile}.pdf" download>${T.cv}</a><a href="mailto:alo@madebyfelipe.com.br">${T.mail}</a></p></dialog>`
+function ligaMenu() {
+  const lugar = $('.title__nav'); if (!lugar) return
+  const m = $('.menu', lugar); document.body.insertAdjacentHTML('beforeend', painel()); const d = $('.painel')
+  $('.menu__abre', m).addEventListener('click', () => d.showModal())
+  d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('.painel__fecha')) d.close() })
+  let y0 = scrollY, solto = false
+  new IntersectionObserver(([e]) => { solto = !e.isIntersecting; m.classList.toggle('menu--solto', solto); m.classList.toggle('menu--some', solto) }).observe(lugar)
+  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - y0) < 6) return; if (solto) m.classList.toggle('menu--some', y > y0 && !m.contains(document.activeElement)); y0 = y }, { passive: true })
+  m.addEventListener('focusin', () => m.classList.remove('menu--some'))
+}
+const rever = () => $('.end__rever')?.addEventListener('click', async () => { const { abertura } = await import('./abertura.js'); abertura({ som: true }) })
 // a faixa da caixa: marca no alto, nome da página em pé, letra por letra
 // nos projetos o alto da faixa leva o selo, e o nome é o título da seção
 // a marca é o mesmo CD do favicon, girando devagar
@@ -58,42 +69,12 @@ export const topo = (name, art, desk, cls = '') => `<header class="title ${cls}"
 export const fim = `<footer class="end" id="contato">
   <div class="end__hands" aria-hidden="true"></div>
   <div class="end__text">${cai(T.end)}<p><a class="end__mail" href="mailto:alo@madebyfelipe.com.br">alo@madebyfelipe.com.br</a></p>
-  <p class="end__links"><a href="/assets/cv/${T.cvFile}.pdf" download>${T.cv}</a><a href="https://www.linkedin.com/in/madebyfelipe/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/madebyfelipe" target="_blank" rel="noopener">GitHub</a><a href="https://www.behance.net/madebyfelipe" target="_blank" rel="noopener">Behance</a><a href="/about">${T.about}</a><a href="/coding">${T.code2}</a><a href="/design">${T.all}</a></p></div>
+  <p class="end__links"><a href="/assets/cv/${T.cvFile}.pdf" download>${T.cv}</a><a href="https://www.linkedin.com/in/madebyfelipe/" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/madebyfelipe" target="_blank" rel="noopener">GitHub</a><a href="https://www.behance.net/madebyfelipe" target="_blank" rel="noopener">Behance</a><a href="/about">${T.about}</a><a href="/coding">${T.code2}</a><a href="/design">${T.all}</a>${still ? '' : `<button type="button" class="end__rever">${T.rever}</button>`}</p></div>
 </footer>`
-export const estante = () => `<section class="card" aria-label="${T.saves}"><p class="card__now"><strong></strong><span></span><a>${T.open}</a></p>
-  <div class="lombadas">${items.map((d, i) => `<button type="button" data-i="${i}" aria-label="${d.name}, ${d.kind}"><img src="${d.disc}" alt="" decoding="async" fetchpriority="low" draggable="false"></button>`).join('')}</div></section>`
 const noGl = () => document.documentElement.classList.add('no-gl')
 
-export function mount(html) { document.getElementById('root').innerHTML = html; alive() }
+export function mount(html) { document.getElementById('root').innerHTML = html; alive(); ligaMenu(); rever() }
 
-// ---------- estante de CDs: lombadas, a escolhida abre a capa e entra no disco da cena ----------
-export function ligaEstante(first = 0) {
-  const slots = $$('.lombadas button')
-  let at = -1, mine = true, scene = null // `mine`: o disco na cena é o do Felipe
-  const go = (i) => { location.href = items[i].href }
-  const pick = (i, byHand) => {
-    if (byHand) { mine = false; scene?.insert(items[i].disc) }
-    if (i === at) return
-    slots[at]?.removeAttribute('aria-pressed'); at = i; slots[i].setAttribute('aria-pressed', 'true')
-    const d = items[i]
-    $('.card__now strong').textContent = d.name; $('.card__now span').textContent = d.kind
-    const a = $('.card__now a'); a.href = d.href; a.setAttribute('aria-label', `${T.open} ${d.name}`)
-  }
-  const rack = $('.lombadas'); let before = -1, slid = false
-  const under = (e) => { const r = rack.getBoundingClientRect(); return Math.max(0, Math.min(items.length - 1, Math.floor(((e.clientX - r.left) / r.width) * items.length))) }
-  slots.forEach((b, i) => {
-    b.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && pick(i, true))
-    b.addEventListener('focus', () => b.matches(':focus-visible') && pick(i, true))
-    b.addEventListener('click', (e) => { if (e.pointerType !== 'touch' || (before === at && !slid)) go(at) })
-  })
-  // no toque, o dedo corre pela estante; tocar de novo na capa aberta entra no projeto
-  rack.addEventListener('pointerdown', (e) => { if (e.pointerType === 'mouse') return; before = slots[at].contains(e.target) ? at : -1; slid = false; if (before < 0) pick(under(e), true) })
-  rack.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') return; const i = under(e); if (Math.abs(e.movementX) > 0 && i !== at) { slid = true; pick(i, true) } })
-  // saiu da estante, volta o disco da casa
-  $('.card').addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { mine = true; scene?.insert() } })
-  pick(first)
-  return { open: () => (mine ? $('#produtos')?.scrollIntoView() : go(at)), ligar(s) { scene = s; if (!mine) s?.insert(items[at].disc) } }
-}
 // a pintura com o disco; `onDisc` é o clique nele
 export const cena = (opts) => start($('.title__scene'), { lines: T.disc, ...opts }).then((s) => s ?? (noGl(), null), (e) => { console.error(e); noGl(); return null })
 

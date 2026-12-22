@@ -84,7 +84,7 @@ const rz = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, -s,
 const image = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i }
 
 // ---------- a serigrafia do CD do Felipe ----------
-const label = (lines) => {
+export const label = (lines) => {
   const n = 1024, c = document.createElement('canvas'), g = c.getContext('2d'), ink = '#0a0c16'; c.width = c.height = n
   g.translate(n / 2, n / 2); g.fillStyle = ink
   g.font = '700 222px Haas, Helvetica, Arial, sans-serif'; g.letterSpacing = '-10px'; g.textAlign = 'center'; g.fillText('Felipe', -5, -206)

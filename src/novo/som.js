@@ -39,10 +39,8 @@ b.onclick = () => (ligado ? desliga() : liga())
 document.addEventListener('visibilitychange', () => { if (!ligado || !ctx) return; if (document.hidden) ctx.suspend(); else { ctx.resume(); pinta() } })
 addEventListener('pagehide', () => { if (ligado && vol) guarda(JSON.stringify({ pos: onde(), hora: Date.now() })) })
 export function som() {
-  // mora no menu; com a música ligada e o menu fora da tela, vira etiqueta no canto
-  const menu = document.querySelector('.title__nav'), lugar = document.createElement('span')
-  lugar.className = 'som__lugar'; lugar.append(b); menu.querySelector('.title__lang').before(lugar)
-  new IntersectionObserver(([e]) => b.classList.toggle('som--solto', !e.isIntersecting)).observe(menu)
+  // mora no menu, que acompanha a página
+  const lugar = document.createElement('span'); lugar.className = 'som__lugar'; lugar.append(b); document.querySelector('.menu .title__lang').before(lugar)
   let de; try { de = JSON.parse(sessionStorage.getItem('som')) } catch { /* idem */ }
   if (!de) return
   liga(de) // veio de outra página com o som ligado; se o navegador segurar, solta no primeiro toque
