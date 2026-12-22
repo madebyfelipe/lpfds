@@ -8,6 +8,7 @@ const paginas = {
   about: () => curtas().then((p) => p.sobre()),
   experience: () => curtas().then((p) => p.trajetoria()),
   coding: () => curtas().then((p) => p.codigo()),
+  video: () => import('./video.js').then((p) => p.pagina()),
   contact: () => curtas().then((p) => p.contato()),
 }
 const slug = rota.match(/^design\/([\w-]+)$/)?.[1]

@@ -19,7 +19,8 @@ export function timeline(root, lang, T, still) {
     <i class="tl__now" style="--x:${now - FROM}"><b>${T.now2}</b></i>
     ${rows.map((r, i) => `<button type="button" class="tl__bar${r.left ? ' is-left' : ''}${r.live ? ' is-live' : ''}${r.b - r.a < 1.6 ? ' is-short' : ''}" data-i="${i}" style="--x:${r.a - FROM};--w:${r.b - r.a};--row:${r.row}"><span class="tl__fill"></span><span class="tl__label">${r.icon ? `<img src="/assets/design/${r.icon}/cover-128.webp" alt="" width="34" height="34" loading="lazy">` : `<em>${r.short[0]}</em>`}<span><strong>${r.short}</strong><small>${r.role}</small></span></span></button>`).join('')}
   </div></div>
-  <div class="tl__open" aria-live="polite"></div>`
+  <div class="tl__open" aria-live="polite"></div>
+  <ol class="tl__lista">${rows.toSorted((p, q) => q.live - p.live || q.b - p.b || q.a - p.a).map((r) => `<li${r.live ? ' class="is-live"' : ''}>${r.icon ? `<img src="/assets/design/${r.icon}/cover-128.webp" alt="" width="44" height="44" loading="lazy">` : `<em aria-hidden="true">${r.short[0]}</em>`}<div><p class="tl__quando">${r.meta}</p><strong>${r.role}</strong><p>${r.where}</p>${r.text ? `<p class="tl__txt">${r.text}</p>` : ''}</div></li>`).join('')}</ol>`
   const pan = root.querySelector('.tl__pan'), out = root.querySelector('.tl__open'), bars = [...root.querySelectorAll('.tl__bar')]
   const show = (i) => {
     bars.forEach((b, k) => b.setAttribute('aria-pressed', k === i))

@@ -1,5 +1,7 @@
-I’m Felipe, a creative director and art director focused on web solutions, based in Brazil. I’ve spent the past seven years working across design, branding, digital experiences, and marketing, collaborating with companies and agencies across industries ranging from technology and finance to food and agribusiness.
+I'm Felipe, a designer of landing pages and digital products, based in Brazil. I come from art direction, and today I also write the code for what I design.
 
-My work sits at the intersection of strategy, design, and technology. I’m particularly interested in how brands communicate, how people interact with digital products, and how thoughtful design can turn complex ideas into clear, engaging experiences. From visual identities and websites to landing pages and digital campaigns, I approach every project with an emphasis on both aesthetics and functionality.
+Websites, landing pages and digital products, with visual identity and campaigns when the project calls for them. Over the last seven years I have worked with companies and agencies in technology, finance, food and agribusiness.
 
-Beyond design, I’m deeply interested in software development, emerging technologies, music, energy drinks, videogames, and the creative possibilities of AI. I enjoy exploring new tools, experimenting with ideas, and finding better ways to build things. For me, design and technology are part of the same craft: creating experiences that are as purposeful and well-crafted as they are visually compelling.
+I start by understanding how the brand communicates and how people will use the thing. Then I bring strategy, design and technology together until a complex idea becomes a clear, good-looking experience that works.
+
+Software, music, energy drinks, videogames and what AI makes possible. I am always trying new tools, looking for a better way to build things.

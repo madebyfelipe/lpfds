@@ -6,7 +6,7 @@ in vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }`
 const FS = `#version 300 es
 precision highp float; out vec4 o;
 uniform sampler2D uBack, uAdao, uDeus, uInk;
-uniform vec2 uRes, uLook, uTipA, uTipG, uC, uSzA, uSzG, uOffA, uOffG; uniform float uKA, uKG, uR, uGlow, uNear, uTime, uDpr, uBlock, uPrint, uIn; uniform mat3 uM;
+uniform vec2 uRes, uLook, uTipA, uTipG, uC, uSzA, uSzG, uOffA, uOffG; uniform float uKA, uKG, uR, uGlow, uNear, uTime, uDpr, uBlock, uPrint, uHub, uIn; uniform mat3 uM;
 float hash(vec2 v){ vec3 q = fract(vec3(v.xyx) * .1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
 vec3 grade(vec3 c){ // sombras marinhas, meio-tom cobalto, luz estourada; um resto da cor original segura a pele
   float l = dot(c, vec3(.36, .52, .12)); l = clamp((l - .05) * 1.22, 0., 1.); l = mix(l, l * l * (3. - 2. * l), .7);
@@ -48,7 +48,7 @@ void main(){
   vec3 D = normalize(vec3(e, 0.) - E); float w = fwidth(far) * 1.2;
   for (int i = 0; i < 2; i++) { // face de trás primeiro: a espessura do policarbonato
     float t = (dot(N, N) * (i == 0 ? -.03 : 0.) * sign(N.z) - dot(E, N)) / dot(D, N); vec3 h = E + D * t; vec2 d = vec2(dot(h, U), dot(h, V)); float r = length(d);
-    float in1 = smoothstep(1. + w, 1. - w, r) * smoothstep(.125 - w, .125 + w, r) * uIn; if (in1 <= 0.) continue;
+    float in1 = smoothstep(1. + w, 1. - w, r) * mix(1., smoothstep(.125 - w, .125 + w, r), uHub) * uIn; if (in1 <= 0.) continue;
     if (i == 0) { c = mix(c, vec3(.55, .74, .95), in1 * .8); continue; }
     bool face = N.z > 0.; vec3 n = N * sign(N.z), rad = normalize(U * d.x + V * d.y), tan_ = cross(n, rad);
     vec3 L1 = normalize(vec3(-.55, .75, .62)), L2 = normalize(vec3(.8, -.25, .5)), L3 = normalize(vec3(.1, .95, -.1));
@@ -65,8 +65,8 @@ void main(){
     // miolo e borda são plástico transparente
     vec3 clear = picture(px + rad.xy * vec2(1., -1.) * uR * .12) * .82 + .16 + a1 * .4;
     float hub = smoothstep(.355 + w, .355 - w, r), rim = smoothstep(.972 - w, .972 + w, r);
-    disc = mix(disc, clear, max(hub * .86, rim * .8));
-    float ln = smoothstep(.012 + w, .0, abs(r - .355)) + smoothstep(.010 + w, .0, abs(r - .255)) * .7 + smoothstep(.014 + w, .0, abs(r - .135)) + smoothstep(.007 + w, 0., abs(r - .994));
+    disc = mix(disc, clear, max(hub * .86 * uHub, rim * .8 * uHub));
+    float ln = uHub * smoothstep(.012 + w, .0, abs(r - .355)) + smoothstep(.010 + w, .0, abs(r - .255)) * .7 * uHub + smoothstep(.014 + w, .0, abs(r - .135)) * uHub + smoothstep(.007 + w, 0., abs(r - .994));
     disc += ln * .3 * (.4 + .9 * abs(dot(rad, normalize(vec3(-.6, .8, 0.)))));
     disc += pow(max(dot(R, L1), 0.), 60.) * .7;
     c = mix(c, disc, in1);
@@ -83,18 +83,7 @@ const ry = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0,
 const rz = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, s, 0, -s, c, 0, 0, 0, 1] }
 const image = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i }
 
-// ---------- a serigrafia do CD do Felipe ----------
-const label = (lines) => {
-  const n = 1024, c = document.createElement('canvas'), g = c.getContext('2d'), ink = '#0a0c16'; c.width = c.height = n
-  g.translate(n / 2, n / 2); g.fillStyle = ink
-  g.font = '700 222px Haas, Helvetica, Arial, sans-serif'; g.letterSpacing = '-10px'; g.textAlign = 'center'; g.fillText('Felipe', -5, -206)
-  g.letterSpacing = '-1px'; g.textAlign = 'left'; g.font = '700 50px Haas, Helvetica, Arial, sans-serif'; lines.forEach((l, i) => g.fillText(l, -232, 262 + i * 54))
-  const edge = Math.max(...lines.map((l) => g.measureText(l).width)) - 232 + 24
-  g.fillStyle = '#ea2f4c'; g.fillRect(edge, 226, 144, 144)
-  return c
-}
-
-export async function start(canvas, { lines, onDisc }) {
+export async function start(canvas, { onDisc }) {
   const gl = canvas.getContext('webgl2', { antialias: false, alpha: false })
   if (!gl) return null
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -113,9 +102,9 @@ export async function start(canvas, { lines, onDisc }) {
     return t
   }
   const N = '/assets/novo/'
-  const [back, adao, deus] = await Promise.all([image(`${N}fundo.webp`), image(`${N}adao.webp`), image(`${N}deus.webp`), document.fonts.load('700 100px Haas').catch(() => {}), document.fonts.load('500 100px Haas').catch(() => {})])
+  const [back, adao, deus, selo] = await Promise.all([image(`${N}fundo.webp`), image(`${N}adao.webp`), image(`${N}deus.webp`), image('/assets/marca/selo.webp')])
   texture(back, 0); texture(adao, 1); texture(deus, 2)
-  const mine = { t: texture(label(lines), 3), print: 0 }
+  const mine = { t: texture(selo, 3), print: 0, hub: 0 } // o disco do Felipe é o selo フ, sem furo no meio
   gl.uniform1i(u.uBack, 0); gl.uniform1i(u.uAdao, 1); gl.uniform1i(u.uDeus, 2); gl.uniform1i(u.uInk, 3)
   gl.uniform2f(u.uSzA, adao.naturalWidth, adao.naturalHeight); gl.uniform2f(u.uSzG, deus.naturalWidth, deus.naturalHeight)
 
@@ -147,7 +136,7 @@ export async function start(canvas, { lines, onDisc }) {
       else spin += dt * 1.15 * (1.35 - Math.cos(spin))
     }
     if (next && (still || Math.floor(was / Math.PI - 0.5) !== Math.floor(spin / Math.PI - 0.5))) { now_ = next; next = null } // troca a capa quando o disco está de lado
-    const ink = now_; gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, ink.t); gl.uniform1f(u.uPrint, ink.print)
+    const ink = now_; gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, ink.t); gl.uniform1f(u.uPrint, ink.print); gl.uniform1f(u.uHub, ink.hub ?? 1)
     const s = dpr, out = still ? 0 : Math.min(1, Math.max(0, scrollY / canvas.clientHeight)), side = Math.abs(Math.cos(spin)), away = (1 - open) * canvas.clientWidth * 0.3 + out * canvas.clientWidth * 0.22 - (1 - side) * f.r * 0.16 * (1 - near), bob = Math.sin(time * 1.1) * 5 * f.k, r = f.r * (1 + (f.zoom - 1) * near) * (0.4 + 0.6 * open) * (1 + out * 2.4)
     now_r = r
     gl.viewport(0, 0, W, H); gl.uniform2f(u.uRes, W, H); gl.uniform1f(u.uDpr, dpr); gl.uniform1f(u.uTime, time); gl.uniform2f(u.uLook, look.x, look.y)

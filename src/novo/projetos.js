@@ -26,6 +26,7 @@ export const work = (w) => `<span class="ancora" id="${w.id}"></span>
   <div class="desk">
     <div class="desk__me"><p class="desk__hi">${w.line[L]}</p><p class="desk__do">${meta(w)}</p></div>
     <div class="desk__txt"><p>${w.text[L]}</p><p class="desk__stack">${w.stack[L] ?? w.stack}</p></div>
+    <details class="desk__mais"><summary>${T.sobreProj}</summary><p>${w.text[L]}</p><p class="desk__stack">${w.stack[L] ?? w.stack}</p></details>
     <div class="abas" role="group" aria-label="${T.case}">${w.shots.map((s, i) => `<button type="button" aria-pressed="${!i}">${s[1][L]}</button>`).join('')}</div>
   </div>
 </article>`
@@ -36,6 +37,7 @@ export const FLOR = `<span class="ancora" id="lotus"></span><article class="capa
 
 export function ligar() {
 capas($$('.capa .capa__art[data-arte]'), still)
+$$('.desk__mais').forEach((d) => d.addEventListener('toggle', () => { const c = d.closest('.capa'); c.style.setProperty('--h', `${c.offsetHeight}px`) }))
 props($$('.bicho').map((canvas) => ({ canvas, id: canvas.dataset.id })), still)
 // ---------- telas que se desenham e se revezam ----------
 const VEZ = 7200

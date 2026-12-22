@@ -30,7 +30,7 @@ export default function projeto(slug) {
     ${barras(slug)}<button class="giro disco" type="button" aria-label="${p.client}"><img src="${small(p, 384)}" alt=""></button>
   </div>
   ${nav}
-  <div class="desk"><div class="desk__me"><h1 class="desk__hi">${p.client}</h1><p class="desk__do">${links}<a href="/design">${T.all}</a></p></div><div class="desk__txt"><p>${t.tagline}</p></div>
+  <div class="desk"><div class="desk__me"><h1 class="sr">${p.client}</h1><p class="desk__hi">${t.tagline}</p><p class="desk__do">${links}<a href="/design">${T.all}</a></p></div>
   ${t.scope?.length ? `<ul class="desk__lista" aria-label="${T.scope}">${t.scope.map((s) => `<li>${s}</li>`).join('')}</ul>` : ''}</div>
 </header>
 <main style="${cor(slug)}">

@@ -1,5 +1,7 @@
-Sou Felipe, diretor criativo e diretor de arte com foco em soluções web, no Brasil. Nos últimos sete anos, venho trabalhando com design, branding, experiências digitais e marketing, em parceria com empresas e agências de áreas que vão de tecnologia e finanças a alimentação e agronegócio.
+Sou o Felipe, designer de landing pages e produtos digitais, no Brasil. Vim da direção de arte e hoje também escrevo o código do que desenho.
 
-Meu trabalho passa por estratégia, design e tecnologia. Me interessa entender como as marcas se comunicam, como as pessoas interagem com produtos digitais e como um design bem pensado pode transformar ideias complexas em experiências claras e envolventes. De identidades visuais e sites a landing pages e campanhas digitais, penso tanto na estética quanto na funcionalidade de cada projeto.
+Sites, landing pages e produtos digitais, com identidade visual e campanha quando o projeto pede. Nos últimos sete anos trabalhei com empresas e agências de tecnologia, finanças, alimentação e agronegócio.
 
-Além do design, me interesso muito por desenvolvimento de software, tecnologias emergentes, música, energéticos, videogames e as possibilidades criativas da IA. Gosto de explorar ferramentas novas, testar ideias e encontrar jeitos melhores de construir as coisas. Pra mim, design e tecnologia fazem parte do mesmo ofício: criar experiências com propósito, bem feitas e visualmente marcantes.
+Começo entendendo como a marca se comunica e como as pessoas vão usar. Daí junto estratégia, design e tecnologia até uma ideia complexa virar uma experiência clara, bonita e que funciona.
+
+Software, música, energéticos, videogame e o que dá para criar com IA. Testo ferramenta nova o tempo todo, atrás de um jeito melhor de fazer as coisas.

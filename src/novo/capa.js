@@ -120,12 +120,13 @@ export function capas(list, still) {
   const items = list.map((el) => {
     const [arte, fx, fy, zoom, modo, graf, cor] = el.dataset.arte.split(','), capa = el.closest('.capa, .title, .shelf')
     return { el, capa, arte, foco: [+fx, +fy], zoom: +zoom, imp: [+modo, +graf, +cor, 0], tons: el.dataset.tons.split(',').flatMap(hex), fundo: el.querySelector('.capa__fundo'), frente: el.querySelector('.capa__frente'), look: [0, 0], to: [0, 0], on: false, born: 0, k: 0, v: 0, go: false,
-      pecas: [['.tela__win', 0.042, 15, 1], ['.fone', 0.055, 8, 0]].map(([s, a, b, queixo]) => { const e = el.querySelector(s); return e && { e, a, b, queixo } }) }
+      todas: [['.tela__win', 0.042, 15, 1], ['.fone', 0.055, 8, 0]].map(([s, a, b, queixo]) => { const e = el.querySelector(s); return e && { e, a, b, queixo } }) }
   })
   let folga = 1, lento = 0 // aparelho engasgando: cai a resolução da arte, nunca o movimento
   const medir = (o) => {
     const w = o.el.clientWidth, h = o.el.clientHeight, retrato = w < h * 1.15; o.w = w; o.h = h; o.retrato = retrato
     o.s = Math.min(devicePixelRatio || 1, 2, Math.sqrt(1.7e6 / (w * h))) * folga
+    o.pecas = o.todas.map((c) => (c?.e.offsetWidth ? c : null)) // no celular só um aparelho aparece
     for (const c of o.pecas) if (c) {
       let x = 0, y = 0; for (let e = c.e; e && e !== o.el; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop }
       const cw = c.e.offsetWidth, ch = c.e.offsetHeight, rim = Math.max(c.b, cw * c.a), q = c.queixo ? rim * 0.5 : 0

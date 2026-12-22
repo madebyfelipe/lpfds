@@ -5,15 +5,15 @@
 import { DESIGN, NAME } from './data'
 
 export const SITE_URL = 'https://www.madebyfelipe.com.br'
-export const OG_IMAGE = '/og-felipe.jpg'
+export const OG_IMAGE = '/og-felipe.jpg?v=2'
 
 export const PERSON = {
   name: NAME,
   alternateName: 'Felipe',
-  jobTitle: ['Creative Director', 'Art Director'],
-  jobTitlePt: ['Diretor criativo', 'Diretor de arte'],
-  description: 'Creative director and art director focused on web solutions, based in Brazil. Seven years across design, branding, digital experiences and marketing.',
-  descriptionPt: 'Diretor criativo e diretor de arte com foco em soluções web, no Brasil. Sete anos entre design, branding, experiências digitais e marketing.',
+  jobTitle: ['Landing page designer', 'Digital product designer'],
+  jobTitlePt: ['Designer de landing pages', 'Designer de produtos digitais'],
+  description: 'Designer of landing pages and digital products who also writes the code, based in Brazil. Seven years across art direction, branding, campaigns and the web.',
+  descriptionPt: 'Designer de landing pages e produtos digitais que também escreve o código, no Brasil. Sete anos entre direção de arte, marca, campanha e web.',
   email: 'alo@madebyfelipe.com.br',
   sameAs: [
     'https://www.linkedin.com/in/madebyfelipe/',
@@ -36,12 +36,16 @@ const PAGES = {
     pt: [HOME_TITLE, `${NAME} desenha landing pages e produtos digitais, e escreve o código. Sites e páginas de conversão, no Brasil.`],
   },
   about: {
-    en: [`About ${NAME} — ${TAG}`, 'Creative director and art director focused on web solutions. Seven years across design, branding, digital experiences and marketing.'],
-    pt: [`Sobre ${NAME} — ${TAG_PT}`, 'Diretor criativo e diretor de arte com foco em soluções web. Sete anos entre design, branding, experiências digitais e marketing.'],
+    en: [`About ${NAME} — ${TAG}`, 'Designer of landing pages and digital products who also writes the code. Seven years across art direction, branding, campaigns and the web.'],
+    pt: [`Sobre ${NAME} — ${TAG_PT}`, 'Designer de landing pages e produtos digitais que também escreve o código. Sete anos entre direção de arte, marca, campanha e web.'],
   },
   experience: {
     en: [`Experience — ${NAME}, ${TAG}`, `${NAME}'s work history and skills: V4 Company, Know How Experience, Contu Comunicação and freelance art direction since 2019.`],
     pt: [`Experiência — ${NAME}, ${TAG_PT}`, `Histórico e habilidades de ${NAME}: V4 Company, Know How Experience, Contu Comunicação e direção de arte freelancer desde 2019.`],
+  },
+  video: {
+    en: [`Video: ads, reels and motion — ${NAME}`, `Ads, reels, brand films and training videos edited and animated by ${NAME}, for Veladerm, Bar & Bar, iVoei and more.`],
+    pt: [`Vídeo: anúncios, reels e motion — ${NAME}`, `Anúncios, reels, institucional e treinamento com edição e motion de ${NAME}, para Veladerm, Bar & Bar, iVoei e outros.`],
   },
   coding: {
     en: [`Coding projects — ${NAME}`, `Software and AI projects by ${NAME}: Health Score, black berry, black berry Inbox and Designer's Belt.`],
@@ -69,7 +73,7 @@ export function pageMeta(route, lang = 'en', projectText) {
     const kind = lang === 'pt' ? { 'Landing page': 'Landing page', Brand: 'Marca', Content: 'Conteúdo' }[p.category] ?? p.category : p.category
     return {
       title: `${p.client} — ${kind} ${lang === 'pt' ? 'por' : 'by'} ${NAME}`,
-      description: fit([txt.tagline, lang === 'pt' ? `Case de ${NAME}, diretor criativo e diretor de arte.` : `Case study by ${NAME}, creative director and art director.`]),
+      description: fit([txt.tagline, lang === 'pt' ? `Case de ${NAME}, designer de landing pages e produtos digitais.` : `Case study by ${NAME}, designer of landing pages and digital products.`]),
       path, index: true, canonical: path,
     }
   }

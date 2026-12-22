@@ -19,6 +19,7 @@ const data = await load('/src/data.js')
 const seo = await load('/src/seo.js')
 const { LOGS } = await load('/src/logs.js')
 const { fullProject, fullText } = await load('/src/project-full.js')
+const { VIDEOS, PLAYLIST, assiste } = await load('/src/novo/videos.js')
 await vite.close()
 
 const { ABOUT, NAME } = data
@@ -31,7 +32,7 @@ const abs = (p) => (p.startsWith('http') ? p : `${SITE_URL}${p}`)
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const routeOfProject = (p) => `design/${p.slug}`
 const NAV = INDEXABLE.filter((r) => !r.startsWith('design/'))
-const LABEL = { '': 'Home', about: 'About', experience: 'Experience', coding: 'Coding', design: 'Design' }
+const LABEL = { '': 'Home', about: 'About', experience: 'Experience', coding: 'Coding', design: 'Design', video: 'Video' }
 
 // ---------- conteúdo por rota, num formato neutro: vira HTML e markdown ----------
 // bloco: { h2 } | { h3 } | { p } | { ul: [texto] } | { ol: [texto] } | { links: [[texto, href]] } | { lang, blocks }
@@ -39,7 +40,7 @@ function content(route) {
   const B = []
   const project = DESIGN.find((d) => routeOfProject(d.project) === route)?.project
   if (route === '' || route === 'about') {
-    B.push({ p: `${PERSON.jobTitle.join(' and ')} focused on web solutions, based in Brazil.` })
+    B.push({ p: PERSON.description })
     ABOUT.en.forEach((p) => B.push({ p }))
     B.push({ lang: 'pt-BR', blocks: [{ h2: route ? 'Sobre' : 'Sobre o Felipe' }, ...ABOUT.pt.map((p) => ({ p }))] })
     B.push({ h2: 'Contact' }, { links: [[PERSON.email, `mailto:${PERSON.email}`], ...PERSON.sameAs.map((u) => [u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''), u])] })
@@ -62,6 +63,8 @@ function content(route) {
       if (e.tags?.length) B.push({ p: `Stack: ${e.tags.join(', ')}` })
       if (e.links?.length) B.push({ links: e.links })
     })
+  } else if (route === 'video') {
+    B.push({ links: [...VIDEOS.map((v) => [`${v.nome.en} (${v.tipo.en}, ${v.tempo})`, assiste(v)]), ['YouTube playlist', PLAYLIST]] })
   } else if (route === 'design') {
     DESIGN.forEach((d) => B.push({ h2: d.title }, { p: `${d.project.category}. ${d.project.tagline}` }, { links: [[`Case: ${d.title}`, `/${routeOfProject(d.project)}`]] }))
   } else if (project) {
@@ -73,7 +76,7 @@ function content(route) {
     if (project.about) B.push({ h2: 'About the project' }, ...project.about.split(/\n\s*\n/).map((p) => ({ p })))
     if (project.presentationText) B.push({ p: project.presentationText })
     if (project.url) B.push({ links: [[`Live site: ${project.url}`, `https://${project.url}`]] })
-    B.push({ p: `Credits: ${PERSON.jobTitle.join(' and ')}: ${NAME}.` })
+    B.push({ p: `Credits: ${NAME}.` })
     if (pt) B.push({ lang: 'pt-BR', blocks: [{ p: pt.tagline }, ...(pt.execution ? [{ p: pt.execution }] : []), ...(pt.about ?? '').split(/\n\s*\n/).filter(Boolean).map((p) => ({ p }))] })
     B.push({ links: [['All design work', '/design']] })
   }
@@ -124,7 +127,7 @@ const websiteLd = { '@type': 'WebSite', '@id': SITE_ID, url: `${SITE_URL}/`, nam
 function jsonLd(route, meta) {
   const url = abs(meta.canonical)
   const project = DESIGN.find((d) => routeOfProject(d.project) === route)?.project
-  const type = route === '' || route === 'about' || route === 'experience' ? 'ProfilePage' : route === 'design' || route === 'coding' ? 'CollectionPage' : 'WebPage'
+  const type = route === '' || route === 'about' || route === 'experience' ? 'ProfilePage' : ['design', 'coding', 'video'].includes(route) ? 'CollectionPage' : 'WebPage'
   const page = { '@type': type, '@id': `${url}#webpage`, url, name: meta.title, description: meta.description, isPartOf: { '@id': SITE_ID }, inLanguage: 'en', primaryImageOfPage: abs(project?.image ?? OG_IMAGE), dateModified: TODAY }
   if (type === 'ProfilePage') page.mainEntity = { '@id': PERSON_ID }; else page.author = { '@id': PERSON_ID }
   const crumbs = [{ name: NAME, url: `${SITE_URL}/` }]
@@ -170,9 +173,10 @@ function head(route, meta) {
     `<link rel="sitemap" type="application/xml" href="/sitemap.xml" />`,
     `<link rel="me" href="mailto:${PERSON.email}" />`,
     ...PERSON.sameAs.map((u) => `<link rel="me" href="${u}" />`),
-    `<link rel="icon" href="/favicon.ico?v=2" sizes="any" />`,
-    `<link rel="icon" href="/favicon-48.png?v=2" type="image/png" sizes="48x48" />`,
-    `<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />`,
+    `<link rel="icon" href="/favicon.ico?v=3" sizes="32x32" />`,
+    `<link rel="icon" href="/favicon.svg?v=3" type="image/svg+xml" />`,
+    `<link rel="icon" href="/favicon-48.png?v=3" type="image/png" sizes="48x48" />`,
+    `<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3" />`,
     `<link rel="manifest" href="/site.webmanifest" />`,
     `<meta property="og:type" content="${project ? 'article' : route === '' || route === 'about' ? 'profile' : 'website'}" />`,
     `<meta property="og:site_name" content="${NAME}" />`,
@@ -239,7 +243,7 @@ const imgs = (route) => {
   if (route === 'design') return DESIGN.map((d) => d.image)
   return []
 }
-const priority = (r) => (r === '' ? '1.0' : ['about', 'design', 'experience'].includes(r) ? '0.9' : r.startsWith('design/') ? '0.8' : '0.6')
+const priority = (r) => (r === '' ? '1.0' : ['about', 'design', 'experience', 'video'].includes(r) ? '0.9' : r.startsWith('design/') ? '0.8' : '0.6')
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${INDEXABLE.map((r) => `  <url>
@@ -270,10 +274,9 @@ Sitemap: ${SITE_URL}/sitemap.xml
 `)
 
 // ---------- llms.txt / llms-full.txt ----------
-const aboutShort = ABOUT.en[0]
 const faq = [
-  [`Who is ${NAME}?`, `${NAME} is a creative director and art director focused on web solutions, based in Brazil. ${aboutShort.split('. ').slice(1).join('. ')}`],
-  [`What does ${NAME} do?`, `Creative direction and art direction for the web: websites, high-converting landing pages, brand identities, key visuals, digital campaigns and motion. Also builds software and AI agents (React, Next.js, Claude).`],
+  [`Who is ${NAME}?`, `${PERSON.description.replace('Designer', `${NAME} is a designer`)}`],
+  [`What does ${NAME} do?`, `Design and code for the web: websites, high-converting landing pages, brand identities, key visuals, digital campaigns and motion. Also builds software and AI agents (React, Next.js, Claude).`],
   [`Which clients and projects has ${NAME} worked on?`, DESIGN.map((d) => `${d.title} (${d.project.category})`).join(', ') + '.'],
   [`Where is ${NAME} based, and in which languages?`, 'Brazil. English (fluent, C2) and Portuguese (native).'],
   [`How do I contact or hire ${NAME}?`, `Email ${PERSON.email}, or LinkedIn ${PERSON.sameAs[0]}.`],
@@ -286,7 +289,7 @@ write('llms.txt', `# ${NAME}
 
 > ${PERSON.description} Bilingual site (English / Portuguese).
 
-- Role: ${PERSON.jobTitle.join(' & ')} (focused on web solutions) / diretor criativo e diretor de arte (foco em soluções web)
+- Role: ${PERSON.jobTitle.join(' & ')} / ${PERSON.jobTitlePt.join(' e ')}
 - Location: Brazil
 - Contact: ${PERSON.email}
 - Profiles: ${PERSON.sameAs.join(' · ')}

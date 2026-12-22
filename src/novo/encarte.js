@@ -14,9 +14,10 @@ export const ARTE = {
   prismapay: ['boca', 'reticula', 'nada', 0, 1], monte: ['loja', 'xerox', 'estrelas', 0], 'rei-das-barras': ['solda', 'reticula', 'grade', 0, 1], 'alves-nabuco': ['terno', 'xerox', 'nada', 0], 'dog-cole': ['cao', 'limpo', 'estrelas', 1, 1],
   'doce-afeto': ['doce', 'limpo', 'nada', 1], 'liz-helena': ['franja', 'xerox', 'estrelas', 0, 1], wisqueria: ['copo', 'fita', 'nada', .75], 'know-how-experience': ['filma', 'reticula', 'cruzes', 0, 1], 'fila-zero': ['olho', 'pixel', 'aneis', 0],
   'vikings-school': ['tigre', 'xerox', 'nada', 0, 1], ivoei: ['queda', 'limpo', 'cruzes', .85], lotus: ['tigre', 'fita', 'nada', .7], dazz: ['gato', 'pixel', 'estrelas', 0, 1],
-  paginas: ['carro', 'fita', 'nada', 0], sobre: ['tapete', 'limpo', 'nada', 1], codigo: ['tubo', 'fita', 'grade', .55], contato: ['boca', 'limpo', 'nada', 1], perdida: ['cd', 'pixel', 'cruzes', .8],
+  video: ['filma', 'fita', 'nada', 0], paginas: ['carro', 'fita', 'nada', 0], sobre: ['tapete', 'limpo', 'nada', 1], codigo: ['tubo', 'fita', 'grade', .55], contato: ['boca', 'limpo', 'nada', 1], perdida: ['cd', 'pixel', 'cruzes', .8],
 }
 const TONS = {
+  video: '#1a0006,#e61e3c,#ffe9e4',
   'black-berry': '#12052e,#6a2ff0,#e9ff9c', 'sdr-de-ia': '#1d0008,#e21d48,#ffe9dc', 'health-score': '#03101c,#2aa9d8,#f7fffd', sonar: '#0a1408,#8ea800,#f6ffb4', 'designers-belt': '#060b2e,#ff6a24,#ffeec4',
   paginas: '#04050a,#55698f,#f4f8ff', sobre: '#17130c,#a08a63,#fff6e2', codigo: '#020a05,#1ea04a,#e6ffd8', contato: '#2a0a2c,#c86fb6,#ffe9fb', perdida: '#04121a,#3d9fb5,#f2ffff', lotus: '#020a05,#2f9a35,#e3ffd2',
 }
