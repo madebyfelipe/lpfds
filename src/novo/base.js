@@ -59,7 +59,7 @@ function ligaMenu() {
   addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - y0) < 6) return; if (solto) m.classList.toggle('menu--some', y > y0 && !m.contains(document.activeElement)); y0 = y }, { passive: true })
   m.addEventListener('focusin', () => m.classList.remove('menu--some'))
 }
-const rever = () => $('.end__rever')?.addEventListener('click', async () => { const { abertura } = await import('./abertura.js'); abertura({ som: true }) })
+const rever = () => $('.end__rever')?.addEventListener('click', async () => { if ($('.abre')) return; const { abertura } = await import('./abertura.js'); abertura({ som: true }) })
 // a faixa da caixa: marca no alto, nome da página em pé, letra por letra
 // nos projetos o alto da faixa leva o selo, e o nome é o título da seção
 // a marca é o mesmo CD do favicon, girando devagar
