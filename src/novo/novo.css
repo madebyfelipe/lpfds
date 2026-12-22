@@ -533,7 +533,7 @@ main > .shelf--video > header:has(.setas) { grid-template-columns: minmax(0, 1fr
 @media (max-width: 900px) and (max-height: 720px) { .title .desk__now { display: none; } }
 .desk__do a.so-desk { --c: #d3142f; --t: #fff; background: linear-gradient(rgb(255 255 255 / .42), rgb(255 255 255 / .06) 40%, transparent 41% 74%, rgb(255 255 255 / .28)), var(--c); }
 .shelf--v0 { --b: #0a0d14; } .card { width: min(45vw, 700px); } .title:has(.card) .desk { gap: 40px; }
-.recorte--0 { background-image: url(/assets/novo/f-tapete.webp); background-size: auto 300%; background-position: 79% 21%; }
+.recorte--0 { background: url(/assets/novo/r-cds.webp) 50% 50% / cover no-repeat; }
 .end__links a { padding: 11px 0; } .card__now a { padding: 11px 0; margin: -11px 0; }
 @media (max-width: 900px) { .title > .desk { grid-row: 3; } .title > .lombo { grid-row: 2; } }
 @media (max-width: 900px) { .title--tempo > .desk { z-index: 2; } }
