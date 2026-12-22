@@ -7,7 +7,11 @@ Estrutura (`src/novo`, JavaScript puro e WebGL2): `main.js` escolhe a página pe
 
 Michelangelo só na abertura da home e nas mãos do fechamento. O resto usa as fotos `public/assets/novo/f-*.webp`: gente em situação estranha, flash duro, uma ideia por projeto. Nunca usar marca, símbolo ou personagem da Sony.
 
-Marca (`public/assets/marca`, kit do Felipe): selo フ cromado na faixa e no disco da pintura; F com anel no fechamento e no Sobre; フ simples no menu e no favicon; faixa vermelha フェリペ・シルバ só no menu do celular e no Sobre. Cores: #0a0d14, #e61e3c, #cfe5fb, #f3f3f5. Botões são teclas de plástico (`.botao`, `.desk__do a`).
+Marca (`public/assets/marca`, kit do Felipe): selo フ cromado na faixa e no disco da pintura; F com anel no fechamento e no Sobre; フ simples no menu e no favicon; faixa vermelha フェリペ・シルバ só no Sobre. Cores: #0a0d14, #e61e3c, #cfe5fb, #f3f3f5. Botões são teclas de plástico (`.botao`, `.desk__do a`).
+
+Menu do celular: tela inicial de console, branca, com seis canais (`public/assets/menu`, objetos de plástico translúcido) e a barra com relógio; azul #2fb9ee só ali. Nunca usar marca, ícone ou som da Nintendo.
+
+Fundos: Marca e campanha é plástico gelo com gotas (`gotas.webp`); o tapete (`tapete.webp`) é só do Sobre e repete sem espelhar. Disco sempre com furo no centro, dos dois lados.
 
 Celular: um aparelho por projeto, filas para o lado (`.trilho`), trajetória em lista.
 

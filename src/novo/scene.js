@@ -40,17 +40,17 @@ void main(){
   vec3 c = picture(q);
   vec3 U = uM[0], V = uM[1], N = uM[2], E = vec3(0., 0., 4.6);
   // o disco faz sombra e devolve um leque de cor na pintura
-  vec2 e = (px - uC) / uR; e.y = -e.y; float far = length(e);
-  c *= 1. - .5 * uIn * smoothstep(1.35 + uNear * .5, .8, length((e + vec2(.10, .16) * (1. + uNear * 2.)) * vec2(1. / max(abs(N.z), .28), 1.)));
+  vec2 e = (px - uC) / uR; e.y = -e.y; float far = length(e), furo = smoothstep(.13, .36, far); // pelo furo se vê a pintura limpa
+  c *= 1. - .5 * uIn * furo * smoothstep(1.35 + uNear * .5, .8, length((e + vec2(.10, .16) * (1. + uNear * 2.)) * vec2(1. / max(abs(N.z), .28), 1.)));
   { vec2 z = (px - uC) / uGlow; float d = length(z), an = atan(-z.y, z.x); vec3 fan = .5 + .5 * cos(an * 3. + N.x * 7. + d * 5. + vec3(0., 2.1, 4.2));
     float ray = pow(abs(cos(an - .8 - N.x * 1.6)), 10.) + .7 * pow(abs(cos(an + 1.1 + N.x * 1.1)), 26.);
-    c += fan * fan * uIn * ray * .62 * smoothstep(1., .0, d) + vec3(.55, .75, 1.) * .22 * uIn * exp(-d * 7.); }
+    c += fan * fan * uIn * furo * ray * .62 * smoothstep(1., .0, d) + vec3(.55, .75, 1.) * .22 * uIn * furo * exp(-d * 7.); }
   vec3 D = normalize(vec3(e, 0.) - E); float w = fwidth(far) * 1.2;
   for (int i = 0; i < 2; i++) { // face de trás primeiro: a espessura do policarbonato
     float t = (dot(N, N) * (i == 0 ? -.03 : 0.) * sign(N.z) - dot(E, N)) / dot(D, N); vec3 h = E + D * t; vec2 d = vec2(dot(h, U), dot(h, V)); float r = length(d);
-    float in1 = smoothstep(1. + w, 1. - w, r) * mix(1., smoothstep(.125 - w, .125 + w, r), uHub) * uIn; if (in1 <= 0.) continue;
+    float in1 = smoothstep(1. + w, 1. - w, r) * smoothstep(.125 - w, .125 + w, r) * uIn; if (in1 <= 0.) continue;
     if (i == 0) { c = mix(c, vec3(.55, .74, .95), in1 * .8); continue; }
-    bool face = N.z > 0.; vec3 n = N * sign(N.z), rad = normalize(U * d.x + V * d.y), tan_ = cross(n, rad);
+    bool face = N.z > 0.; float hb = face ? uHub : 1.; vec3 n = N * sign(N.z), rad = normalize(U * d.x + V * d.y), tan_ = cross(n, rad);
     vec3 L1 = normalize(vec3(-.55, .75, .62)), L2 = normalize(vec3(.8, -.25, .5)), L3 = normalize(vec3(.1, .95, -.1));
     vec3 H1 = normalize(L1 - D), H2 = normalize(L2 - D), R = reflect(D, n);
     float a1 = pow(max(1. - pow(dot(rad, H1), 2.), 0.), 90.), a2 = pow(max(1. - pow(dot(rad, H2), 2.), 0.), 60.);
@@ -65,8 +65,8 @@ void main(){
     // miolo e borda são plástico transparente
     vec3 clear = picture(px + rad.xy * vec2(1., -1.) * uR * .12) * .82 + .16 + a1 * .4;
     float hub = smoothstep(.355 + w, .355 - w, r), rim = smoothstep(.972 - w, .972 + w, r);
-    disc = mix(disc, clear, max(hub * .86 * uHub, rim * .8 * uHub));
-    float ln = uHub * smoothstep(.012 + w, .0, abs(r - .355)) + smoothstep(.010 + w, .0, abs(r - .255)) * .7 * uHub + smoothstep(.014 + w, .0, abs(r - .135)) * uHub + smoothstep(.007 + w, 0., abs(r - .994));
+    disc = mix(disc, clear, max(hub * .86 * hb, rim * .8 * hb));
+    float ln = hb * smoothstep(.012 + w, .0, abs(r - .355)) + smoothstep(.010 + w, .0, abs(r - .255)) * .7 * hb + smoothstep(.014 + w, .0, abs(r - .135)) + smoothstep(.007 + w, 0., abs(r - .994));
     disc += ln * .3 * (.4 + .9 * abs(dot(rad, normalize(vec3(-.6, .8, 0.)))));
     disc += pow(max(dot(R, L1), 0.), 60.) * .7;
     c = mix(c, disc, in1);
@@ -104,7 +104,7 @@ export async function start(canvas, { onDisc }) {
   const N = '/assets/novo/'
   const [back, adao, deus, selo] = await Promise.all([image(`${N}fundo.webp`), image(`${N}adao.webp`), image(`${N}deus.webp`), image('/assets/marca/selo.webp')])
   texture(back, 0); texture(adao, 1); texture(deus, 2)
-  const mine = { t: texture(selo, 3), print: 0, hub: 0 } // o disco do Felipe é o selo フ, sem furo no meio
+  const mine = { t: texture(selo, 3), print: 0, hub: 0 } // o selo フ é impresso até o furo; o miolo transparente só aparece no verso
   gl.uniform1i(u.uBack, 0); gl.uniform1i(u.uAdao, 1); gl.uniform1i(u.uDeus, 2); gl.uniform1i(u.uInk, 3)
   gl.uniform2f(u.uSzA, adao.naturalWidth, adao.naturalHeight); gl.uniform2f(u.uSzG, deus.naturalWidth, deus.naturalHeight)
 
