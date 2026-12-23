@@ -12,8 +12,8 @@
    "Interactive method panel",
    "Blog and FAQ"
   ],
-  "execution": "Built the branch website: a bold opening, who we are with the network's numbers, the V4 Method in a navigable panel, detailed solutions, blog, FAQ and a direct line to the Sorocaba team.",
-  "about": "V4 Sorocaba is V4 Company's branch in the city: the same structure, method and tools as the network, with its own team and office. The website had to hold that double reading — the weight of an operation with more than 260 franchises and the closeness of a team that serves companies in the region — without turning into a generic institutional catalogue.\n\nThe structure starts with the promise and moves down to the proof: a dark opening with the brand in the foreground, the network's numbers right below and, next, the V4 Method in an interactive panel where the visitor picks a pillar and sees what sits inside it. The solutions follow the same reading logic, with the acquisition funnel panel, and the rest of the page alternates content, blog posts, FAQ and the path to talk to the team.",
+  "execution": "Branch website: a dark opening with the brand set large, the network's numbers, the V4 Method in a navigable panel, solutions, blog, FAQ and a direct line to the Sorocaba team.",
+  "about": "V4 Sorocaba runs on V4 Company's structure, method and tools, with its own team and office. Visitors need to get two things fast: the network has more than 260 franchises, and the people who answer are in town.\n\nThe brand opens the page and the network's numbers come right below. In the V4 Method, the visitor picks a pillar and sees what is inside it. The solutions use the same kind of panel, now with the acquisition funnel. Then come the blog posts, the FAQ and the contact with the team.",
   "presentationText": null,
   "url": "v4oliveira.com.br",
   "gallery": [
@@ -79,7 +79,7 @@
   "client": "Grupo Carnevali",
   "category": "Landing page",
   "tagline": "Website for a company working in engineering, steel structures, metalwork and glass in Santos, Brazil.",
-  "statement": "Every stage of the build is trust.",
+  "statement": "The finished work comes before the quote form.",
   "scope": [
    "Institutional website",
    "Art direction",
@@ -87,8 +87,8 @@
    "Project gallery",
    "Quote form"
   ],
-  "execution": "Structured the site around the company's service lines, a project portfolio with before, during and after photos, boilerwork services and a step-by-step quote journey adapted to each type of job.",
-  "about": "Grupo Carnevali works with engineering projects, steel structures, renovations, metalwork, window frames and glass solutions. These are technical services that visitors usually have a hard time comparing, because most companies in the field never show what they have already delivered. The website exists to fix that imbalance: instead of promising, it presents job by job.\n\nThe page opens with the proposition and goes straight to the six service lines, each with its own quote path. The portfolio shows before, during and after on the projects that went through refurbishment, and every card opens a photo gallery. Then come the differentiators, the sectors served, the steps of a first contact, the FAQ and a form that asks for the type of service, location and stage of the build before sending the request.",
+  "execution": "Website with six service lines, a project portfolio with before, during and after photos, boilerwork services and a step-by-step quote request that changes with the type of job.",
+  "about": "Grupo Carnevali does engineering works, steel structures, renovations, metalwork, window frames and glass. Companies in this field are hard to compare, because most of them do not show what they have built. Here the finished work comes first.\n\nThe page opens with the offer and leads to the six service lines, each with its own quote request. The portfolio has before, during and after photos of the renovated projects, and each card opens a photo gallery. The form asks for the type of service, the place and the stage of the work before sending.",
   "presentationText": null,
   "url": "carnevali.vercel.app",
   "gallery": [
@@ -147,18 +147,18 @@
  {
   "slug": "sdr-de-ia",
   "client": "Oliveira & Co",
-  "category": "Landing page",
-  "tagline": "Launch landing page for Oliveira & Co's AI SDR, from the offer to the comparison with human reps.",
+  "category": "Product and landing page",
+  "tagline": "An AI sales rep that answers the lead in 8 seconds, books the meeting and fills in the CRM.",
   "statement": "No lead waits five minutes.",
   "scope": [
+   "Product design",
    "Landing page",
    "Art direction",
    "Offer copy",
-   "Plans and pricing",
-   "Demo"
+   "Built with AI"
   ],
-  "execution": "Built the product launch page: a bold opening, operation numbers, the components of the AI SDR, a seven-day rollout, a side-by-side with human reps, plans by sales stage and a demo capture.",
-  "about": "The AI SDR is Oliveira & Co's product that answers every lead within seconds, qualifies the conversation and hands the contact over ready for the CRM. The landing page had to sell software the visitor has never seen to owners who have already been let down by generic automation. The answer was to show the product working before talking about plans.\n\nThe page opens with the promise and a slice of the interface, followed by the numbers behind the operation. Then come the four blocks that make up the solution, the seven-day rollout plan, a testimonial from a team already running it and a table that puts a human SDR and an AI SDR side by side, without hiding what each one does best. The plans close the read by sales stage, and the demo is the only conversion path on the page.",
+  "execution": "I made the landing page and the product screens: inbox, lead page, calendar, pipeline, assistant and agent settings. All of it built with AI.",
+  "about": "The AI SDR answers on WhatsApp, Instagram and e-mail, asks what a sales rep would ask and books the meeting. The people buying it are business owners who already had a bad time with chatbots, so the page shows a conversation happening before it talks about price.\n\nInside the product, the conversation, the lead page and the pipeline tell the same story from three places. Every score comes with the sentence the lead wrote, the card created by the AI is marked in the pipeline, and the team can take over the chat at any moment. The screens here come from the public demo, with made-up data.",
   "presentationText": null,
   "url": "ai.v4oliveira.com.br",
   "gallery": [
@@ -170,22 +170,27 @@
    {
     "src": "/assets/design/sdr-de-ia/02.jpg",
     "w": 1400,
-    "h": 873
+    "h": 1381
    },
    {
     "src": "/assets/design/sdr-de-ia/03.jpg",
     "w": 1400,
-    "h": 1352
+    "h": 823
    },
    {
     "src": "/assets/design/sdr-de-ia/04.jpg",
     "w": 1400,
-    "h": 893
+    "h": 719
    },
    {
     "src": "/assets/design/sdr-de-ia/05.jpg",
     "w": 1400,
-    "h": 776
+    "h": 700
+   },
+   {
+    "src": "/assets/design/sdr-de-ia/07.jpg",
+    "w": 1400,
+    "h": 894
    },
    {
     "src": "/assets/design/sdr-de-ia/06.jpg",
@@ -201,32 +206,203 @@
   "aboutImageFit": "contain",
   "website": {
    "url": "ai.v4oliveira.com.br",
-   "intro": "The product landing page in full: promise, numbers, the AI SDR components, rollout, comparison, plans and demo. Scroll inside the window to go through the page.",
+   "intro": "The product landing page from top to bottom. Scroll inside the window.",
    "pages": [
     {
      "label": "Home",
      "path": "/",
-     "description": "Opening with the product on screen, operation numbers, AI SDR components, rollout, testimonial, comparison, plans, FAQ and demo.",
+     "description": "Opening with the product on screen, operation numbers, a live conversation, the four rollout steps, testimonial, comparison with a human rep, plans and FAQ.",
      "src": "/assets/design/sdr-de-ia/site-01.webp",
      "w": 1200,
-     "h": 10265
+     "h": 8433
     }
    ]
-  }
+  },
+  "title": "AI SDR, Oliveira & Co",
+  "product": true
+ },
+ {
+  "slug": "black-berry",
+  "client": "Black Berry",
+  "product": true,
+  "category": "SaaS product",
+  "tagline": "Clients approve a whole month of posts from their phone, by swiping.",
+  "statement": "A whole month of posts, approved from a phone.",
+  "scope": [
+   "Product design",
+   "Interface",
+   "Built with AI"
+  ],
+  "execution": "A SaaS for small social media agencies. The client opens a link, no password, and approves or asks for changes piece by piece.",
+  "about": "The answer reaches the team right away. Tasks, workflow and client accounts live in the same product, so nobody has to dig through a chat to find out what was approved.\n\nThere are three areas: content approval, team tasks and after-sale, with the health of each account. I designed the screens and built the product with AI. The code is open on GitHub.",
+  "presentationText": null,
+  "url": null,
+  "gallery": [
+   {
+    "src": "/assets/design/black-berry/01.jpg",
+    "w": 1400,
+    "h": 875
+   },
+   {
+    "src": "/assets/design/black-berry/02.jpg",
+    "w": 1400,
+    "h": 875
+   },
+   {
+    "src": "/assets/design/black-berry/03.jpg",
+    "w": 1400,
+    "h": 875
+   },
+   {
+    "src": "/assets/design/black-berry/04.jpg",
+    "w": 720,
+    "h": 1558
+   }
+  ],
+  "image": "/assets/design/black-berry/cover.jpg",
+  "w": 1100,
+  "h": 688
+ },
+ {
+  "slug": "health-score",
+  "client": "Health Score",
+  "product": true,
+  "category": "Dashboard",
+  "tagline": "Shows who is drifting away before the renewal.",
+  "statement": "You see who is leaving before the renewal.",
+  "scope": [
+   "Product design",
+   "Dashboard",
+   "Built with AI"
+  ],
+  "execution": "A dashboard for the client portfolio of an agency unit, V4 Oliveira. Each account gets a 0 to 100 score from performance and relationship.",
+  "about": "The account page shows the score and where it drops. The portfolio is sorted by risk, with the client in the worst shape on the first line. The model is open: anyone on the team can see how much each dimension weighs.\n\nA daily job recomputes the score and keeps the history. The calculation is covered by 20 tests. I designed the screens and built the dashboard with AI.",
+  "presentationText": null,
+  "url": null,
+  "gallery": [
+   {
+    "src": "/assets/design/health-score/01.jpg",
+    "w": 1400,
+    "h": 875
+   },
+   {
+    "src": "/assets/design/health-score/02.jpg",
+    "w": 1400,
+    "h": 875
+   },
+   {
+    "src": "/assets/design/health-score/03.jpg",
+    "w": 1400,
+    "h": 875
+   },
+   {
+    "src": "/assets/design/health-score/04.jpg",
+    "w": 720,
+    "h": 1558
+   }
+  ],
+  "image": "/assets/design/health-score/cover.jpg",
+  "w": 1100,
+  "h": 688
+ },
+ {
+  "slug": "sonar",
+  "client": "Sonar",
+  "product": true,
+  "category": "Landing page",
+  "tagline": "The product demo runs inside the page itself.",
+  "statement": "The visitor tries the product while reading.",
+  "scope": [
+   "Landing page",
+   "Interaction",
+   "Built with AI"
+  ],
+  "execution": "Landing page for an AI agent that talks to visitors and qualifies leads. The chat field follows the whole scroll.",
+  "about": "You can talk to the agent at any point of the page and watch the diagnosis being filled in next to the chat. A clock you can drag shows what happens to a lead while the team sleeps.\n\nThen come the plans and a comparison with forms, chatbots and booking links, for people who already pay for one of those. The code is open on GitHub.",
+  "presentationText": null,
+  "url": null,
+  "gallery": [
+   {
+    "src": "/assets/design/sonar/01.jpg",
+    "w": 1400,
+    "h": 875
+   },
+   {
+    "src": "/assets/design/sonar/02.jpg",
+    "w": 1400,
+    "h": 875
+   },
+   {
+    "src": "/assets/design/sonar/03.jpg",
+    "w": 1400,
+    "h": 875
+   },
+   {
+    "src": "/assets/design/sonar/04.jpg",
+    "w": 720,
+    "h": 1558
+   }
+  ],
+  "image": "/assets/design/sonar/cover.jpg",
+  "w": 1100,
+  "h": 688
+ },
+ {
+  "slug": "designers-belt",
+  "client": "Designer’s Belt",
+  "product": true,
+  "category": "Windows app",
+  "tagline": "The small tools designers need, one shortcut away.",
+  "statement": "Ten small tools, one shortcut away.",
+  "scope": [
+   "Product design",
+   "Windows app",
+   "Website",
+   "Built with AI"
+  ],
+  "execution": "A native Windows app, in development. It finds the font in any region of the screen, picks colors, converts images and keeps a library per client.",
+  "about": "A tray icon and a few hotkeys open small floating tools. The Bunker keeps files, fonts, colors, logos and brand kits on the computer, works offline and is meant to drag straight into Photoshop, Illustrator and Figma.\n\nThe website explains the app with the interface in motion, and the brand’s cat follows the cursor. At rest the app was measured at about 30 MB of memory.",
+  "presentationText": null,
+  "url": "designerbelt-site.vercel.app",
+  "gallery": [
+   {
+    "src": "/assets/design/designers-belt/01.jpg",
+    "w": 1400,
+    "h": 875
+   },
+   {
+    "src": "/assets/design/designers-belt/02.jpg",
+    "w": 1400,
+    "h": 875
+   },
+   {
+    "src": "/assets/design/designers-belt/03.jpg",
+    "w": 1400,
+    "h": 875
+   },
+   {
+    "src": "/assets/design/designers-belt/04.jpg",
+    "w": 720,
+    "h": 1558
+   }
+  ],
+  "image": "/assets/design/designers-belt/cover.jpg",
+  "w": 1100,
+  "h": 688
  },
  {
   "slug": "estruturart",
   "client": "Estruturart Capital",
   "category": "Landing page",
-  "tagline": "Institutional website and performance ads for a group offering corporate financial solutions.",
-  "statement": "Financial strength has to be communicated too.",
+  "tagline": "Website and ads for a group that offers financial solutions to companies.",
+  "statement": "Home Equity explained to business owners.",
   "scope": [
    "Institutional website",
    "Art direction",
    "Ads for paid media"
   ],
-  "execution": "Developed the institutional website and created the ads that present Home Equity, a digital account and capital solutions with clarity and a consistent visual system.",
-  "about": "Estruturart brings together different financial fronts for companies, from receivables anticipation to Home Equity. The institutional website organises that portfolio into clear navigation, presenting each solution, the group's differentiators and the contact paths without losing the sense of solidity the sector demands.\n\nThe communication carries on into the performance ads. The pieces turn complex topics into direct messages, combining pain and solution copy, high-impact images and the identity in orange, black and white. The result is a system that stays consistent between the campaign destination and the ads that bring the audience to it.",
+  "execution": "The group's website and three ads presenting Home Equity, a digital account and capital solutions.",
+  "about": "Estruturart serves companies with receivables anticipation, Home Equity, a digital account and other capital solutions. The website presents each solution, what sets the group apart and how to get in touch.\n\nThe ads share the same look: orange, black and white, one problem per piece and the solution right below. Whoever clicks an ad lands on a page they recognise.",
   "presentationText": "The three ads delivered for the Home Equity and financial solutions campaigns.",
   "url": "estruturart.com.br",
   "gallery": [
@@ -290,16 +466,16 @@
   "slug": "arflam-engenharia",
   "client": "Arflam Engenharia",
   "category": "Landing page",
-  "tagline": "Lead generation landing page for 2D and 3D structural design, with qualification of every quote request.",
-  "statement": "Confidence to build starts before construction.",
+  "tagline": "Landing page that sells 2D and 3D structural design and qualifies every quote request.",
+  "statement": "Clients see the structure in 3D before asking for a quote.",
   "scope": [
    "Landing page",
    "Conversion copy",
    "Qualification form",
    "3D visualisation"
   ],
-  "execution": "Structured the page, presented the services and built a quote journey connected to WhatsApp, with an interactive 3D view of the structure.",
-  "about": "Arflam needed to explain a technical service without pushing away the people who are still starting to plan their build. The page leads the visitor from problem to solution: the architectural design sent by the client becomes structural calculations, drawings and a 3D model, with a responsible engineer and a deliverable ready for construction and city hall.\n\nThe experience includes a 3D view that switches between new build and extension, blocks that answer the main questions and a six-question form. The answers qualify the type and stage of the build before the WhatsApp conversation opens, which makes the first contact more objective for both client and engineering team.",
+  "execution": "A page with the services, the structure in interactive 3D and a six-question form that ends on WhatsApp.",
+  "about": "Arflam sells a technical service to people who are sometimes just starting to plan the build. The page explains the path: the client sends the architectural design and gets structural calculations, drawings and a 3D model, with a responsible engineer and files ready for the site and for city hall.\n\nThe 3D structure switches between new build and extension. The most common questions are answered on the page. The form asks six questions about the type and the stage of the work, then opens the WhatsApp chat with those answers in place.",
   "presentationText": null,
   "url": "lp-arflam-engenharia.vercel.app",
   "gallery": [
@@ -339,15 +515,15 @@
   "slug": "prismapay",
   "client": "PrismaPay",
   "category": "Landing page",
-  "tagline": "Landing page and performance ads for business-to-business currency exchange and global payments.",
-  "statement": "Global operations call for a message without borders.",
+  "tagline": "Landing page and ads for currency exchange and international payments between companies.",
+  "statement": "A simulator shows how much a company saves on exchange.",
   "scope": [
    "Landing page",
    "Art direction",
    "Ads for paid media"
   ],
-  "execution": "Developed the presentation and conversion page with a savings simulator and product demos, plus a series of six ads for the digital campaigns.",
-  "about": "PrismaPay offers currency exchange, international payments and financial infrastructure for companies that buy and sell across borders. The landing page organises that ecosystem into a conversion-driven narrative, starting with paying suppliers abroad and moving on to how the platform works, the audiences it serves and the other services.\n\nProduct elements make the proposition tangible: exchange simulations, transfer tracking, a spread comparison and multi-currency account dashboards. In the ads, the same visual and verbal language adapts to messages of freedom, strategy and simplicity, keeping the brand recognisable from the ad to the landing page.",
+  "execution": "A page with a savings simulator and product screens, plus a series of six ads.",
+  "about": "PrismaPay handles currency exchange and international payments for companies that buy and sell abroad. The page starts with the most common case, paying a supplier overseas, and only then shows how the platform works, who it serves and the other services.\n\nThe product is shown working: exchange simulation, transfer tracking, spread comparison and a multi-currency account. The six ads look and sound like the page.",
   "presentationText": "The full series of ads that positioned PrismaPay across the digital campaigns.",
   "url": "lp.prismapay.com.br",
   "gallery": [
@@ -735,8 +911,8 @@
   "slug": "rei-das-barras",
   "client": "Rei das Barras",
   "category": "Brand",
-  "tagline": "Visual system and brand applications for a company working in accessibility solutions.",
-  "statement": "Accessibility gains presence in every detail.",
+  "tagline": "Identity applied for a company working in accessibility solutions.",
+  "statement": "The same brand on the box, the van and the storefront.",
   "scope": [
    "Identity applications",
    "Packaging",
@@ -744,8 +920,8 @@
    "Signage",
    "Uniforms"
   ],
-  "execution": "Art direction and application of the identity to packaging, catalogue, uniforms, fleet, signage and storefront, creating a consistent system across the brand's touchpoints.",
-  "about": "The project translates Rei das Barras' work into a recognisable and functional visual presence. Deep blue carries the sense of safety, while orange creates contrast and highlights the signature across materials, always with clear reading and a close tie to the world of construction and accessibility.\n\nThe applications cover the full path of the product and the company: packaging, sales catalogue, point-of-sale communication, uniforms, vehicle and storefront. Every piece follows the same system of colour, typography and composition, which keeps the brand consistent both when presenting to a client and in the daily work of installation and service.",
+  "execution": "Art direction and application of the identity to packaging, catalogue, uniforms, fleet, signage and storefront.",
+  "about": "Rei das Barras sells accessibility solutions. The deep blue says safety and the orange picks out the signature on every material, with clear reading.\n\nThe brand went onto the packaging, the catalogue, the point of sale, the uniforms, the vehicle and the storefront. Colour, type and layout follow the same rule on every piece, from the sale to the installation.",
   "presentationText": "The seven applications delivered, from the product packaging to the storefront.",
   "url": null,
   "gallery": [
@@ -808,8 +984,8 @@
   "slug": "alves-nabuco",
   "client": "Alves & Nabuco",
   "category": "Brand",
-  "tagline": "Strategy, content, design and performance for a law firm focused on tax and labour law.",
-  "statement": "Authority is built by publishing.",
+  "tagline": "Content, website, video and ads for a tax and labour law firm.",
+  "statement": "Twelve months of content for a law firm.",
   "scope": [
    "Content strategy",
    "Google Ads",
@@ -818,9 +994,9 @@
    "Sales presentations",
    "Photo and video"
   ],
-  "execution": "Content strategy, media management, the institutional website and audiovisual production run as one operation across a 12-month partnership.",
-  "about": "The project started with content. We built an editorial line for LinkedIn and Instagram, turning tax and labour law topics into clear posts, with a steady publishing rhythm and language tuned to each channel. The operation covers topics, writing, design and distribution, alongside Google Ads campaigns aimed at qualified client acquisition.\n\nOver time the scope grew to the firm's whole presence. We developed the new website, the brand applications and the presentation templates used in meetings and proposals. Audiovisual production started feeding the channels with video recordings and photo sessions of the partners and the office, which guarantees original, consistent material at every touchpoint.",
-  "presentationText": "The full editorial line — every post produced during the partnership, in chronological order.",
+  "execution": "Content, media, website and video over a 12-month partnership.",
+  "about": "The work started with content: LinkedIn and Instagram posts that explain tax and labour law in plain language, each channel in its own tone. That covers planning, writing, design and publishing, plus the Google Ads campaigns to bring in clients.\n\nThen came the new website, the brand applications and the slide templates for meetings and proposals. Videos and photos of the partners and the office gave the channels material of their own.",
+  "presentationText": "Every post from the partnership, in chronological order.",
   "url": "advocaciaalvesnabuco.com.br",
   "gallery": [
    {
@@ -1083,7 +1259,7 @@
     {
      "label": "Home",
      "path": "/",
-     "description": "Preventive positioning, practice areas and a three-step method — the firm's front door.",
+     "description": "Preventive positioning, practice areas and a three-step method.",
      "src": "/assets/design/alves-nabuco/site-01.webp",
      "w": 1200,
      "h": 3109
@@ -1269,16 +1445,16 @@
   "client": "Doce & Afeto",
   "category": "Brand",
   "tagline": "Identity, visual universe and support materials for a dark kitchen bakery in Sorocaba.",
-  "statement": "Without a storefront, the brand sells.",
+  "statement": "The bakery only exists on a phone screen.",
   "scope": [
    "Visual identity",
    "Illustration",
    "Packaging",
    "Social media"
   ],
-  "execution": "Created the logo, an original illustrated universe, graphic patterns, packaging and menu pieces for social media.",
-  "about": "Doce & Afeto runs as a dark kitchen, with no dining room and no counter. Every purchase decision happens on screen, which hands the brand the job a physical store would do at the point of sale. We built the identity system from that requirement: visual signature, palette, typography and a graphic universe able to communicate flavour, care and a standard of quality before the client sees the product.\n\nThe delivery extended to the materials that keep the operation running day to day. We developed the digital menu, with reading hierarchy and product presentation designed for conversion, the packaging, letterhead and the Instagram highlights, which organise the profile as a navigable storefront: product line, ordering options, delivery area and social proof. The result is a coherent visual repertoire, applicable in any channel and reusable by the team itself.",
-  "presentationText": "The brand's universe as a whole — from the illustrated pattern to the menu and the point of sale.",
+  "execution": "Logo, original illustrations, patterns, packaging and menu pieces for social media.",
+  "about": "Doce & Afeto is a dark kitchen, with no dining room and no counter. People decide on a screen, so the brand does the job of the shop window. The kit has a logo, a palette, type and a set of original illustrations.\n\nFor daily use there are the digital menu, the packaging, the letterhead and the pinned Instagram posts, with the products, how to order, where they deliver and what customers say. The team can put new pieces together on its own.",
+  "presentationText": "The whole brand: pattern, menu and point of sale.",
   "url": null,
   "gallery": [
    {
@@ -1382,16 +1558,16 @@
   "slug": "liz-helena",
   "client": "Liz Helena",
   "category": "Content",
-  "tagline": "Visual identity and personal positioning for a student still in training.",
+  "tagline": "Personal brand for a student still in training.",
   "statement": "A personal brand starts before the diploma.",
   "scope": [
    "Visual identity",
    "Art direction",
    "Editorial content"
   ],
-  "execution": "Built the visual identity, the art direction and the editorial post system with its own language for Instagram.",
-  "about": "The project came from the need to give shape to a professional presence still under construction. Liz Helena is in training and needed a brand able to follow that path, holding the communication up in the first steps of her career without looking improvised. We developed the complete identity system: visual signature, palette, typography and a set of applications designed for immediate use on her CV, portfolio and social channels.\n\nThe delivery included presentation templates, post models for LinkedIn and Instagram and the tone-of-voice guidelines that steer each publication. The result is a coherent visual repertoire, usable right away and ready to grow with her career.",
-  "presentationText": "The brand as a whole — from the symbol to the applications, as delivered.",
+  "execution": "Visual identity, art direction and post templates for Instagram.",
+  "about": "Liz Helena is still studying and needed a brand that would work from the start of her career. The kit has a signature, a palette, type and applications for résumé, portfolio and social media.\n\nShe also got the slide templates, the post templates for LinkedIn and Instagram and a tone of voice guide for writing each post.",
+  "presentationText": "The complete brand, as delivered.",
   "url": null,
   "gallery": [
    {
@@ -1646,17 +1822,17 @@
   "slug": "know-how-experience",
   "client": "Know How Experience",
   "category": "Content",
-  "tagline": "Creative direction and full production of the communication materials for the 15th edition.",
-  "statement": "An event sells itself before it happens.",
+  "tagline": "Creative direction and every communication piece for the 15th edition.",
+  "statement": "From the TV spot to the stage.",
   "scope": [
    "Scripts",
    "Copy",
    "TV spot",
    "Institutional content"
   ],
-  "execution": "Developed the scripts, copywriting and TV spot production for the event's communication.",
-  "about": "The 15th edition of Know How Experience brought business owners, executives and investors together in Campo Grande on 22 and 23 May, at Palazzo Murano, under the theme “The 4 Pillars of Profitable Networking”. We took on every communication material for the edition, from the announcement to the event itself. The scope included the speakers' presentation scripts, the TV spot script, the paid media pieces and the tier-closing copy that kept the sales rhythm through the whole cycle.\n\nThe operation followed the logic of a launch. Each phase of the campaign called for its own package of creatives, messages and video cuts, adjusted to the sales stage and to the audience of each channel. We also ran the promotional cycle with partners, including the activation with Café com Negócios, and kept the event's visual consistency at every touchpoint: social channels, paid media, stage materials and behind-the-scenes communication.",
-  "presentationText": "From check-in to the stage — behind the scenes and creatives of the 15th edition, end to end.",
+  "execution": "Scripts, copy and the TV spot for the event's communication.",
+  "about": "The 15th edition of Know How Experience brought entrepreneurs, executives and investors to Campo Grande, on May 22 and 23, at Palazzo Murano, under the theme \"The 4 Pillars of Profitable Networking\". The delivery included the speakers' presentation scripts, the TV spot script, the paid media pieces and the copy for each ticket batch.\n\nEach stage of the sale had its own set of creatives, copy and video cuts. The partner promotions came in too, such as the one with Café com Negócios, and the event kept the same look on social media, in the ads, on stage and behind the scenes.",
+  "presentationText": "Behind the scenes and creatives of the 15th edition, from check-in to the stage.",
   "url": null,
   "gallery": [
    {
@@ -1739,14 +1915,14 @@
   "slug": "fila-zero",
   "client": "Fila Zero",
   "category": "Content",
-  "tagline": "Strategic Instagram carousels that pair education and conversion in every piece.",
+  "tagline": "Instagram carousels that teach and sell.",
   "statement": "Zero queue starts with the right content.",
   "scope": [
    "Social media content",
    "Art direction",
    "Carousels"
   ],
-  "execution": "Produced educational and sales carousels for Instagram, with consistent art direction piece by piece.",
+  "execution": "Educational and sales carousels for Instagram, all under the same art direction.",
   "about": null,
   "presentationText": "Every carousel in full, slide by slide, in the order they were delivered.",
   "url": null,
@@ -2042,7 +2218,7 @@
   "slug": "ivoei",
   "client": "iVoei",
   "category": "Brand",
-  "tagline": "A complete brand guide for an airline ticket agency — from the symbol to the application rules.",
+  "tagline": "A complete brand guide for an airline ticket agency.",
   "statement": "The whole brand fits in one guide.",
   "scope": [
    "Visual identity",
@@ -2050,9 +2226,9 @@
    "Typography",
    "Photography direction"
   ],
-  "execution": "Documented the brand system in full — logo, colour palette, typography and photography guidelines — gathered in an application guide for the team's internal use.",
-  "about": "iVoei needed a clear visual repertoire to hold up its presence as an airline ticket agency. We built a brand guide that starts from the symbol — the wings that point to the freedom of travelling — and unfolds into objective usage rules: how to apply the logo on light and dark backgrounds, which colour combinations are allowed and what should never be done with it.\n\nThe guide also sets the type family, the colour palette in its monochrome variations and the photography line that follows the brand in any channel. The result is a single reference document that anyone on the team can consult to keep the brand consistent across every application.",
-  "presentationText": "The complete guide, chapter by chapter — from the symbol to the photography guidelines.",
+  "execution": "Logo, palette, type and photography rules gathered in one guide for the team.",
+  "about": "iVoei's symbol is a pair of wings. The guide starts there and moves to the rules: how to use the logo on light and dark backgrounds, which colours go together and what never to do with the brand.\n\nIt also sets the type, the palette with its single-colour versions and the photo style. Anyone on the team can open the guide and find the answer.",
+  "presentationText": "The complete guide, chapter by chapter.",
   "url": null,
   "gallery": [
    {
@@ -2218,8 +2394,8 @@
   "slug": "dazz",
   "client": "Dazz",
   "category": "Brand",
-  "tagline": "Brand platform and visual identity for Dazz, a 360° marketing studio for small and mid-sized businesses.",
-  "statement": "A marketing studio finally got a real brand.",
+  "tagline": "The brand of Dazz, a 360° marketing studio for small and mid-sized businesses.",
+  "statement": "My own studio's brand.",
   "scope": [
    "Visual identity",
    "Copy manual",
@@ -2227,9 +2403,9 @@
    "UI components",
    "Feed posts"
   ],
-  "execution": "Dazz's brand end to end: positioning, visual identity, copy manual, UI components and feed posts. Because it is the studio's own brand, it ran as an internal project, with no contract deadline.",
-  "about": "Dazz is Felipe Silva's 360° marketing studio, bringing content, video production, media, landing pages and visual identity into one team — something the local market usually outsources or simply does not offer. The studio already delivered a complete service, but the essential part was missing: the brand. It operated with no consolidated public name, no defined voice and no visual system of its own. The challenge was to give brand shape to a service that was already strong.\n\nThe project began with a positioning discovery using the logic of branding's 3 Waves and grew into a full brand platform in the Ana Couto method: purpose, a Guide archetype that takes care, and a personality that is close, strategic and direct. From there came the tone of voice in three rules — inquisitive, consultative and confident — and a visual system with a brutalist feel in red, black and off-white, with condensed uppercase typography. Finally, the brand got real application: copy for the institutional page, the sales page and a launch feed with twelve posts ready to go to market.",
-  "presentationText": "The complete brand manual, chapter by chapter — from tone of voice and logo to palette and typography.",
+  "execution": "Positioning, visual identity, copy manual, interface components and posts. As the studio's own brand, it ran as an internal project, with no contract deadline.",
+  "about": "Dazz is my 360° marketing studio: content, video, media, landing pages and visual identity in one team. The service already existed. It had no public name, no voice and no visual system.\n\nThe positioning used the 3 Waves of branding and the Ana Couto method: purpose, a caring Guide archetype and a close, direct personality. The look is brutalist, in red, black and off-white, with condensed capitals. The brand came out already applied to the company page, the sales page and twelve launch posts.",
+  "presentationText": "The complete brand manual, chapter by chapter.",
   "url": null,
   "gallery": [
    {

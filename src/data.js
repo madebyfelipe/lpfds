@@ -33,7 +33,7 @@ const design = designJson.map((p) => ({
   kind: 'image',
   image: p.image,
   aspect: p.w / p.h,
-  title: p.client,
+  title: p.title ?? p.client,
   subtitle: p.category,
   note: `${p.tagline} ${p.execution}`.trim(), // frase curta + Execução do case (texto do site antigo)
   project: p, // página própria em /design/<slug>

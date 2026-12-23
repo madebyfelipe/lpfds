@@ -14,8 +14,8 @@ const designIndex = () => {
     load(id) {
       if (id !== `\0${ID}`) return
       for (const name of ['design.json', 'design.pt.json']) this.addWatchFile(fileURLToPath(file(name))) // projeto novo aparece sem reiniciar o servidor
-      const en = read('design.json').map(({ slug, client, category, tagline, execution, url, image, w, h, gallery }) => ({
-        slug, client, category, tagline, execution, url, image, w, h, first: { src: gallery[0].src, w: gallery[0].w },
+      const en = read('design.json').map(({ slug, client, title, product, category, tagline, execution, url, image, w, h, gallery }) => ({
+        slug, client, title, product, category, tagline, execution, url, image, w, h, first: { src: gallery[0].src, w: gallery[0].w },
       }))
       const pt = Object.fromEntries(Object.entries(read('design.pt.json')).map(([slug, { category, tagline, execution }]) => [slug, { category, tagline, execution }]))
       return `export const designIndex = ${JSON.stringify(en)}\nexport const designIndexPt = ${JSON.stringify(pt)}`

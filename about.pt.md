@@ -1,7 +1,7 @@
-Sou o Felipe, designer de landing pages e produtos digitais, no Brasil. Vim da direção de arte e hoje também escrevo o código do que desenho.
+Sou o Felipe, product designer e web designer, no Brasil. Vim da direção de arte. Hoje desenho a tela e uso IA, como Claude e Codex, para colocar no ar.
 
 Sites, landing pages e produtos digitais, com identidade visual e campanha quando o projeto pede. Nos últimos sete anos trabalhei com empresas e agências de tecnologia, finanças, alimentação e agronegócio.
 
-Começo entendendo como a marca se comunica e como as pessoas vão usar. Daí junto estratégia, design e tecnologia até uma ideia complexa virar uma experiência clara, bonita e que funciona.
+Começo entendendo como a marca fala e quem vai usar a tela. Desenho, coloco para funcionar e mexo até a pessoa entender sem ajuda.
 
-Software, música, energéticos, videogame e o que dá para criar com IA. Testo ferramenta nova o tempo todo, atrás de um jeito melhor de fazer as coisas.
+Software, música, energéticos, videogame e o que dá para criar com IA. Testo ferramenta nova o tempo todo.

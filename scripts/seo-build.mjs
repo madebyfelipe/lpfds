@@ -26,13 +26,15 @@ const { ABOUT, NAME } = data
 // data.js traz só o índice leve; aqui entra o case completo
 const DESIGN = data.DESIGN.map((d) => ({ ...d, project: fullProject(d.project.slug) }))
 const projectText = (p, lang) => fullText(p.slug, lang)
-const { HOME_TITLE, SITE_URL, OG_IMAGE, PERSON, pageMeta, INDEXABLE, ALL_ROUTES } = seo
-const TODAY = new Date().toISOString().slice(0, 10)
+const { UPDATED, HOME_TITLE, SITE_URL, OG_IMAGE, PERSON, pageMeta, INDEXABLE, ALL_ROUTES } = seo
+const titleOf = (p) => p.title ?? p.client
+const isApp = (p) => p.product && p.category !== 'Landing page'
+const iso = (t) => { const [m, s] = t.split(':').map(Number); return `PT${m}M${s}S` }
 const abs = (p) => (p.startsWith('http') ? p : `${SITE_URL}${p}`)
 const esc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const routeOfProject = (p) => `design/${p.slug}`
 const NAV = INDEXABLE.filter((r) => !r.startsWith('design/'))
-const LABEL = { '': 'Home', about: 'About', experience: 'Experience', coding: 'Coding', design: 'Design', video: 'Video' }
+const LABEL = { '': 'Home', about: 'About', experience: 'Experience', coding: 'Products', design: 'Design', video: 'Video' }
 
 // ---------- conteúdo por rota, num formato neutro: vira HTML e markdown ----------
 // bloco: { h2 } | { h3 } | { p } | { ul: [texto] } | { ol: [texto] } | { links: [[texto, href]] } | { lang, blocks }
@@ -46,7 +48,9 @@ function content(route) {
     B.push({ h2: 'Contact' }, { links: [[PERSON.email, `mailto:${PERSON.email}`], ...PERSON.sameAs.map((u) => [u.replace(/^https:\/\/(www\.)?/, '').replace(/\/$/, ''), u])] })
     B.push({ h2: 'Résumé' }, { links: [['Résumé (EN, PDF)', '/assets/cv/Felipe_Silva_Resume_EN.pdf'], ['Currículo (PT, PDF)', '/assets/cv/Felipe_Silva_Curriculo_PT.pdf']] })
     if (route === '') {
-      B.push({ h2: 'Selected work' }, { ul: DESIGN.map((d) => `[${d.title}](/${routeOfProject(d.project)}): ${d.project.category}. ${d.project.tagline}`) })
+      const li = (d) => `[${d.title}](/${routeOfProject(d.project)}): ${d.project.category}. ${d.project.tagline}`
+      B.push({ h2: 'Digital products' }, { ul: DESIGN.filter((d) => d.project.product).map(li) })
+      B.push({ h2: 'Client work' }, { ul: DESIGN.filter((d) => !d.project.product).map(li) })
     }
   } else if (route === 'experience') {
     const ex = LOGS.en.experience
@@ -128,25 +132,32 @@ function jsonLd(route, meta) {
   const url = abs(meta.canonical)
   const project = DESIGN.find((d) => routeOfProject(d.project) === route)?.project
   const type = route === '' || route === 'about' || route === 'experience' ? 'ProfilePage' : ['design', 'coding', 'video'].includes(route) ? 'CollectionPage' : 'WebPage'
-  const page = { '@type': type, '@id': `${url}#webpage`, url, name: meta.title, description: meta.description, isPartOf: { '@id': SITE_ID }, inLanguage: 'en', primaryImageOfPage: abs(project?.image ?? OG_IMAGE), dateModified: TODAY }
+  const page = { '@type': type, '@id': `${url}#webpage`, url, name: meta.title, description: meta.description, isPartOf: { '@id': SITE_ID }, inLanguage: 'en', primaryImageOfPage: abs(project?.image ?? OG_IMAGE), dateModified: UPDATED }
   if (type === 'ProfilePage') page.mainEntity = { '@id': PERSON_ID }; else page.author = { '@id': PERSON_ID }
   const crumbs = [{ name: NAME, url: `${SITE_URL}/` }]
   if (route.startsWith('design/')) crumbs.push({ name: 'Design', url: abs('/design') })
-  if (route) crumbs.push({ name: project?.client ?? LABEL[route] ?? route, url })
+  if (route) crumbs.push({ name: project ? titleOf(project) : LABEL[route] ?? route, url })
   const graph = [personLd, websiteLd, page, { '@type': 'BreadcrumbList', '@id': `${url}#breadcrumb`, itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: c.url })) }]
   page.breadcrumb = { '@id': `${url}#breadcrumb` }
 
   if (project) {
     graph.push({
-      '@type': 'CreativeWork', '@id': `${url}#work`, name: project.client, headline: project.tagline, description: project.about?.split(/\n/)[0] ?? project.tagline,
+      '@type': isApp(project) ? 'SoftwareApplication' : 'CreativeWork', '@id': `${url}#work`, name: titleOf(project), headline: project.tagline, description: project.about?.split(/\n/)[0] ?? project.tagline,
       genre: project.category, url, image: [project.image, ...(project.gallery ?? []).map((g) => g.src)].filter(Boolean).map(abs),
       creator: { '@id': PERSON_ID }, author: { '@id': PERSON_ID }, inLanguage: 'pt-BR',
-      about: { '@type': 'Organization', name: project.client, ...(project.url ? { url: `https://${project.url}` } : {}) },
+      ...(isApp(project) ? { applicationCategory: 'BusinessApplication', operatingSystem: 'Web' } : {}),
+      ...(project.product ? {} : { about: { '@type': 'Organization', name: project.client, ...(project.url ? { url: `https://${project.url}` } : {}) } }),
       ...(project.url ? { sameAs: `https://${project.url}` } : {}),
     })
     page.mainEntity = { '@id': `${url}#work` }
   } else if (route === 'design') {
     page.mainEntity = { '@type': 'ItemList', itemListElement: DESIGN.map((d, i) => ({ '@type': 'ListItem', position: i + 1, url: abs(`/${routeOfProject(d.project)}`), name: d.title })) }
+  } else if (route === 'video') {
+    // sem uploadDate: o YouTube não entrega a data sem chave de API, e não se inventa
+    page.mainEntity = { '@type': 'ItemList', itemListElement: VIDEOS.map((v, i) => ({ '@type': 'ListItem', position: i + 1, item: {
+      '@type': 'VideoObject', name: `${v.nome.en}, ${v.tipo.en}`, description: `${v.tipo.en} edited by ${NAME}. ${v.tempo}.`, thumbnailUrl: abs(`/assets/video/${v.id}.webp`),
+      duration: iso(v.tempo), url: assiste(v), embedUrl: `https://www.youtube-nocookie.com/embed/${v.id}`, creator: { '@id': PERSON_ID },
+    } })) }
   } else if (route === 'coding') {
     page.mainEntity = { '@type': 'ItemList', itemListElement: LOGS.en.coding.entries.map((e, i) => ({
       '@type': 'ListItem', position: i + 1,
@@ -186,7 +197,7 @@ function head(route, meta) {
     `<meta property="og:image" content="${image}" />`,
     ...(route === '' ? ['<link rel="preload" href="/assets/novo/deus.webp" as="image" />'] : []),
     ...(project ? [] : ['<meta property="og:image:width" content="1200" />', '<meta property="og:image:height" content="630" />']),
-    `<meta property="og:image:alt" content="${esc(project ? `${project.client}: ${project.tagline}` : HOME_TITLE)}" />`,
+    `<meta property="og:image:alt" content="${esc(project ? `${titleOf(project)}: ${project.tagline}` : HOME_TITLE)}" />`,
     '<meta property="og:locale" content="en_US" />',
     '<meta property="og:locale:alternate" content="pt_BR" />',
     ...(route === '' || route === 'about' ? ['<meta property="profile:first_name" content="Felipe" />', '<meta property="profile:last_name" content="Silva" />'] : []),
@@ -204,10 +215,10 @@ if (!template.includes('<title>Felipe</title>') || !template.includes('<div id="
 
 function staticBody(route, meta) {
   const project = DESIGN.find((d) => routeOfProject(d.project) === route)?.project
-  const h1 = route === '' ? HOME_TITLE : project ? project.client : (meta.title.split(' — ')[0])
+  const h1 = route === '' ? HOME_TITLE : project ? titleOf(project) : (meta.title.split(' — ')[0])
   const nav = NAV.map((r) => `<a href="/${r}">${esc(LABEL[r])}</a>`).join(' · ')
   return `<div class="seo-static">
-<header><p><a href="/">${NAME}</a>, ${PERSON.jobTitle.join(' & ')} for the web</p><nav aria-label="Site">${nav} · <a href="/llms.txt">llms.txt</a></nav></header>
+<header><p><a href="/">${NAME}</a>, ${PERSON.jobTitle.join(', ').toLowerCase()}</p><nav aria-label="Site">${nav} · <a href="/llms.txt">llms.txt</a></nav></header>
 <main><h1>${esc(h1)}</h1>
 ${toHtml(content(route))}
 </main>
@@ -226,7 +237,7 @@ const write = (rel, body) => { const f = join(DIST, rel); mkdirSync(dirname(f), 
 
 for (const route of ALL_ROUTES) write(route ? `${route}.html` : 'index.html', page(route))
 write('404.html', template.replace('<title>Felipe</title>', `<title>Page not found — ${NAME}</title>\n    <meta name="robots" content="noindex, follow" />`)
-  .replace('<div id="root"></div>', `<div id="root"><div class="seo-static"><h1>Page not found</h1><p><a href="/">${NAME}, ${PERSON.jobTitle.join(' & ')}</a></p></div></div>`))
+  .replace('<div id="root"></div>', `<div id="root"><div class="seo-static"><h1>Page not found</h1><p><a href="/">${NAME}, ${PERSON.jobTitle.join(', ')}</a></p></div></div>`))
 
 // ---------- markdown por página ----------
 const mdPage = (route) => {
@@ -248,7 +259,7 @@ write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${INDEXABLE.map((r) => `  <url>
     <loc>${abs(r ? `/${r}` : '/')}</loc>
-    <lastmod>${TODAY}</lastmod>
+    <lastmod>${UPDATED}</lastmod>
     <priority>${priority(r)}</priority>
 ${imgs(r).map((src) => `    <image:image><image:loc>${esc(abs(src))}</image:loc></image:image>`).join('\n')}
   </url>`).join('\n')}
@@ -259,7 +270,7 @@ ${imgs(r).map((src) => `    <image:image><image:loc>${esc(abs(src))}</image:loc>
 // Content-Signal (contentsignals.org): busca, respostas de IA e treino liberados (pedido do Felipe, 13/12/2026).
 const BOTS = ['Googlebot', 'Google-Extended', 'Bingbot', 'Applebot', 'Applebot-Extended', 'DuckDuckBot', 'GPTBot', 'OAI-SearchBot', 'ChatGPT-User', 'ClaudeBot', 'Claude-SearchBot', 'Claude-User', 'anthropic-ai', 'PerplexityBot', 'Perplexity-User', 'Amazonbot', 'meta-externalagent', 'FacebookBot', 'CCBot', 'cohere-ai', 'MistralAI-User', 'YouBot', 'Bytespider', 'LinkedInBot', 'Twitterbot']
 write('robots.txt', `# robots.txt — ${SITE_URL.replace(/^https?:\/\//, '')}
-# ${NAME}, ${PERSON.jobTitle.join(' & ')} for the web.
+# ${NAME}, ${PERSON.jobTitle.join(', ').toLowerCase()}.
 # For agents and LLMs: /llms.txt (summary) · /llms-full.txt (everything) · every page also as markdown at <page>.md
 
 User-agent: *
@@ -275,9 +286,11 @@ Sitemap: ${SITE_URL}/sitemap.xml
 
 // ---------- llms.txt / llms-full.txt ----------
 const faq = [
-  [`Who is ${NAME}?`, `${PERSON.description.replace('Designer', `${NAME} is a designer`)}`],
-  [`What does ${NAME} do?`, `Design and code for the web: websites, high-converting landing pages, brand identities, key visuals, digital campaigns and motion. Also builds software and AI agents (React, Next.js, Claude).`],
-  [`Which clients and projects has ${NAME} worked on?`, DESIGN.map((d) => `${d.title} (${d.project.category})`).join(', ') + '.'],
+  [`Who is ${NAME}?`, `${NAME} is a p${PERSON.description.slice(1)}`],
+  [`What does ${NAME} do?`, `Designs landing pages, websites, dashboards and SaaS products, and builds them with AI tools (Claude, Codex). Also does brand, campaigns and video editing.`],
+  [`Which digital products has ${NAME} designed?`, DESIGN.filter((d) => d.project.product).map((d) => `${d.title}: ${d.project.tagline}`).join(' ')],
+  [`Does ${NAME} work remotely?`, 'Yes, from Brazil, on US or EU hours.'],
+  [`Which clients has ${NAME} worked for?`, DESIGN.filter((d) => !d.project.product).map((d) => `${d.title} (${d.project.category})`).join(', ') + '.'],
   [`Where is ${NAME} based, and in which languages?`, 'Brazil. English (fluent, C2) and Portuguese (native).'],
   [`How do I contact or hire ${NAME}?`, `Email ${PERSON.email}, or LinkedIn ${PERSON.sameAs[0]}.`],
 ]
@@ -289,7 +302,7 @@ write('llms.txt', `# ${NAME}
 
 > ${PERSON.description} Bilingual site (English / Portuguese).
 
-- Role: ${PERSON.jobTitle.join(' & ')} / ${PERSON.jobTitlePt.join(' e ')}
+- Role: ${PERSON.jobTitle.join(', ')} / ${PERSON.jobTitlePt.join(' e ')}
 - Location: Brazil
 - Contact: ${PERSON.email}
 - Profiles: ${PERSON.sameAs.join(' · ')}

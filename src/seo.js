@@ -10,10 +10,10 @@ export const OG_IMAGE = '/og-felipe.jpg?v=2'
 export const PERSON = {
   name: NAME,
   alternateName: 'Felipe',
-  jobTitle: ['Landing page designer', 'Digital product designer'],
-  jobTitlePt: ['Designer de landing pages', 'Designer de produtos digitais'],
-  description: 'Designer of landing pages and digital products who also writes the code, based in Brazil. Seven years across art direction, branding, campaigns and the web.',
-  descriptionPt: 'Designer de landing pages e produtos digitais que também escreve o código, no Brasil. Sete anos entre direção de arte, marca, campanha e web.',
+  jobTitle: ['Product designer', 'Web designer', 'Landing page designer'],
+  jobTitlePt: ['Product designer', 'Web designer', 'Designer de landing pages'],
+  description: 'Product and web designer in Brazil. Designs landing pages, websites and digital products, and builds them with AI tools such as Claude and Codex. Background in art direction, brand and campaigns since 2019.',
+  descriptionPt: 'Product designer e web designer no Brasil. Desenha landing pages, sites e produtos digitais, e constrói com ferramentas de IA como Claude e Codex. Vem da direção de arte, marca e campanha, desde 2019.',
   email: 'alo@madebyfelipe.com.br',
   sameAs: [
     'https://www.linkedin.com/in/madebyfelipe/',
@@ -21,9 +21,12 @@ export const PERSON = {
     'https://www.instagram.com/madebyfelipe.com.br',
     'https://github.com/madebyfelipe',
   ],
-  knowsAbout: ['Creative direction', 'Art direction', 'Web design', 'Landing pages', 'Websites', 'Brand identity', 'Key visuals', 'Digital campaigns', 'UI/UX', 'Motion graphics', 'React', 'Next.js', 'Three.js', 'SEO', 'AEO', 'AI agents'],
+  knowsAbout: ['Creative direction', 'Art direction', 'Web design', 'Landing pages', 'Websites', 'Brand identity', 'Key visuals', 'Digital campaigns', 'Product design', 'UI/UX', 'Figma', 'Motion graphics', 'Video editing', 'SaaS dashboards', 'Building with AI tools', 'Claude', 'Codex', 'SEO', 'AEO', 'AI agents'],
   languages: ['en', 'pt-BR'],
 }
+
+// dia da última mudança de conteúdo (sitemap e dateModified). Troque quando mudar texto ou caso; data de build engana o Google
+export const UPDATED = '2026-12-23'
 
 // título que o Felipe escolheu para o Google e para o link compartilhado
 export const HOME_TITLE = `${NAME}, Web & Product Designer, Performance e CRO`
@@ -32,12 +35,12 @@ const TAG = 'Web & Product Designer', TAG_PT = TAG
 // rotas indexáveis (fora: contact, que só repete os contatos)
 const PAGES = {
   '': {
-    en: [HOME_TITLE, `${NAME} designs landing pages and digital products, and writes the code. Websites and conversion pages, based in Brazil.`],
-    pt: [HOME_TITLE, `${NAME} desenha landing pages e produtos digitais, e escreve o código. Sites e páginas de conversão, no Brasil.`],
+    en: [HOME_TITLE, `${NAME} is a product and web designer in Brazil, working remotely. Landing pages, websites and digital products, designed by him and built with AI.`],
+    pt: [HOME_TITLE, `${NAME} é product designer e web designer no Brasil, remoto. Landing pages, sites e produtos digitais, desenhados por ele e construídos com IA.`],
   },
   about: {
-    en: [`About ${NAME} — ${TAG}`, 'Designer of landing pages and digital products who also writes the code. Seven years across art direction, branding, campaigns and the web.'],
-    pt: [`Sobre ${NAME} — ${TAG_PT}`, 'Designer de landing pages e produtos digitais que também escreve o código. Sete anos entre direção de arte, marca, campanha e web.'],
+    en: [`About ${NAME} — ${TAG}`, 'Product and web designer who comes from art direction. What he does, how he works, the tools he uses and how to reach him.'],
+    pt: [`Sobre ${NAME} — ${TAG_PT}`, 'Product designer e web designer que veio da direção de arte. O que faz, como trabalha, o que usa e como falar com ele.'],
   },
   experience: {
     en: [`Experience — ${NAME}, ${TAG}`, `${NAME}'s work history and skills: V4 Company, Know How Experience, Contu Comunicação and freelance art direction since 2019.`],
@@ -48,12 +51,12 @@ const PAGES = {
     pt: [`Vídeo: anúncios, reels e motion — ${NAME}`, `Anúncios, reels, institucional e treinamento com edição e motion de ${NAME}, para Veladerm, Bar & Bar, iVoei e outros.`],
   },
   coding: {
-    en: [`Coding projects — ${NAME}`, `Software and AI projects by ${NAME}: Health Score, black berry, black berry Inbox and Designer's Belt.`],
-    pt: [`Projetos de código — ${NAME}`, `Projetos de software e IA de ${NAME}: Health Score, black berry, black berry Inbox e Designer's Belt.`],
+    en: [`Products built with AI — ${NAME}`, `Software and AI projects by ${NAME}: Health Score, black berry, black berry Inbox and Designer's Belt.`],
+    pt: [`Produtos construídos com IA — ${NAME}`, `Projetos de software e IA de ${NAME}: Health Score, black berry, black berry Inbox e Designer's Belt.`],
   },
   design: {
-    en: [`Design: websites, landing pages and brands — ${NAME}`, `Landing pages, websites, brand identities and content by ${NAME} for ${DESIGN.slice(0, 2).map((d) => d.title).join(', ')}, PrismaPay and more.`],
-    pt: [`Design: sites, landing pages e marcas — ${NAME}`, `Landing pages, sites, identidades visuais e conteúdo de ${NAME} para ${DESIGN.slice(0, 2).map((d) => d.title).join(', ')}, PrismaPay e outros.`],
+    en: [`Design: websites, landing pages and brands — ${NAME}`, `Landing pages, websites, brand identities and content by ${NAME} for ${DESIGN.filter((d) => !d.project.product).slice(0, 2).map((d) => d.title).join(', ')}, PrismaPay and more.`],
+    pt: [`Design: sites, landing pages e marcas — ${NAME}`, `Landing pages, sites, identidades visuais e conteúdo de ${NAME} para ${DESIGN.filter((d) => !d.project.product).slice(0, 2).map((d) => d.title).join(', ')}, PrismaPay e outros.`],
   },
 }
 
@@ -70,10 +73,10 @@ export function pageMeta(route, lang = 'en', projectText) {
   if (project) {
     const p = project.project
     const txt = projectText ? projectText(p, lang) : p
-    const kind = lang === 'pt' ? { 'Landing page': 'Landing page', Brand: 'Marca', Content: 'Conteúdo' }[p.category] ?? p.category : p.category
+    const kind = lang === 'pt' ? { 'Landing page': 'Landing page', Brand: 'Marca', Content: 'Conteúdo', 'Product and landing page': 'Produto e landing page', 'SaaS product': 'Produto SaaS' }[p.category] ?? p.category : p.category
     return {
-      title: `${p.client} — ${kind} ${lang === 'pt' ? 'por' : 'by'} ${NAME}`,
-      description: fit([txt.tagline, lang === 'pt' ? `Case de ${NAME}, designer de landing pages e produtos digitais.` : `Case study by ${NAME}, designer of landing pages and digital products.`]),
+      title: `${project.title} — ${kind} ${lang === 'pt' ? 'por' : 'by'} ${NAME}`,
+      description: fit([txt.tagline, lang === 'pt' ? `Case de ${NAME}, product designer e web designer.` : `Case study by ${NAME}, product and web designer.`]),
       path, index: true, canonical: path,
     }
   }

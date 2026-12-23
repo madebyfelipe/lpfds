@@ -18,7 +18,7 @@ const EXPERIENCE = {
   skills: [
     // Gemini/"JEV" fora até o Felipe mandar o nome (Agy já é o Antigravity)
     { name: 'ML & AI', items: ['Claude', 'Codex', 'Agy (Antigravity)', 'DeepSeek', 'Kimi', 'Whisper', 'Hermes', 'GrokBot'] },
-    { name: 'Coding', items: ['Next.js', 'React', 'TypeScript', 'Tailwind', 'GSAP', 'Three.js', 'Postgres (Neon)', 'Prisma'] },
+    { name: 'Code, with AI', items: ['Next.js', 'React', 'TypeScript', 'Tailwind', 'GSAP', 'Three.js', 'Postgres (Neon)', 'Prisma'] },
     { name: 'UI/UX', items: ['Figma', 'pen.dev', 'React', 'Tailwind CSS'] }, // brief: "paint.dev"; ver PROGRESSO
     { name: 'Art Direction & Branding', items: ['Brand identities', 'Brand guidelines', 'Key visuals', 'Campaigns'] },
     { name: 'Web Design & Digital Solutions', items: ['WordPress/Elementor', 'React', 'Tailwind CSS', 'Figma', 'Forms & integrations', 'Automations'] },

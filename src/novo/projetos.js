@@ -1,10 +1,10 @@
 // A caixa de cada produto, com as telas que se desenham, a conversa e as flores. Usada na home e em /coding.
 import { $, $$, L, N, T, live, lombo, lotus, nome, pt, still } from './base.js'
 import { capas } from './capa.js'
-import { screen } from './draw.js'
 import { arte, barras, deitada, selo } from './encarte.js'
 import { LOGO } from './logo-lotus.js'
 import { props } from './props.js'
+import { INK, reveza } from './telas.js'
 
 // falas tiradas da demonstração da própria página do produto
 const CHAT = [['', 'Oi! Vi o anúncio de vocês. Atendem clínicas?'], ['sdr', 'Atendemos sim! Quantos atendimentos vocês fazem por mês?'], ['', 'Uns 400, mais ou menos.'], ['sdr', 'Perfeito. Tenho horário amanhã às 14:30 com nosso consultor. Confirmo para você?'], ['ok', '<b>Demo com Marina, 14:30</b><span>Confirmado pelo WhatsApp</span>']]
@@ -12,7 +12,7 @@ const fone = (w) => w.chat ? `<div class="fone papo" lang="pt-BR"><div class="pa
   : w.capa === 'bb' ? `<div class="fone"><img class="phone__under" src="${N}cel-1.webp" width="585" height="1266" alt="" loading="lazy"><img class="phone__piece" src="${N}peca-0.webp" width="537" height="878" alt="" loading="lazy"></div>`
   : `<div class="fone"><img class="espera" src="${N}${w.cel[0]}-720.webp" width="720" height="1558" loading="lazy" alt=""></div>`
 // cada projeto é uma caixa: faixa com o nome, a foto impressa nas tintas dele e os aparelhos na frente
-const meta = (w) => [w.kase && `<a href="/design/${w.kase}">${T.kase}</a>`, w.link && `<a href="${w.link}" target="_blank" rel="noopener">${w.link.includes('github') ? T.code : T.site}</a>`].filter(Boolean).join('')
+const meta = (w) => [`<a href="/design/${w.id}">${T.kase}</a>`, w.link && `<a href="${w.link}" target="_blank" rel="noopener">${w.link.includes('github') ? T.code : T.site}</a>`].filter(Boolean).join('')
 export const work = (w) => `<span class="ancora" id="${w.id}"></span>
 <article class="capa empilha capa--${w.capa}${deitada(w.id)}">
   ${lombo(nome(w), { tag: 'h2', selo: selo(pt ? 'Produto' : 'Product') })}
@@ -40,23 +40,7 @@ capas($$('.capa .capa__art[data-arte]'), still)
 $$('.desk__mais').forEach((d) => d.addEventListener('toggle', () => { const c = d.closest('.capa'); c.style.setProperty('--h', `${c.offsetHeight}px`) }))
 props($$('.bicho').map((canvas) => ({ canvas, id: canvas.dataset.id })), still)
 // ---------- telas que se desenham e se revezam ----------
-const VEZ = 7200
-const INK = { bb: '#b79bff', oli: '#ff5c7d', hs: '#e50914', sonar: '#8fbf00', belt: '#ff7a35' }
-document.querySelectorAll('.tela').forEach((el) => {
-  const capa = el.closest('.capa'), files = el.dataset.shots.split(','), tabs = $$('.abas button', capa), id = el.dataset.id
-  const paint = screen(el.querySelector('.tela__win'), INK[id]); capa.style.setProperty('--vez', `${VEZ}ms`)
-  let n = -1, auto = !still, left = VEZ, t0 = 0, timer = 0, on = false
-  const show = (i) => { n = i; tabs.forEach((b, k) => b.setAttribute('aria-pressed', k === i)); paint(files[i], still) }
-  const arm = () => { clearTimeout(timer); if (auto && on) { t0 = performance.now(); timer = setTimeout(() => { left = VEZ; show((n + 1) % files.length); arm() }, left) } }
-  tabs.forEach((b, i) => b.addEventListener('click', () => { auto = false; capa.classList.remove('is-auto'); clearTimeout(timer); show(i) }))
-  if (still) return show(0)
-  capa.classList.add('is-auto', 'is-off')
-  new IntersectionObserver(([e]) => {
-    if (e.isIntersecting === on) return
-    on = e.isIntersecting; capa.classList.toggle('is-off', !on)
-    if (on) { if (n < 0) { setTimeout(() => show(0), 320) } arm() } else { clearTimeout(timer); left = Math.max(600, left - (performance.now() - t0)) }
-  }, { threshold: 0.35 }).observe(el.closest('.capa__art'))
-})
+$$('.tela[data-shots]').forEach((el) => { const capa = el.closest('.capa'); reveza({ dono: capa, area: el.closest('.capa__art'), win: $('.tela__win', el), tabs: $$('.abas button', capa), files: el.dataset.shots.split(','), ink: INK[el.dataset.id] }) })
 
 // ---------- Black Berry: o gesto de aprovar, com as telas reais ----------
 if ($('.phone__piece')) {

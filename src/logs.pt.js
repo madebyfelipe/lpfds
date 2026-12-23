@@ -12,7 +12,7 @@ export const experienceEntries = [
 
 export const skillLabels = {
   'ML & AI': 'ML e IA',
-  Coding: 'Programação',
+  'Code, with AI': 'Código, com IA',
   'Art Direction & Branding': 'Direção de arte e branding',
   'Brand identities': 'Identidades visuais',
   'Brand guidelines': 'Manuais de marca',
