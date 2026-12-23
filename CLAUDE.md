@@ -1,5 +1,5 @@
-# Portfólio do Felipe (madebyfelipe.agency)
-Endereço: este site responde em madebyfelipe.agency. O madebyfelipe.com.br é do site novo, do poste (repositório portfoliobyfelipe). O e-mail continua alo@madebyfelipe.com.br.
+# Portfólio do Felipe (madebyfelipe.com.br)
+Endereço: desde 23/12/2026 tudo que chega em madebyfelipe.com.br vai para o site novo, madebyfelipe.agency (repositório portfoliobyfelipe), por uma regra de rota no projeto `lpfds` da Vercel. Este site continua visível em lpfds.vercel.app. Os currículos enviados trazem o .com.br: não tirar a regra nem o domínio.
 Leia PRODUCT.md antes de mexer. O site antigo em React está em `src/archive/site-react` (só consulta, não entra no build).
 
 Estética: anúncio da Sony/PlayStation da virada do século. Nada de low poly, cartoon ou caixa cinza de sistema antigo. A marca é "Felipe"; "Made by Felipe" é só o domínio.

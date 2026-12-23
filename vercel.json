@@ -53,61 +53,6 @@
       "source": "/design-view",
       "destination": "/design",
       "permanent": false
-    },
-    {
-      "source": "/en/work",
-      "destination": "/design?lang=en",
-      "permanent": false
-    },
-    {
-      "source": "/en/work/:slug",
-      "destination": "/design/:slug?lang=en",
-      "permanent": false
-    },
-    {
-      "source": "/en/about",
-      "destination": "/about?lang=en",
-      "permanent": false
-    },
-    {
-      "source": "/en/career",
-      "destination": "/experience?lang=en",
-      "permanent": false
-    },
-    {
-      "source": "/en/contact",
-      "destination": "/contact?lang=en",
-      "permanent": false
-    },
-    {
-      "source": "/en",
-      "destination": "/?lang=en",
-      "permanent": false
-    },
-    {
-      "source": "/trabalhos",
-      "destination": "/design",
-      "permanent": false
-    },
-    {
-      "source": "/trabalhos/:slug",
-      "destination": "/design/:slug",
-      "permanent": false
-    },
-    {
-      "source": "/sobre",
-      "destination": "/about",
-      "permanent": false
-    },
-    {
-      "source": "/trajetoria",
-      "destination": "/experience",
-      "permanent": false
-    },
-    {
-      "source": "/contato",
-      "destination": "/contact",
-      "permanent": false
     }
   ],
   "cleanUrls": true,

@@ -1,6 +1,6 @@
 # Produto: portfólio de Felipe Silva
 
-Site: madebyfelipe.agency. Fontes: `about.md`, `experience.md`, `src/design.json`, `CLAUDE.md`.
+Site: madebyfelipe.com.br. Fontes: `about.md`, `experience.md`, `src/design.json`, `CLAUDE.md`.
 
 - **Para quem:** recrutadores e líderes de design ou produto que avaliam candidaturas, quase sempre com pouco tempo.
 - **Objetivo:** ver o trabalho, baixar o currículo ou escrever para o Felipe, em poucos segundos.

@@ -4,7 +4,7 @@
 // about.md, do currículo (experience.md) e dos perfis públicos do Felipe.
 import { DESIGN, NAME } from './data'
 
-export const SITE_URL = 'https://madebyfelipe.agency'
+export const SITE_URL = 'https://www.madebyfelipe.com.br'
 export const OG_IMAGE = '/og-felipe.jpg?v=2'
 
 export const PERSON = {
