@@ -1,4 +1,5 @@
-# Portfólio do Felipe (madebyfelipe.com.br)
+# Portfólio do Felipe (madebyfelipe.agency)
+Endereço: este site responde em madebyfelipe.agency. O madebyfelipe.com.br é do site novo, do poste (repositório portfoliobyfelipe). O e-mail continua alo@madebyfelipe.com.br.
 Leia PRODUCT.md antes de mexer. O site antigo em React está em `src/archive/site-react` (só consulta, não entra no build).
 
 Estética: anúncio da Sony/PlayStation da virada do século. Nada de low poly, cartoon ou caixa cinza de sistema antigo. A marca é "Felipe"; "Made by Felipe" é só o domínio.
